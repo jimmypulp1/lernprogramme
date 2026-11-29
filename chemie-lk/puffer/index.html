@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puffer Lernprogramm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, calm and precise, for a Chemie-LK
+   IDEA a lab bench: two beakers with universal indicator, one with water, one with buffer
+   PICTURE the live simulator: beakers change colour as acid or base is added, plus the pH curve
+   COLOUR deep lab blue field for the bench, white pages below, indicator colours as the only bright hues
+   TYPE Lexend display + Source Sans 3 text
+   LAYOUT bench: beakers left, controls and curve right; phone: title, beakers, controls, curve; then one reading column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#14202b,#e8eef4);--mut:light-dark(#55636f,#9fb0bf);--blue:light-dark(#1f4e8c,#86b6f2);--pan:light-dark(#f1f5fa,#172330);--line:light-dark(#cfd8e3,#2b3a4a);--ok:light-dark(#1d7a45,#5cd08f);--bad:light-dark(#c2410c,#ff8a5c);--okbg:light-dark(#e6f5ec,#123222);--badbg:light-dark(#fdeee6,#3a1d10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(24px,3vw,30px);margin-top:.2em}
+h3{font-size:19px}
+p{margin:0 0 .9em}
+sub,sup{font-size:.7em;line-height:0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+.read{max-width:760px;margin:0 auto}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:14px;align-items:center;font-size:15px}
+.bar b{white-space:nowrap}
+.meter{flex:1;height:8px;border-radius:4px;background:var(--pan);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .4s}
+.bench{background:#12305a;color:#fff}
+.bench p{color:#d6e2f2;max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:stretch;margin-top:18px}
+.beakers svg{width:100%;height:auto;display:block}
+.read2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px;text-align:center}
+.read2 div{background:#0b2343;border-radius:10px;padding:10px 6px}
+.read2 small{display:block;color:#b8c9e0;font-size:14px}
+.read2 strong{font:700 clamp(26px,4vw,34px) Lexend,sans-serif;white-space:nowrap}
+.ctl{display:flex;flex-direction:column;gap:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 16px "Source Sans 3",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+.bench button{background:#1d4479;border-color:#3a62a0;color:#fff}
+.bench button:hover{background:#25528f}
+.bench button.acid{border-color:#f46036}
+.bench button.base{border-color:#6f7ff0}
+input[type=range]{width:100%;accent-color:#f2c14e;height:30px}
+.rl{display:flex;justify-content:space-between;font-size:14px;color:#b8c9e0}
+.fig{position:relative;height:210px;background:#0b2343;border-radius:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:#d6e2f2}
+.leg span::before{content:"";display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;background:#f2c14e}
+.leg span.w::before{background:#9fb3cc}
+#addl{font-weight:600;color:#fff}
+.box{background:var(--pan);border-radius:14px;padding:clamp(18px,3vw,28px);margin:28px 0}
+.task{border:2px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px);margin:28px 0;background:var(--bg)}
+.task.done{border-color:var(--ok)}
+.tag{display:inline-block;font:600 14px Lexend,sans-serif;color:var(--blue);margin-bottom:6px}
+.eq{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0 14px;overflow-x:auto;white-space:nowrap;font-size:18px}
+.gaptext{line-height:2.4}
+.gap{font:600 16px "Source Sans 3",sans-serif;width:9.5em;max-width:100%;min-height:38px;padding:2px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.gap.num{width:6em}
+.gap.ok{border-color:var(--ok);background:var(--okbg)}
+.gap.bad{border-color:var(--bad);background:var(--badbg)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.chk{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+.fb{font-weight:600;margin:10px 0 0;min-height:1.6em}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:1.5px dashed var(--line);border-radius:12px;min-height:64px;margin:12px 0}
+.chip{font-weight:600;background:var(--pan);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;text-align:left;line-height:1.35;height:auto}
+.chip.sel{border-color:#e0a400;box-shadow:0 0 0 3px #f2c14e66}
+.pairs{display:grid;gap:10px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center}
+.pair .q{font-weight:600}
+.slot{min-height:56px;border:1.5px dashed var(--line);border-radius:12px;padding:5px;display:flex;align-items:center;cursor:pointer}
+.slot:empty::before{content:"hier ablegen";color:var(--mut);font-size:14px;padding-left:8px}
+.slot .chip{width:100%}
+.slot.ok{border:2px solid var(--ok);background:var(--okbg)}
+.slot.bad{border:2px solid var(--bad);background:var(--badbg)}
+table{border-collapse:collapse;width:100%;font-size:16px;margin:8px 0 14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+td.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.end{background:#12305a;color:#fff;text-align:center}
+.end p{color:#d6e2f2}
+.end strong{font:700 clamp(40px,7vw,64px) Lexend,sans-serif;display:block;margin:8px 0}
+.end button{background:#1d4479;border-color:#3a62a0;color:#fff}
+.note{font-size:14px;color:var(--mut)}
+#liqW,#liqB{transition:fill .5s}
+@media (prefers-reduced-motion:reduce){#liqW,#liqB,.meter i{transition:none}}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.pair{grid-template-columns:minmax(0,1fr)}.pair .q{margin-top:6px}.bar{font-size:14px}}
+</style>
+</head>
+<body>
+
+<div class="bar"><b id="prog">0 von 7 Aufgaben erledigt</b><div class="meter"><i id="meter"></i></div></div>
+
+<section class="band bench">
+<div class="wrap">
+<h1>Puffer – warum der pH-Wert stabil bleibt</h1>
+<p>Zwei Bechergläser mit je 100 mL und Universalindikator: links reines Wasser, rechts ein Acetatpuffer (je 0,1 mol/L Essigsäure und Natriumacetat). Gib Salzsäure oder Natronlauge (je 1 mol/L) zu und vergleiche.</p>
+<div class="grid">
+<div class="beakers">
+<svg viewBox="0 0 400 250" role="img" aria-label="Zwei Bechergläser mit Indikatorfarbe">
+<defs>
+<linearGradient id="glass" x1="0" x2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".28"/><stop offset=".25" stop-color="#ffffff" stop-opacity=".05"/><stop offset="1" stop-color="#ffffff" stop-opacity=".18"/></linearGradient>
+<clipPath id="cW"><path d="M42 40 V218 Q42 232 56 232 H164 Q178 232 178 218 V40 Z"/></clipPath>
+<clipPath id="cB"><path d="M222 40 V218 Q222 232 236 232 H344 Q358 232 358 218 V40 Z"/></clipPath>
+</defs>
+<ellipse cx="110" cy="240" rx="78" ry="7" fill="#081a32"/>
+<ellipse cx="290" cy="240" rx="78" ry="7" fill="#081a32"/>
+<rect id="liqW" x="40" y="90" width="140" height="150" clip-path="url(#cW)" fill="#3a9d5d"/>
+<rect id="liqB" x="220" y="90" width="140" height="150" clip-path="url(#cB)" fill="#f2c14e"/>
+<g fill="url(#glass)" stroke="#e8f0fb" stroke-width="3">
+<path d="M34 34 H186 M42 34 V218 Q42 232 56 232 H164 Q178 232 178 218 V34"/>
+<path d="M214 34 H366 M222 34 V218 Q222 232 236 232 H344 Q358 232 358 218 V34"/>
+</g>
+<g stroke="#e8f0fb" stroke-width="2" opacity=".7">
+<path d="M150 120 h20 M156 150 h14 M150 180 h20 M156 210 h14"/>
+<path d="M330 120 h20 M336 150 h14 M330 180 h20 M336 210 h14"/>
+</g>
+<path d="M54 60 V200" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".25"/>
+<path d="M234 60 V200" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".25"/>
+</svg>
+<div class="read2">
+<div><small>Wasser</small><strong id="phW">pH 7,00</strong><small id="dW">±0,00</small></div>
+<div><small>Acetatpuffer</small><strong id="phB">pH 4,75</strong><small id="dB">±0,00</small></div>
+</div>
+</div>
+<div class="ctl">
+<div id="addl">Noch nichts zugegeben</div>
+<div class="btns">
+<button class="acid" id="bH">+1 mL Salzsäure</button>
+<button class="base" id="bOH">+1 mL Natronlauge</button>
+<button id="b0">Zurücksetzen</button>
+</div>
+<label for="sl" class="note" style="color:#b8c9e0">Oder schieben:</label>
+<input type="range" id="sl" min="-15" max="15" step="1" value="0">
+<div class="rl"><span>15 mL NaOH</span><span>0</span><span>15 mL HCl</span></div>
+<div class="fig"><svg id="cv" aria-label="pH-Verlauf"></svg></div>
+<div class="leg"><span class="w">Wasser</span><span>Acetatpuffer</span></div>
+</div>
+</div>
+</div>
+</section>
+
+<main class="band">
+<div class="read">
+
+<div class="box">
+<h2>Was ist ein Puffer?</h2>
+<p>Eine Pufferlösung hält den pH-Wert nahezu konstant, wenn man kleine Mengen einer starken Säure oder Base zugibt oder die Lösung verdünnt. Im Simulator siehst du es: Schon 1 mL Salzsäure lässt den pH-Wert des Wassers von 7 auf etwa 2 fallen. Im Puffer sinkt er nur um knapp 0,1.</p>
+<p>Ein Puffer besteht aus einer <b>schwachen Säure und ihrer korrespondierenden Base</b> in vergleichbaren Konzentrationen. Beim Acetatpuffer sind das Essigsäure (CH<sub>3</sub>COOH) und Acetat-Ionen (CH<sub>3</sub>COO<sup>−</sup>), die man meist als Natriumacetat zugibt.</p>
+</div>
+
+<section class="task" data-task="t1" data-type="gap">
+<span class="tag">Aufgabe 1 · Lückentext</span>
+<h3>Aufbau und Wirkung</h3>
+<p class="gaptext">Eine Pufferlösung enthält eine <input class="gap" data-a="schwache|schwach" aria-label="Lücke 1"> Säure und ihre <input class="gap" data-a="korrespondierende|konjugierte|korrespondierend|konjugiert" aria-label="Lücke 2"> Base. Gibt man Oxonium-Ionen zu, reagieren diese mit den <input class="gap" data-a="Acetat|Ethanoat|CH3COO" aria-label="Lücke 3">-Ionen zu Essigsäure und Wasser. Gibt man Hydroxid-Ionen zu, reagieren diese mit der <input class="gap" data-a="Essigsäure|Ethansäure|CH3COOH" aria-label="Lücke 4"> zu Acetat-Ionen und Wasser. Dadurch ändert sich der pH-Wert nur <input class="gap" data-a="wenig|kaum|geringfügig|gering|minimal|leicht" aria-label="Lücke 5">.</p>
+<div class="row"><button class="chk">Prüfen</button><button class="sol" hidden>Lösung zeigen</button></div>
+<p class="fb" aria-live="polite"></p>
+</section>
+
+<div class="box">
+<h2>Warum funktioniert das?</h2>
+<p>In der Lösung liegt das Protolysegleichgewicht der Essigsäure vor:</p>
+<div class="eq">CH<sub>3</sub>COOH + H<sub>2</sub>O ⇌ CH<sub>3</sub>COO<sup>−</sup> + H<sub>3</sub>O<sup>+</sup></div>
+<p>Beide Partner sind in großer Menge vorhanden. Die Acetat-Ionen fangen zugegebene Oxonium-Ionen ab, die Essigsäure-Moleküle fangen Hydroxid-Ionen ab. Eine starke Säure wird so in die schwache Essigsäure umgewandelt, eine starke Base in die schwache Base Acetat. Es ändert sich nur das Verhältnis von Säure zu Base, und das wirkt sich kaum auf den pH-Wert aus.</p>
+</div>
+
+<section class="task" data-task="t2" data-type="drag">
+<span class="tag">Aufgabe 2 · Zuordnen</span>
+<h3>Was passiert bei der Zugabe?</h3>
+<p>Ordne jeder Zugabe die passende Reaktionsgleichung zu. Tippe eine Karte an und dann das Feld. Am PC kannst du die Karten auch ziehen. Zwei Karten bleiben übrig.</p>
+<div class="bank"></div>
+<div class="pairs"></div>
+<div class="row"><button class="chk">Prüfen</button><button class="sol" hidden>Lösung zeigen</button></div>
+<p class="fb" aria-live="polite"></p>
+</section>
+
+<div class="box">
+<h2>Die Henderson-Hasselbalch-Gleichung</h2>
+<p>Aus dem Massenwirkungsgesetz K<sub>S</sub> = c(H<sub>3</sub>O<sup>+</sup>) · c(A<sup>−</sup>) / c(HA) folgt durch Logarithmieren:</p>
+<div class="eq">pH = pK<sub>S</sub> + lg ( c(A<sup>−</sup>) / c(HA) )</div>
+<p><b>Folgerungen:</b> Sind Säure und Base gleich konzentriert, gilt pH = pK<sub>S</sub>. Ein Verhältnis von 10 : 1 verschiebt den pH-Wert um genau 1. Beim Verdünnen bleibt das Verhältnis gleich, deshalb bleibt auch der pH-Wert nahezu gleich.</p>
+<p>Da Säure und Base im selben Volumen gelöst sind, darfst du statt der Konzentrationen auch die <b>Stoffmengen</b> einsetzen. Das ist praktisch, wenn man etwas zugibt.</p>
+</div>
+
+<section class="task" data-task="t3" data-type="gap">
+<span class="tag">Aufgabe 3 · Rechnen</span>
+<h3>pH-Werte von Acetatpuffern</h3>
+<p>pK<sub>S</sub>(Essigsäure) = 4,75. Gib die Ergebnisse auf zwei Nachkommastellen an.</p>
+<p class="gaptext">a) c(CH<sub>3</sub>COOH) = c(CH<sub>3</sub>COO<sup>−</sup>) = 0,1 mol/L: pH = <input class="gap num" inputmode="decimal" data-n="4.75" data-t="0.015" aria-label="a"><br>
+b) c(CH<sub>3</sub>COO<sup>−</sup>) = 0,2 mol/L, c(CH<sub>3</sub>COOH) = 0,1 mol/L: pH = <input class="gap num" inputmode="decimal" data-n="5.05" data-t="0.015" aria-label="b"><br>
+c) c(CH<sub>3</sub>COO<sup>−</sup>) = 0,01 mol/L, c(CH<sub>3</sub>COOH) = 0,1 mol/L: pH = <input class="gap num" inputmode="decimal" data-n="3.75" data-t="0.015" aria-label="c"><br>
+d) Ein Puffer soll pH = 5,75 haben. Verhältnis c(CH<sub>3</sub>COO<sup>−</sup>) : c(CH<sub>3</sub>COOH) = <input class="gap num" inputmode="decimal" data-n="10" data-t="0.05" aria-label="d"> : 1</p>
+<div class="row"><button class="chk">Prüfen</button><button class="sol" hidden>Lösung zeigen</button></div>
+<p class="fb" aria-live="polite"></p>
+</section>
+
+<section class="task" data-task="t4" data-type="gap">
+<span class="tag">Aufgabe 4 · Rechnen</span>
+<h3>Säurezugabe Schritt für Schritt</h3>
+<p>Zu 100 mL Acetatpuffer (je 0,1 mol/L Essigsäure und Acetat) gibst du 1 mL Salzsäure mit c = 1 mol/L. Vor der Zugabe liegen je 0,01 mol Essigsäure und Acetat vor.</p>
+<p class="gaptext">n(H<sub>3</sub>O<sup>+</sup>) zugegeben = <input class="gap num" inputmode="decimal" data-n="0.001" data-t="0.00005" aria-label="Stoffmenge Oxonium"> mol<br>
+n(CH<sub>3</sub>COOH) danach = <input class="gap num" inputmode="decimal" data-n="0.011" data-t="0.00005" aria-label="Stoffmenge Essigsäure"> mol<br>
+n(CH<sub>3</sub>COO<sup>−</sup>) danach = <input class="gap num" inputmode="decimal" data-n="0.009" data-t="0.00005" aria-label="Stoffmenge Acetat"> mol<br>
+pH danach = <input class="gap num" inputmode="decimal" data-n="4.66" data-t="0.015" aria-label="pH Puffer"><br>
+Zum Vergleich, 100 mL Wasser + 1 mL dieser Salzsäure: pH ≈ <input class="gap num" inputmode="decimal" data-n="2" data-t="0.05" aria-label="pH Wasser"></p>
+<div class="row"><button class="chk">Prüfen</button><button class="sol" hidden>Lösung zeigen</button></div>
+<p class="fb" aria-live="polite"></p>
+<p class="note">Kontrolle: Stell den Simulator oben auf 1 mL Salzsäure.</p>
+</section>
+
+<div class="box">
+<h2>Pufferbereich und Pufferkapazität</h2>
+<p>Ein Puffer wirkt gut, solange das Verhältnis c(A<sup>−</sup>) : c(HA) zwischen etwa 1 : 10 und 10 : 1 liegt. Das ist der <b>Pufferbereich</b> von pK<sub>S</sub> − 1 bis pK<sub>S</sub> + 1. Für einen bestimmten pH-Wert wählt man deshalb ein Säure-Base-Paar, dessen pK<sub>S</sub> möglichst nah daran liegt.</p>
+<p>Die <b>Pufferkapazität</b> ist die Stoffmenge an starker Säure oder Base, die ein Puffer abfangen kann, bevor der pH-Wert stark umschlägt. Sie wächst mit den absoluten Konzentrationen und ist bei 1 : 1 am größten. Im Simulator ist der Puffer nach 10 mL verbraucht (0,01 mol), danach springt der pH-Wert.</p>
+<p>In der <b>Titrationskurve</b> einer schwachen Säure mit Natronlauge siehst du den Pufferbereich als flachen Abschnitt. In seiner Mitte liegt der Halbäquivalenzpunkt: Dort ist die Hälfte der Säure umgesetzt, und es gilt pH = pK<sub>S</sub>.</p>
+</div>
+
+<section class="task" data-task="t5" data-type="drag">
+<span class="tag">Aufgabe 5 · Zuordnen</span>
+<h3>Welcher Puffer für welchen pH-Wert?</h3>
+<div class="scroll"><table>
+<thead><tr><th>Säure-Base-Paar</th><th>pK<sub>S</sub></th></tr></thead>
+<tbody>
+<tr><td>CH<sub>3</sub>COOH / CH<sub>3</sub>COO<sup>−</sup></td><td class="n">4,75</td></tr>
+<tr><td>H<sub>2</sub>CO<sub>3</sub> / HCO<sub>3</sub><sup>−</sup></td><td class="n">6,35</td></tr>
+<tr><td>H<sub>2</sub>PO<sub>4</sub><sup>−</sup> / HPO<sub>4</sub><sup>2−</sup></td><td class="n">7,20</td></tr>
+<tr><td>NH<sub>4</sub><sup>+</sup> / NH<sub>3</sub></td><td class="n">9,25</td></tr>
+</tbody></table></div>
+<p>Ordne jedem gewünschten pH-Wert das am besten geeignete Puffersystem zu.</p>
+<div class="bank"></div>
+<div class="pairs"></div>
+<div class="row"><button class="chk">Prüfen</button><button class="sol" hidden>Lösung zeigen</button></div>
+<p class="fb" aria-live="polite"></p>
+</section>
+
+<section class="task" data-task="t6" data-type="drag">
+<span class="tag">Aufgabe 6 · Zuordnen</span>
+<h3>Begriffe sicher unterscheiden</h3>
+<p>Ordne jeder Beschreibung den passenden Fachbegriff zu.</p>
+<div class="bank"></div>
+<div class="pairs"></div>
+<div class="row"><button class="chk">Prüfen</button><button class="sol" hidden>Lösung zeigen</button></div>
+<p class="fb" aria-live="polite"></p>
+</section>
+
+<div class="box">
+<h2>Puffer im Blut</h2>
+<p>Der pH-Wert des Blutes liegt zwischen 7,35 und 7,45. Schon kleine Abweichungen sind gefährlich. Den größten Anteil an der Pufferung hat das System aus Kohlensäure (bzw. gelöstem CO<sub>2</sub>) und Hydrogencarbonat:</p>
+<div class="eq">CO<sub>2</sub> + 2 H<sub>2</sub>O ⇌ H<sub>2</sub>CO<sub>3</sub> + H<sub>2</sub>O ⇌ HCO<sub>3</sub><sup>−</sup> + H<sub>3</sub>O<sup>+</sup></div>
+<p>Im Blut liegt Hydrogencarbonat etwa 20-mal so konzentriert vor wie Kohlensäure und gelöstes CO<sub>2</sub> zusammen. Mit dem für Blut gültigen pK<sub>S</sub> ≈ 6,1 ergibt sich pH ≈ 6,1 + lg 20 ≈ 7,4. Das System ist <b>offen</b>: Über die Atmung kann CO<sub>2</sub> abgegeben werden, über die Nieren Hydrogencarbonat.</p>
+</div>
+
+<section class="task" data-task="t7" data-type="gap">
+<span class="tag">Aufgabe 7 · Lückentext</span>
+<h3>Blutpuffer und Atmung</h3>
+<p class="gaptext">Im Blut wirkt vor allem der Kohlensäure-<input class="gap" data-a="Hydrogencarbonat|Bicarbonat|HCO3" aria-label="Lücke 1">-Puffer. Der pH-Wert des Blutes liegt bei etwa <input class="gap num" inputmode="decimal" data-n="7.4" data-t="0.05" aria-label="Lücke 2">. Beim Hyperventilieren wird vermehrt <input class="gap" data-a="Kohlenstoffdioxid|CO2|Kohlendioxid|Kohlenstoffdioxyd" aria-label="Lücke 3"> abgeatmet. Dadurch verschiebt sich das Gleichgewicht nach links, Oxonium-Ionen werden verbraucht und der pH-Wert <input class="gap" data-a="steigt|ansteigt|nimmt zu|erhöht sich|wird größer|steigt an" aria-label="Lücke 4">.</p>
+<div class="row"><button class="chk">Prüfen</button><button class="sol" hidden>Lösung zeigen</button></div>
+<p class="fb" aria-live="polite"></p>
+</section>
+
+<p class="note">Dieses Lernprogramm speichert nichts und sendet keine Daten. Wenn du die Seite neu lädst, beginnt alles von vorn.</p>
+</div>
+</main>
+
+<section class="band end">
+<div class="read">
+<h2>Dein Stand</h2>
+<strong id="score">0 / 7</strong>
+<p id="sumtxt">Aufgaben selbst gelöst. Bearbeite die Aufgaben oben, dann siehst du hier deinen Stand.</p>
+<button id="reset">Alles zurücksetzen</button>
+</div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const V0=0.1,C=0.1,CT=1,PKS=4.75;
+function ph(ml,buf){
+  const V=V0+Math.abs(ml)/1000,add=ml/1000*CT;
+  const Na=((buf?C*V0:0)+(add<0?-add:0))/V,Cl=(add>0?add:0)/V,Ct=buf?2*C*V0/V:0,Ka=10**-PKS;
+  let lo=-14,hi=0;
+  for(let i=0;i<60;i++){const m=(lo+hi)/2,H=10**m;const f=Na+H-Cl-1e-14/H-Ct*Ka/(Ka+H);if(f>0)hi=m;else lo=m;}
+  return -(lo+hi)/2;
+}
+const stops=[[1,[215,38,61]],[3,[244,96,54]],[5,[242,193,78]],[7,[58,157,93]],[9,[46,134,171]],[11,[59,76,192]],[13,[106,44,145]]];
+function col(p){
+  p=Math.max(1,Math.min(13,p));
+  for(let i=0;i<stops.length-1;i++){const[a,ca]=stops[i],[b,cb]=stops[i+1];if(p<=b){const t=(p-a)/(b-a);return'rgb('+ca.map((v,j)=>Math.round(v+(cb[j]-v)*t)).join(',')+')';}}
+  return'rgb(106,44,145)';
+}
+const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
+let ml=0;
+const pw0=ph(0,false),pb0=ph(0,true);
+const sl=$('#sl'),cv=$('#cv');
+function draw(){
+  const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+  const l=40,r=12,t=12,b=26;
+  const x=v=>l+(v+15)/30*(W-l-r),y=p=>t+(14-p)/14*(H-t-b);
+  const path=buf=>{let d='';for(let v=-15;v<=15.001;v+=0.25)d+=(d?'L':'M')+x(v).toFixed(1)+' '+y(ph(v,buf)).toFixed(1);return d;};
+  let g='';
+  [0,7,14].forEach(p=>{g+=`<line x1="${l}" x2="${W-r}" y1="${y(p)}" y2="${y(p)}" stroke="#ffffff" stroke-opacity=".15"/><text x="${l-8}" y="${y(p)+5}" text-anchor="end" fill="#b8c9e0" font-size="14">${p}</text>`;});
+  g+=`<line x1="${x(0)}" x2="${x(0)}" y1="${t}" y2="${H-b}" stroke="#ffffff" stroke-opacity=".25" stroke-dasharray="3 4"/>`;
+  g+=`<text x="${l}" y="${H-6}" fill="#b8c9e0" font-size="14">NaOH</text><text x="${W-r}" y="${H-6}" text-anchor="end" fill="#b8c9e0" font-size="14">HCl</text><text x="${x(0)}" y="${H-6}" text-anchor="middle" fill="#b8c9e0" font-size="14">0</text>`;
+  g+=`<text x="${l+4}" y="${t+14}" fill="#b8c9e0" font-size="14">pH</text>`;
+  g+=`<path d="${path(false)}" fill="none" stroke="#9fb3cc" stroke-width="2" stroke-dasharray="5 4"/>`;
+  g+=`<path d="${path(true)}" fill="none" stroke="#f2c14e" stroke-width="3"/>`;
+  g+=`<circle cx="${x(ml)}" cy="${y(ph(ml,false))}" r="6" fill="#9fb3cc" stroke="#0b2343" stroke-width="2"/>`;
+  g+=`<circle cx="${x(ml)}" cy="${y(ph(ml,true))}" r="7" fill="#f2c14e" stroke="#0b2343" stroke-width="2"/>`;
+  cv.innerHTML=g;
+}
+const cvObs=new ResizeObserver(draw);cvObs.observe(cv);
+function upd(){
+  const pw=ph(ml,false),pb=ph(ml,true);
+  $('#liqW').setAttribute('fill',col(pw));$('#liqB').setAttribute('fill',col(pb));
+  $('#phW').textContent='pH '+fmt(pw);$('#phB').textContent='pH '+fmt(pb);
+  const dw=pw-pw0,db=pb-pb0;
+  $('#dW').textContent=(dw>=0?'+':'−')+fmt(Math.abs(dw));$('#dB').textContent=(db>=0?'+':'−')+fmt(Math.abs(db));
+  $('#addl').textContent=ml===0?'Noch nichts zugegeben':ml>0?`${ml} mL Salzsäure zugegeben`:`${-ml} mL Natronlauge zugegeben`;
+  sl.value=ml;draw();
+}
+$('#bH').addEventListener('click',()=>{ml=Math.min(15,ml+1);upd();});
+$('#bOH').addEventListener('click',()=>{ml=Math.max(-15,ml-1);upd();});
+$('#b0').addEventListener('click',()=>{ml=0;upd();});
+sl.addEventListener('input',()=>{ml=+sl.value;upd();});
+upd();
+
+/* Aufgaben */
+const F={
+  ac:'CH<sub>3</sub>COO<sup>−</sup> + H<sub>3</sub>O<sup>+</sup> → CH<sub>3</sub>COOH + H<sub>2</sub>O',
+  ba:'CH<sub>3</sub>COOH + OH<sup>−</sup> → CH<sub>3</sub>COO<sup>−</sup> + H<sub>2</sub>O',
+  x1:'CH<sub>3</sub>COOH + H<sub>3</sub>O<sup>+</sup> → CH<sub>3</sub>COO<sup>−</sup> + 2 H<sub>2</sub>O',
+  x2:'CH<sub>3</sub>COO<sup>−</sup> + OH<sup>−</sup> → CH<sub>3</sub>COOH + O<sup>2−</sup>'
+};
+const drag={
+  t2:{pairs:[['Zugabe von Oxonium-Ionen (H<sub>3</sub>O<sup>+</sup>)','ac'],['Zugabe von Hydroxid-Ionen (OH<sup>−</sup>)','ba']],chips:[['x1',F.x1],['ba',F.ba],['x2',F.x2],['ac',F.ac]]},
+  t5:{pairs:[['pH 4,8','ace'],['pH 6,4','car'],['pH 7,2','pho'],['pH 9,0','amm']],chips:[['pho','Phosphatpuffer'],['amm','Ammoniumpuffer'],['ace','Acetatpuffer'],['car','Kohlensäure-Hydrogencarbonat-Puffer']]},
+  t6:{pairs:[['Punkt der Titrationskurve, an dem c(HA) = c(A<sup>−</sup>) und damit pH = pK<sub>S</sub> gilt','hae'],['Punkt, an dem die Säure vollständig mit der Lauge umgesetzt ist','aeq'],['pH-Intervall von etwa pK<sub>S</sub> − 1 bis pK<sub>S</sub> + 1, in dem ein Puffer gut wirkt','pb'],['Stoffmenge an starker Säure oder Base, die ein Puffer abfangen kann, bevor der pH-Wert stark umschlägt','pk']],chips:[['pk','Pufferkapazität'],['aeq','Äquivalenzpunkt'],['pb','Pufferbereich'],['hae','Halbäquivalenzpunkt']]}
+};
+const st={};
+const tasks=[...document.querySelectorAll('.task')];
+let sel=null;
+function setSel(c){if(sel)sel.classList.remove('sel');sel=c;if(c)c.classList.add('sel');}
+function place(chip,target,sec){
+  if(target.classList.contains('slot')){const old=target.querySelector('.chip');if(old&&old!==chip)sec.querySelector('.bank').appendChild(old);}
+  target.appendChild(chip);
+  sec.querySelectorAll('.slot').forEach(s=>s.classList.remove('ok','bad'));
+  setSel(null);
+}
+function buildDrag(sec){
+  const d=drag[sec.dataset.task],bank=sec.querySelector('.bank'),pr=sec.querySelector('.pairs');
+  bank.innerHTML=d.chips.map(([k,h],i)=>`<button class="chip" draggable="true" data-k="${k}" id="${sec.dataset.task}c${i}">${h}</button>`).join('');
+  pr.innerHTML=d.pairs.map(([q,k])=>`<div class="pair"><div class="q">${q}</div><div class="slot" data-k="${k}" tabindex="0" role="button" aria-label="Feld"></div></div>`).join('');
+}
+tasks.forEach(sec=>{
+  const id=sec.dataset.task;st[id]={solved:false,shown:false,tries:0};
+  if(sec.dataset.type==='drag'){
+    buildDrag(sec);
+    sec.addEventListener('click',e=>{
+      const chip=e.target.closest('.chip');
+      if(chip&&sec.contains(chip)){if(sel===chip)setSel(null);else if(sel&&chip.parentElement.classList.contains('slot')&&sel.closest('.task')===sec)place(sel,chip.parentElement,sec);else setSel(chip);return;}
+      const tgt=e.target.closest('.slot,.bank');
+      if(tgt&&sel&&sel.closest('.task')===sec)place(sel,tgt,sec);
+    });
+    sec.addEventListener('keydown',e=>{const s=e.target.closest('.slot');if(s&&(e.key==='Enter'||e.key===' ')&&sel){e.preventDefault();place(sel,s,sec);}});
+    sec.addEventListener('dragstart',e=>{const c=e.target.closest('.chip');if(c){e.dataTransfer.setData('text/plain',c.id);setSel(c);}});
+    sec.addEventListener('dragover',e=>{if(e.target.closest('.slot,.bank'))e.preventDefault();});
+    sec.addEventListener('drop',e=>{const t=e.target.closest('.slot,.bank');const c=document.getElementById(e.dataTransfer.getData('text/plain'));if(t&&c&&c.closest('.task')===sec){e.preventDefault();place(c,t,sec);}});
+  }
+  sec.querySelector('.chk').addEventListener('click',()=>check(sec));
+  sec.querySelector('.sol').addEventListener('click',()=>solve(sec));
+});
+const norm=s=>s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[\s\-–−⁻⁺_.()]/g,'');
+function okGap(inp){
+  const v=inp.value.trim();if(!v)return false;
+  if(inp.dataset.n!==undefined){const x=parseFloat(v.replace(/\s/g,'').replace(',','.'));return isFinite(x)&&Math.abs(x-parseFloat(inp.dataset.n))<=parseFloat(inp.dataset.t);}
+  return inp.dataset.a.split('|').some(a=>norm(a)===norm(v));
+}
+function feedback(sec,ok,txt){const fb=sec.querySelector('.fb');fb.textContent=txt;fb.className='fb '+(ok?'ok':'bad');}
+function check(sec){
+  const s=st[sec.dataset.task];if(s.solved||s.shown)return;
+  s.tries++;let good=0,total=0,empty=0;
+  if(sec.dataset.type==='gap'){
+    sec.querySelectorAll('.gap').forEach(i=>{total++;const ok=okGap(i);if(ok)good++;if(!i.value.trim())empty++;i.classList.toggle('ok',ok);i.classList.toggle('bad',!ok);});
+  }else{
+    sec.querySelectorAll('.slot').forEach(sl=>{total++;const c=sl.querySelector('.chip');if(!c){empty++;sl.classList.remove('ok','bad');return;}const ok=c.dataset.k===sl.dataset.k;if(ok)good++;sl.classList.toggle('ok',ok);sl.classList.toggle('bad',!ok);});
+  }
+  if(good===total){s.solved=true;sec.classList.add('done');feedback(sec,true,s.tries===1?'Alles richtig – auf Anhieb!':`Alles richtig – nach ${s.tries} Versuchen.`);sec.querySelector('.sol').hidden=true;}
+  else{feedback(sec,false,`${good} von ${total} richtig.`+(empty?' Fülle noch alle Felder aus.':' Prüfe die orange markierten Felder noch einmal.'));if(s.tries>=2)sec.querySelector('.sol').hidden=false;}
+  progress();
+}
+function solve(sec){
+  const s=st[sec.dataset.task];s.shown=true;
+  if(sec.dataset.type==='gap'){sec.querySelectorAll('.gap').forEach(i=>{if(!okGap(i)){i.value=i.dataset.n!==undefined?String(i.dataset.n).replace('.',','):i.dataset.a.split('|')[0];}i.classList.remove('bad');i.classList.add('ok');});}
+  else{const bank=sec.querySelector('.bank');sec.querySelectorAll('.slot').forEach(sl=>{const c=sl.querySelector('.chip');if(c)bank.appendChild(c);});sec.querySelectorAll('.slot').forEach(sl=>{const c=bank.querySelector(`.chip[data-k="${sl.dataset.k}"]`);if(c)sl.appendChild(c);sl.classList.remove('bad');sl.classList.add('ok');});}
+  sec.classList.add('done');sec.querySelector('.sol').hidden=true;feedback(sec,true,'Lösung eingeblendet. Sieh dir die Felder genau an und vergleiche mit deinen Antworten.');
+  progress();
+}
+function progress(){
+  const v=Object.values(st),done=v.filter(s=>s.solved||s.shown).length,self=v.filter(s=>s.solved).length,first=v.filter(s=>s.solved&&s.tries===1).length;
+  $('#prog').textContent=`${done} von ${v.length} Aufgaben erledigt`;
+  $('#meter').style.width=(done/v.length*100)+'%';
+  $('#score').textContent=`${self} / ${v.length}`;
+  $('#sumtxt').textContent=done===0?'Aufgaben selbst gelöst. Bearbeite die Aufgaben oben, dann siehst du hier deinen Stand.':`Aufgaben selbst gelöst, davon ${first} auf Anhieb.`+(done<v.length?` Noch ${v.length-done} offen.`:self===v.length?' Stark – du hast alles selbst gelöst!':' Schau dir die Aufgaben mit eingeblendeter Lösung noch einmal an.');
+}
+$('#reset').addEventListener('click',()=>{
+  tasks.forEach(sec=>{const id=sec.dataset.task;st[id]={solved:false,shown:false,tries:0};sec.classList.remove('done');sec.querySelector('.sol').hidden=true;const fb=sec.querySelector('.fb');fb.textContent='';fb.className='fb';
+    if(sec.dataset.type==='gap')sec.querySelectorAll('.gap').forEach(i=>{i.value='';i.classList.remove('ok','bad');});else buildDrag(sec);});
+  setSel(null);ml=0;upd();progress();window.scrollTo({top:0});
+});
+progress();
+}
+</script>
+</body>
+</html>
