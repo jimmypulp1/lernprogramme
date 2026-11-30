@@ -360,12 +360,16 @@ targets.forEach(t=>{const g=el("g",{class:"tg",tabindex:0,role:"button","aria-la
  const act=()=>dropOn(t.k,g);g.addEventListener("click",act);g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();act();}});});
 const chipsE=[{k:"edukte",t:"Edukte"},{k:"uez1",t:"1. Übergangszustand"},{k:"zp",t:"Zwischenprodukt (Carbo-Kation)"},{k:"uez2",t:"2. Übergangszustand"},{k:"prod",t:"Produkt"},{k:"ea",t:"Aktivierungsenergie (1. Schritt)"}];
 regTask("ediag","Energiediagramm beschriften");
-let eSel=null,ePlaced={},eErr=0;
+let eSel=null,ePlaced={},eErr=0,eChipErr={},eShown=false;
 function eRender(){const c=$("#eChips");c.innerHTML="";[chipsE[3],chipsE[0],chipsE[5],chipsE[2],chipsE[4],chipsE[1]].forEach(ch=>{const b=document.createElement("button");b.className="chip"+(eSel===ch.k?" sel":"")+(ePlaced[ch.k]?" used":"");b.textContent=ch.t;b.disabled=!!ePlaced[ch.k];b.onclick=()=>{eSel=ch.k;eRender();$("#eFb").textContent="Jetzt die passende Nummer im Diagramm antippen.";$("#eFb").className="fb";};c.appendChild(b);});}
 function dropOn(k,g){if(tasks.ediag.state!=="open"&&Object.keys(ePlaced).length===6)return;if(!eSel){$("#eFb").className="fb no";$("#eFb").textContent="Tippe zuerst einen Begriff an.";return;}
  if(eSel===k){ePlaced[k]=true;g.classList.remove("err");g.classList.add("okk");const lab=chipsE.find(c=>c.k===k).t;$("#eFb").className="fb ok";$("#eFb").textContent="✔ "+lab+" ist Nummer "+targets.find(t=>t.k===k).n+".";eSel=null;
-   if(Object.keys(ePlaced).length===6){tasks.ediag.tries=eErr+1;setTask("ediag",eErr>3?"shown":"ok");$("#eFb").textContent="✔ Alles beschriftet."+(eErr?` (${eErr} Fehlversuch${eErr>1?"e":""})`:"");}}
- else{eErr++;g.classList.add("err");setTimeout(()=>g.classList.remove("err"),700);$("#eFb").className="fb no";const hints={edukte:"Die Edukte stehen ganz am Anfang des Reaktionsverlaufs.",uez1:"Ein Übergangszustand ist immer ein Energie-Maximum (Bergspitze).",zp:"Das Zwischenprodukt liegt in einem Tal zwischen zwei Bergen.",uez2:"Der zweite Übergangszustand ist die zweite, kleinere Bergspitze.",prod:"Das Produkt steht ganz am Ende.",ea:"Die Aktivierungsenergie ist ein Energieunterschied – ein Pfeil, kein Punkt auf der Kurve."};$("#eFb").textContent="✘ Passt nicht. "+hints[eSel];}
+   if(Object.keys(ePlaced).length===6){tasks.ediag.tries=eErr+1;setTask("ediag",eShown?"shown":"ok");$("#eFb").textContent="✔ Alles beschriftet."+(eErr?` (${eErr} Fehlversuch${eErr>1?"e":""})`:"");}}
+ else{eErr++;eChipErr[eSel]=(eChipErr[eSel]||0)+1;g.classList.add("err");setTimeout(()=>g.classList.remove("err"),700);$("#eFb").className="fb no";
+   if(eChipErr[eSel]>=2){const k2=eSel,t2=targets.find(t=>t.k===k2);ePlaced[k2]=true;eShown=true;tgEls[k2].classList.add("okk");eSel=null;
+     $("#eFb").innerHTML="Lösung: <b>"+chipsE.find(c=>c.k===k2).t+"</b> gehört zu Nummer "+t2.n+".";
+     if(Object.keys(ePlaced).length===6){tasks.ediag.tries=eErr+1;setTask("ediag","shown");$("#eFb").innerHTML+=" Alles beschriftet.";}
+     eRender();return;}const hints={edukte:"Die Edukte stehen ganz am Anfang des Reaktionsverlaufs.",uez1:"Ein Übergangszustand ist immer ein Energie-Maximum (Bergspitze).",zp:"Das Zwischenprodukt liegt in einem Tal zwischen zwei Bergen.",uez2:"Der zweite Übergangszustand ist die zweite, kleinere Bergspitze.",prod:"Das Produkt steht ganz am Ende.",ea:"Die Aktivierungsenergie ist ein Energieunterschied – ein Pfeil, kein Punkt auf der Kurve."};$("#eFb").textContent="✘ Passt nicht. "+hints[eSel];}
  eRender();}
 eRender();
 let show="AB";
