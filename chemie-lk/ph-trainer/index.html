@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pH-Trainer</title>
+<style>
+:root{--bg:#F6F4EE;--card:#FFFFFF;--ink:#1E2A3A;--soft:#4A5568;--line:#D9D6CC;--acc:#C26A1E;--accbg:#FBEBDD;--ok:#1E7A46;--okbg:#E3F3E8;--bad:#B3261E;--badbg:#FBE4E2;--btn:#E2EAF4;--btnink:#1E2A3A}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#151B24;--card:#1E2733;--ink:#EEF1F4;--soft:#B5C0CD;--line:#334050;--acc:#F0A15C;--accbg:#3A2A1C;--ok:#7BD39A;--okbg:#1C3326;--bad:#F2918A;--badbg:#3A1F1E;--btn:#2A3646;--btnink:#EEF1F4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.45}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0 .1em}
+.sub{color:var(--soft);margin:0 0 1em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--btn);color:var(--btnink);cursor:pointer}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+button.sel-ok:disabled,button.sel-bad:disabled{opacity:1}
+button.sel-ok{background:var(--okbg);border-color:var(--ok)}
+button.sel-bad{background:var(--badbg);border-color:var(--bad)}
+.types button{flex:1 1 46%}
+.task{font-size:1.1rem;font-weight:600}
+.step{color:var(--acc);font-weight:700;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.fb{border-radius:10px;padding:10px 12px;margin-top:10px}
+.fb.ok{background:var(--okbg);border-left:5px solid var(--ok)}
+.fb.bad{background:var(--badbg);border-left:5px solid var(--bad)}
+.fb.info{background:var(--accbg);border-left:5px solid var(--acc)}
+input[type=text]{font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:9em}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar>div{height:100%;background:var(--acc);width:0}
+.meta{display:flex;justify-content:space-between;color:var(--soft);font-size:.9rem;margin-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+.small{font-size:.88rem;color:var(--soft)}
+.formula{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--btn);padding:2px 6px;border-radius:6px}
+:root[data-theme="dark"]{--bg:#151B24;--card:#1E2733;--ink:#EEF1F4;--soft:#B5C0CD;--line:#334050;--acc:#F0A15C;--accbg:#3A2A1C;--ok:#7BD39A;--okbg:#1C3326;--bad:#F2918A;--badbg:#3A1F1E;--btn:#2A3646;--btnink:#EEF1F4}
+sub,sup{line-height:0}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>pH-Trainer</h1>
+<p class="sub">Erst erkennen, dann rechnen. Chemie-LK Q1 · Werte aus dem Formeldokument</p>
+
+<section id="start" class="card">
+  <p>Bei jeder Aufgabe entscheidest du zuerst, <b>was in der Lösung vorliegt</b>. Erst dann rechnest du den pH-Wert aus. Genau an diesem ersten Schritt scheitern in Klausuren die meisten Punkte.</p>
+  <p>Eine Runde hat 10 Aufgaben (ca. 10–15 Minuten). Am Ende siehst du, welche Typen noch wackeln und welche Übungsstation dazu passt.</p>
+  <div class="row">
+    <button class="primary" onclick="startRound('voll')">Volltraining: Typ + pH</button>
+    <button onclick="startRound('typ')">Typ-Sprint: nur erkennen</button>
+  </div>
+  <p class="small">Hinweis: Das Programm speichert und sendet keine Daten. Taschenrechner und Formeldokument bereitlegen, genau wie in der Klausur. Rechne mit ½-Formel bzw. Henderson-Hasselbalch; Ergebnisse auf zwei Nachkommastellen, ±0,05 werden akzeptiert.</p>
+</section>
+
+<section id="game" class="card hidden">
+  <div class="meta"><span id="count"></span><span id="score"></span></div>
+  <div class="bar"><div id="prog"></div></div>
+  <p class="task" id="taskText" style="margin-top:14px"></p>
+  <div id="step1">
+    <div class="step">Schritt 1 · Was liegt vor?</div>
+    <div class="row types" id="typeBtns"></div>
+    <div id="fb1"></div>
+  </div>
+  <div id="step2" class="hidden">
+    <div class="step" style="margin-top:14px">Schritt 2 · pH-Wert berechnen</div>
+    <div class="row" style="align-items:center">
+      <label for="phIn">pH =</label>
+      <input type="text" id="phIn" inputmode="decimal" autocomplete="off" onkeydown="if(event.key==='Enter')checkPH()">
+      <button class="primary" onclick="checkPH()">Prüfen</button>
+      <button onclick="hint()" id="hintBtn">Tipp</button>
+    </div>
+    <div id="fb2"></div>
+  </div>
+  <div class="row" style="margin-top:14px"><button class="primary hidden" id="nextBtn" onclick="next()">Weiter</button></div>
+</section>
+
+<section id="end" class="card hidden">
+  <h2 style="margin-top:0">Auswertung</h2>
+  <p id="endText"></p>
+  <table id="endTable"></table>
+  <div id="advice" class="fb info"></div>
+  <div class="row" style="margin-top:14px">
+    <button class="primary" onclick="startRound(mode)">Neue Runde</button>
+    <button onclick="show('start')">Zur Startseite</button>
+  </div>
+</section>
+</main>
+
+<script>
+// ---------- Daten (pKS-Werte aus dem Formeldokument NRW, ab Abitur 2025) ----------
+const T = {
+  sS:{name:'starke Säure', station:'A'}, wS:{name:'schwache Säure', station:'A'},
+  sB:{name:'starke Base', station:'A'}, wB:{name:'schwache Base', station:'A'},
+  P:{name:'Puffer', station:'D'}, A:{name:'Ampholyt', station:'E'},
+  U:{name:'Überschuss nach dem ÄP', station:'A/C'}, N:{name:'neutral (nur Zuschauer)', station:'E'}
+};
+const TYPE_ORDER=['sS','wS','sB','wB','P','A','U','N'];
+const C=[0.01,0.02,0.05,0.1,0.2,0.5];
+const lg=Math.log10, pick=a=>a[Math.floor(Math.random()*a.length)];
+const f=(x,d=2)=>x.toFixed(d).replace('.',',');
+const fc=x=>String(x).replace('.',',');
+
+const strongAcids=[['Salzsäure','HCl'],['Salpetersäure','HNO<sub>3</sub>']];
+const weakAcids=[
+ ['Essigsäure','CH<sub>3</sub>COOH',4.75,'Essigsäure ist eine schwache Säure.'],
+ ['Ameisensäure','HCOOH',3.75,'Ameisensäure ist eine schwache Säure.'],
+ ['salpetrige Säure','HNO<sub>2</sub>',3.25,'Salpetrige Säure ist eine schwache Säure.'],
+ ['Blausäure-Lösung','HCN',9.21,'Blausäure ist eine sehr schwache Säure.'],
+ ['Ammoniumchlorid-Lösung','NH<sub>4</sub><sup>+</sup>',9.25,'Cl<sup>−</sup> ist Zuschauer; NH<sub>4</sub><sup>+</sup> ist eine schwache Säure (Kationsäure).'],
+ ['Aluminiumchlorid-Lösung','[Al(H<sub>2</sub>O)<sub>6</sub>]<sup>3+</sup>',4.97,'Cl<sup>−</sup> ist Zuschauer; das Hexaaquaaluminium-Ion gibt über einen Wasserliganden ein Proton ab (Kationsäure).'],
+ ['Zinkchlorid-Lösung','[Zn(H<sub>2</sub>O)<sub>6</sub>]<sup>2+</sup>',8.96,'Cl<sup>−</sup> ist Zuschauer; das Hexaaquazink-Ion ist eine schwache Kationsäure.']
+];
+const strongBases=[['Natronlauge','NaOH'],['Kalilauge','KOH']];
+const weakBases=[
+ ['Ammoniak-Lösung','NH<sub>3</sub>',4.75,'Ammoniak ist eine schwache Base.'],
+ ['Natriumacetat-Lösung','CH<sub>3</sub>COO<sup>−</sup>',9.25,'Na<sup>+</sup> ist Zuschauer; Acetat ist die korrespondierende Base einer schwachen Säure.'],
+ ['Natriumfluorid-Lösung','F<sup>−</sup>',10.80,'Na<sup>+</sup> ist Zuschauer; Fluorid ist die korrespondierende Base der schwachen Säure HF.'],
+ ['Natriumformiat-Lösung','HCOO<sup>−</sup>',10.25,'Na<sup>+</sup> ist Zuschauer; Formiat ist die korrespondierende Base der Ameisensäure.'],
+ ['Natriumcyanid-Lösung','CN<sup>−</sup>',4.79,'Na<sup>+</sup> ist Zuschauer; Cyanid ist eine schwache Base.']
+];
+const ampholytes=[
+ ['Natriumdihydrogenphosphat-Lösung','H<sub>2</sub>PO<sub>4</sub><sup>−</sup>',2.16,7.21],
+ ['Dinatriumhydrogenphosphat-Lösung','HPO<sub>4</sub><sup>2−</sup>',7.21,12.32],
+ ['Natriumhydrogensulfit-Lösung','HSO<sub>3</sub><sup>−</sup>',1.85,7.20],
+ ['Kaliumhydrogenoxalat-Lösung','HOOC–COO<sup>−</sup>',1.25,3.81]
+];
+const buffers=[
+ ['Essigsäure','Natriumacetat','CH<sub>3</sub>COOH','CH<sub>3</sub>COO<sup>−</sup>',4.75],
+ ['Ameisensäure','Natriumformiat','HCOOH','HCOO<sup>−</sup>',3.75],
+ ['Ammoniumchlorid','Ammoniak','NH<sub>4</sub><sup>+</sup>','NH<sub>3</sub>',9.25],
+ ['Natriumdihydrogenphosphat','Dinatriumhydrogenphosphat','H<sub>2</sub>PO<sub>4</sub><sup>−</sup>','HPO<sub>4</sub><sup>2−</sup>',7.21]
+];
+const neutrals=['Natriumchlorid-Lösung (NaCl)','Kaliumnitrat-Lösung (KNO<sub>3</sub>)','Natriumsulfat-Lösung (Na<sub>2</sub>SO<sub>4</sub>)','Kaliumchlorid-Lösung (KCl)'];
+
+// ---------- Aufgabengeneratoren ----------
+function genSS(){const [n,fm]=pick(strongAcids),c=pick(C),ph=-lg(c);
+ return {type:'sS',text:`${n} (${fm}), c = ${fc(c)} mol/L`,ph,
+  why:`${fm} ist eine starke Säure (pK<sub>S</sub> &lt; 0) und protolysiert vollständig.`,
+  h1:'Starke Säuren protolysieren vollständig: c(H<sub>3</sub>O<sup>+</sup>) = c<sub>0</sub>.',
+  sol:`pH = −lg c<sub>0</sub> = −lg ${fc(c)} = <b>${f(ph)}</b>`};}
+function genWS(){let s,c;do{s=pick(weakAcids);c=pick(C);}while(s[2]<3.2||(s[2]<4&&c<0.05));
+ const ph=0.5*(s[2]-lg(c));
+ return {type:'wS',text:`${s[0]}, c = ${fc(c)} mol/L`,ph,why:s[3],
+  h1:`Schwache Säure: ½-Formel mit pK<sub>S</sub>(${s[1]}) aus dem Formeldokument.`,
+  sol:`pK<sub>S</sub> = ${f(s[2])}; pH = ½ · (pK<sub>S</sub> − lg c<sub>0</sub>) = ½ · (${f(s[2])} − lg ${fc(c)}) = <b>${f(ph)}</b>`};}
+function genSB(){const [n,fm]=pick(strongBases),c=pick(C),poh=-lg(c),ph=14-poh;
+ return {type:'sB',text:`${n} (${fm}), c = ${fc(c)} mol/L`,ph,
+  why:`${fm} ist eine starke Base: c(OH<sup>−</sup>) = c<sub>0</sub>.`,
+  h1:'Erst den pOH-Wert, dann pH = 14 − pOH.',
+  sol:`pOH = −lg ${fc(c)} = ${f(poh)}; pH = 14 − ${f(poh)} = <b>${f(ph)}</b>`};}
+function genWB(){
+ if(Math.random()<0.35){ // Äquivalenzpunkt einer schwachen Säure
+  const a=pick(weakAcids.slice(0,2)),V=pick([10,20,25]),c=pick([0.1,0.2]),cb=pick([0.1,0.2]);
+  const n=V*c,Vb=n/cb,ctot=n/(V+Vb),pkb=14-a[2],poh=0.5*(pkb-lg(ctot)),ph=14-poh;
+  return {type:'wB',text:`${V} mL ${a[0]} (c = ${fc(c)} mol/L) werden mit Natronlauge (c = ${fc(cb)} mol/L) genau bis zum Äquivalenzpunkt titriert.`,ph,
+   why:`Am Äquivalenzpunkt ist die Säure vollständig umgesetzt; es liegt nur noch ihre korrespondierende Base vor.`,
+   h1:`Volumen am ÄP: ${V} mL + ${fc(Vb)} mL. Die korrespondierende Base hat pK<sub>B</sub> = 14 − pK<sub>S</sub>.`,
+   sol:`n = ${fc(+n.toFixed(2))} mmol in ${fc(+(V+Vb).toFixed(1))} mL → c<sub>0</sub> = ${f(ctot,4)} mol/L; pK<sub>B</sub> = 14 − ${f(a[2])} = ${f(pkb)}; pOH = ½ · (${f(pkb)} − lg ${f(ctot,4)}) = ${f(poh)}; pH = <b>${f(ph)}</b>`};}
+ const s=pick(weakBases),c=pick(C),poh=0.5*(s[2]-lg(c)),ph=14-poh;
+ return {type:'wB',text:`${s[0]}, c = ${fc(c)} mol/L`,ph,why:s[3],
+  h1:`Schwache Base: ½-Formel mit pK<sub>B</sub>(${s[1]}) für den pOH-Wert. Diese Formel steht NICHT im Formeldokument.`,
+  sol:`pK<sub>B</sub> = ${f(s[2])}; pOH = ½ · (pK<sub>B</sub> − lg c<sub>0</sub>) = ½ · (${f(s[2])} − lg ${fc(c)}) = ${f(poh)}; pH = 14 − ${f(poh)} = <b>${f(ph)}</b>`};}
+function genP(){
+ const b=pick(buffers);
+ if(Math.random()<0.5){const ca=pick([0.05,0.1,0.2,0.5]),cb=pick([0.05,0.1,0.2,0.5]),ph=b[4]+lg(cb/ca);
+  return {type:'P',text:`Lösung mit c(${b[2]}) = ${fc(ca)} mol/L und c(${b[3]}) = ${fc(cb)} mol/L`,ph,
+   why:`Eine schwache Säure und ihre korrespondierende Base liegen nebeneinander vor: Puffer.`,
+   h1:'Henderson-Hasselbalch: die Base steht im Bruch oben.',
+   sol:`pH = pK<sub>S</sub> + lg (c(${b[3]}) / c(${b[2]})) = ${f(b[4])} + lg (${fc(cb)} / ${fc(ca)}) = <b>${f(ph)}</b>`};}
+ const a=pick(buffers.slice(0,2)),V=pick([20,25,50]),Vb=pick([0.2,0.25,0.4,0.5,0.6,0.75,0.8]).valueOf()*V;
+ const n=V*0.1,nb=Vb*0.1,ph=a[4]+lg(nb/(n-nb));
+ return {type:'P',text:`${V} mL ${a[0]} (c = 0,1 mol/L) werden mit ${fc(+Vb.toFixed(1))} mL Natronlauge (c = 0,1 mol/L) versetzt.`,ph,
+  why:`Die Natronlauge reicht nicht für die ganze Säure: Säure und korrespondierende Base liegen nebeneinander vor (Pufferbereich der Titrationskurve).`,
+  h1:'Stoffmengen: n(A<sup>−</sup>) = n(NaOH), n(HA) = n<sub>0</sub> − n(NaOH). Das Volumen kürzt sich im Bruch heraus.',
+  sol:`n(${a[3]}) = ${fc(+nb.toFixed(2))} mmol, n(${a[2]}) = ${fc(+(n-nb).toFixed(2))} mmol; pH = ${f(a[4])} + lg (${fc(+nb.toFixed(2))} / ${fc(+(n-nb).toFixed(2))}) = <b>${f(ph)}</b>`};}
+function genA(){const s=pick(ampholytes),c=pick(C),ph=0.5*(s[2]+s[3]);
+ return {type:'A',text:`${s[0]}, c = ${fc(c)} mol/L`,ph,
+  why:`${s[1]} kann ein Proton abgeben und eines aufnehmen; beide pK<sub>S</sub>-Werte liegen im mittleren Bereich: Ampholyt.`,
+  h1:'Ampholyt-Formel (nicht im Formeldokument): Die Konzentration spielt keine Rolle.',
+  sol:`pH = ½ · (pK<sub>S1</sub> + pK<sub>S2</sub>) = ½ · (${f(s[2])} + ${f(s[3])}) = <b>${f(ph)}</b> (unabhängig von c<sub>0</sub>)`};}
+function genU(){
+ const acidFirst=Math.random()<0.5,V1=pick([10,20,25]),c=0.1,V2=V1+pick([2,5,10]);
+ const ex=(V2-V1)*c,Vt=V1+V2,cex=ex/Vt;let ph,sol;
+ if(acidFirst){const poh=-lg(cex);ph=14-poh;
+  sol=`Überschuss n(OH<sup>−</sup>) = ${fc(+ex.toFixed(2))} mmol in ${Vt} mL → c = ${f(cex,4)} mol/L; pOH = ${f(poh)}; pH = <b>${f(ph)}</b>`;
+  return {type:'U',text:`${V1} mL Salzsäure (c = 0,1 mol/L) werden mit ${V2} mL Natronlauge (c = 0,1 mol/L) versetzt.`,ph,
+   why:'Es wurde mehr Lauge zugegeben, als für die Neutralisation nötig ist: Der Überschuss bestimmt den pH-Wert.',
+   h1:'Überschuss = n(NaOH) − n(HCl); durch das Gesamtvolumen teilen.',sol};}
+ ph=-lg(cex);sol=`Überschuss n(H<sub>3</sub>O<sup>+</sup>) = ${fc(+ex.toFixed(2))} mmol in ${Vt} mL → c = ${f(cex,4)} mol/L; pH = <b>${f(ph)}</b>`;
+ return {type:'U',text:`${V1} mL Natronlauge (c = 0,1 mol/L) werden mit ${V2} mL Salzsäure (c = 0,1 mol/L) versetzt.`,ph,
+  why:'Es wurde mehr Säure zugegeben, als für die Neutralisation nötig ist: Der Überschuss bestimmt den pH-Wert.',
+  h1:'Überschuss = n(HCl) − n(NaOH); durch das Gesamtvolumen teilen.',sol};}
+function genN(){const n=pick(neutrals),c=pick(C);
+ return {type:'N',text:`${n}, c = ${fc(c)} mol/L`,ph:7,
+  why:'Alle Ionen sind Zuschauer: Kationen starker Basen und Anionen starker Säuren reagieren praktisch nicht mit Wasser.',
+  h1:'Welches Ion könnte mit Wasser reagieren? Keins.',
+  sol:'pH = <b>7,00</b> (gemessen oft etwas darunter, weil dest. Wasser CO<sub>2</sub> aus der Luft löst)'};}
+const GEN={sS:genSS,wS:genWS,sB:genSB,wB:genWB,P:genP,A:genA,U:genU,N:genN};
+
+// ---------- Spielablauf ----------
+let mode='voll',round=[],idx=0,cur=null,stats={},typeTries=0,phTries=0,hints=0,points=0;
+const TITUS=['Titus hätte hier übrigens „neutral, ist ja ein Salz“ getippt.','Auch Titus hat das beim ersten Mal falsch gemacht. Und beim zweiten Mal.','Kleiner Trost: Titus verwechselt das bis heute.'];
+function show(id){['start','game','end'].forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id));}
+function startRound(m){mode=m;stats={};TYPE_ORDER.forEach(t=>stats[t]={n:0,ok:0});
+ // jede Runde: jeder Typ mindestens einmal, dann zufällig auffüllen
+ let types=[...TYPE_ORDER];while(types.length<10)types.push(pick(['wS','wB','P','A','U','wB','A']));
+ types.sort(()=>Math.random()-0.5);round=types.map(t=>GEN[t]());idx=0;points=0;show('game');render();}
+function render(){cur=round[idx];typeTries=0;phTries=0;hints=0;
+ document.getElementById('count').textContent=`Aufgabe ${idx+1} von ${round.length}`;
+ document.getElementById('score').textContent=`Punkte: ${points}`;
+ document.getElementById('prog').style.width=(idx/round.length*100)+'%';
+ document.getElementById('taskText').innerHTML=cur.text;
+ const box=document.getElementById('typeBtns');box.innerHTML='';
+ TYPE_ORDER.forEach(t=>{const b=document.createElement('button');b.textContent=T[t].name;b.onclick=()=>chooseType(t,b);box.appendChild(b);});
+ document.getElementById('fb1').innerHTML='';document.getElementById('fb2').innerHTML='';
+ document.getElementById('step2').classList.add('hidden');document.getElementById('nextBtn').classList.add('hidden');
+ document.getElementById('phIn').value='';document.getElementById('hintBtn').disabled=false;}
+function lockTypes(){document.querySelectorAll('#typeBtns button').forEach(b=>b.disabled=true);}
+function chooseType(t,btn){
+ const fb=document.getElementById('fb1');typeTries++;
+ if(t===cur.type){btn.classList.add('sel-ok');lockTypes();
+  if(typeTries===1){points++;stats[cur.type].typeOk=(stats[cur.type].typeOk||0)+1;}
+  fb.innerHTML=`<div class="fb ok"><b>Richtig: ${T[t].name}.</b> ${cur.why}</div>`;
+  if(mode==='voll'){document.getElementById('step2').classList.remove('hidden');document.getElementById('phIn').focus();}
+  else{finishTask(typeTries===1);}
+ } else {btn.classList.add('sel-bad');btn.disabled=true;
+  if(typeTries>=2){lockTypes();const rb=[...document.querySelectorAll('#typeBtns button')].find(b=>b.textContent===T[cur.type].name);rb.classList.add('sel-ok');
+   fb.innerHTML=`<div class="fb bad"><b>Es ist: ${T[cur.type].name}.</b> ${cur.why}<br><span class="small">${pick(TITUS)}</span></div>`;
+   if(mode==='voll'){document.getElementById('step2').classList.remove('hidden');}else{finishTask(false);}
+  } else fb.innerHTML=`<div class="fb bad">Noch nicht. Frag dich: Welche Teilchen liegen tatsächlich in der Lösung vor, und welches davon reagiert mit Wasser?</div>`;}
+}
+function parseNum(s){s=s.trim().replace(',', '.').replace(/\s/g,'');if(!/^[-+]?\d*\.?\d+$/.test(s))return NaN;return parseFloat(s);}
+function checkPH(){
+ const v=parseNum(document.getElementById('phIn').value),fb=document.getElementById('fb2');
+ if(isNaN(v)){fb.innerHTML='<div class="fb info">Bitte eine Zahl eingeben, z. B. 4,75.</div>';return;}
+ phTries++;
+ if(Math.abs(v-cur.ph)<=0.051){fb.innerHTML=`<div class="fb ok"><b>Stimmt!</b> ${cur.sol}</div>`;if(phTries===1&&hints===0)points++;finishTask(typeTries===1);}
+ else{let tip='';
+  if(Math.abs(v-(14-cur.ph))<0.06)tip='Du bist bei pOH stehen geblieben oder hast pH und pOH vertauscht.';
+  else if(Math.abs(v-cur.ph)<0.4)tip='Knapp daneben. Prüfe Rundung, Logarithmus und das Volumen.';
+  else tip='Prüfe den Ansatz: Passt die Formel zum Typ?';
+  if(phTries>=2){fb.innerHTML=`<div class="fb bad"><b>Lösung:</b> ${cur.sol}</div>`;finishTask(false);}
+  else fb.innerHTML=`<div class="fb bad">Noch nicht. ${tip} <span class="small">(Zweiter Versuch, danach kommt die Lösung.)</span></div>`;}
+}
+function hint(){hints++;const fb=document.getElementById('fb2');
+ fb.innerHTML=`<div class="fb info"><b>Tipp:</b> ${cur.h1}</div>`;document.getElementById('hintBtn').disabled=true;}
+function finishTask(ok){stats[cur.type].n++;if(ok)stats[cur.type].ok++;
+ document.getElementById('nextBtn').classList.remove('hidden');document.getElementById('hintBtn').disabled=true;
+ document.getElementById('score').textContent=`Punkte: ${points}`;document.getElementById('nextBtn').focus();}
+function next(){idx++;if(idx>=round.length)return end();render();}
+function end(){show('end');const max=mode==='voll'?round.length*2:round.length;
+ document.getElementById('endText').innerHTML=`Du hast <b>${points} von ${max}</b> Punkten erreicht. ${points>=0.8*max?'Stark! Titus ist sprachlos (zum ersten Mal).':'Jede falsche Aufgabe hier ist eine, die am Dienstag nicht mehr schiefgeht.'}`;
+ let rows='<tr><th>Typ</th><th>Aufgaben</th><th>sicher gelöst</th></tr>',weak=[];
+ TYPE_ORDER.forEach(t=>{const s=stats[t];if(!s.n)return;rows+=`<tr><td>${T[t].name}</td><td>${s.n}</td><td>${s.ok}</td></tr>`;if(s.ok<s.n)weak.push(t);});
+ document.getElementById('endTable').innerHTML=rows;
+ const st=[...new Set(weak.map(t=>T[t].station))];
+ document.getElementById('advice').innerHTML=weak.length?`<b>Noch wackelig:</b> ${weak.map(t=>T[t].name).join(', ')}. Passende Übungsstation(en): <b>${st.join(', ')}</b>. Und ein Blick in den Formel-Navigator lohnt sich.`:'<b>Alles sicher.</b> Probier zur Abwechslung den anderen Modus oder eine weitere Runde.';}
+</script>
+</body>
+</html>
