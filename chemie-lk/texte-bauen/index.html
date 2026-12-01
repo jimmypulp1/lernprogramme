@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Texte bauen</title>
+<style>
+:root{--bg:#F6F4EE;--card:#FFFFFF;--ink:#1E2A3A;--soft:#4A5568;--line:#D9D6CC;--acc:#C26A1E;--accbg:#FBEBDD;--ok:#1E7A46;--okbg:#E3F3E8;--bad:#B3261E;--badbg:#FBE4E2;--warn:#8A5A00;--warnbg:#FFF4D6;--btn:#E2EAF4;--btnink:#1E2A3A;--blk:#F1F5FA}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#151B24;--card:#1E2733;--ink:#EEF1F4;--soft:#B5C0CD;--line:#334050;--acc:#F0A15C;--accbg:#3A2A1C;--ok:#7BD39A;--okbg:#1C3326;--bad:#F2918A;--badbg:#3A1F1E;--warn:#F2C76B;--warnbg:#3A3018;--btn:#2A3646;--btnink:#EEF1F4;--blk:#243040}}
+:root[data-theme="dark"]{--bg:#151B24;--card:#1E2733;--ink:#EEF1F4;--soft:#B5C0CD;--line:#334050;--acc:#F0A15C;--accbg:#3A2A1C;--ok:#7BD39A;--okbg:#1C3326;--bad:#F2918A;--badbg:#3A1F1E;--warn:#F2C76B;--warnbg:#3A3018;--btn:#2A3646;--btnink:#EEF1F4;--blk:#243040}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.45}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0 .1em}
+h2{font-size:1.15rem;margin:.2em 0 .4em}
+.sub{color:var(--soft);margin:0 0 1em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--btn);color:var(--btnink);cursor:pointer}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.mini{min-height:40px;min-width:40px;padding:4px 8px;font-size:1rem}
+button:disabled{opacity:.45;cursor:default}
+.op{display:inline-block;background:var(--accbg);color:var(--acc);font-weight:700;border-radius:8px;padding:2px 10px;font-size:.85rem;letter-spacing:.04em;text-transform:uppercase}
+.prompt{font-weight:600;font-size:1.05rem;margin:.5em 0}
+.label{color:var(--acc);font-weight:700;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;margin:14px 0 6px}
+.pool,.text{display:flex;flex-direction:column;gap:8px}
+.text{min-height:60px;border:2px dashed var(--line);border-radius:12px;padding:8px}
+.empty{color:var(--soft);font-style:italic;padding:8px}
+.blk{background:var(--blk);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;width:100%;color:var(--ink);font:inherit;min-height:44px}
+.tb{display:flex;gap:6px;align-items:stretch}
+.tb .blk{cursor:default;flex:1}
+.tb .ctrls{display:flex;flex-direction:column;gap:4px}
+.blk.good{border-color:var(--ok);background:var(--okbg)}
+.blk.wrongpos{border-color:var(--warn);background:var(--warnbg)}
+.blk.distr{border-color:var(--bad);background:var(--badbg)}
+.fb{border-radius:10px;padding:10px 12px;margin-top:10px}
+.fb.ok{background:var(--okbg);border-left:5px solid var(--ok)}
+.fb.bad{background:var(--badbg);border-left:5px solid var(--bad)}
+.fb.info{background:var(--accbg);border-left:5px solid var(--acc)}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar>div{height:100%;background:var(--acc);width:0}
+.meta{display:flex;justify-content:space-between;color:var(--soft);font-size:.9rem;margin-bottom:6px}
+.small{font-size:.88rem;color:var(--soft)}
+ul.why{margin:.4em 0 0 1.1em;padding:0}
+ul.why li{margin:.25em 0}
+textarea{width:100%;min-height:160px;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.hidden{display:none}
+sub,sup{line-height:0}
+</style>
+</head>
+<body>
+<main>
+<h1>Texte bauen</h1>
+<p class="sub">Chemie-LK Q1 · Säuren und Basen · Fachtexte schreiben wie in der Klausur</p>
+
+<section id="start" class="card">
+  <p>In der Klausur zählt nicht nur, <i>was</i> ihr wisst, sondern wie ihr es aufschreibt. Hier baut ihr Antworten aus Textbausteinen zusammen.</p>
+  <p><b>So geht’s:</b> Tippt einen Baustein an, dann wandert er in euren Text. Mit ▲ ▼ ändert ihr die Reihenfolge, mit ✕ legt ihr ihn zurück. Achtung: Nicht jeder Baustein gehört in den Text. Manche sind fachlich falsch, manche unpräzise, manche stimmen zwar, sind aber nicht gefragt. Die bleiben einfach liegen.</p>
+  <p>Fünf Aufgaben mit verschiedenen Operatoren, danach schreibt ihr einen Text selbst. Ca. 20 Minuten.</p>
+  <div class="row"><button class="primary" onclick="begin()">Los geht’s</button></div>
+  <p class="small">Das Programm speichert und sendet keine Daten. pK<sub>S</sub>-Werte und Indikatoren wie im Formeldokument.</p>
+</section>
+
+<section id="game" class="card hidden">
+  <div class="meta"><span id="count"></span><span id="score"></span></div>
+  <div class="bar"><div id="prog"></div></div>
+  <div style="margin-top:12px"><span class="op" id="op"></span></div>
+  <p class="prompt" id="prompt"></p>
+  <div class="label">Bausteine</div>
+  <div class="pool" id="pool"></div>
+  <div class="label">Mein Text</div>
+  <div class="text" id="text"></div>
+  <div class="row" style="margin-top:12px">
+    <button class="primary" id="checkBtn" onclick="check()">Prüfen</button>
+    <button id="solBtn" class="hidden" onclick="showSolution()">Lösung zeigen</button>
+    <button id="nextBtn" class="primary hidden" onclick="next()">Weiter</button>
+  </div>
+  <div id="fb"></div>
+</section>
+
+<section id="free" class="card hidden">
+  <span class="op">Jetzt du · erklären</span>
+  <p class="prompt">Erklären Sie, warum der pH-Wert eines Ammoniak-Ammoniumchlorid-Puffers bei Zugabe einer kleinen Menge Natronlauge nur wenig steigt.</p>
+  <p class="small">Schreibt selbst, ohne Bausteine. Nutzt den Aufbau aus Aufgabe 1. Danach vergleicht ihr mit dem Mustertext und der Checkliste.</p>
+  <textarea id="own" placeholder="Euer Text …"></textarea>
+  <div class="row" style="margin-top:10px"><button class="primary" onclick="showModel()">Mustertext und Checkliste zeigen</button></div>
+  <div id="model" class="hidden">
+    <div class="fb ok"><b>Mustertext:</b> Im Puffer liegen Ammonium-Ionen und Ammoniak-Moleküle in vergleichbaren Konzentrationen nebeneinander vor. Die zugegebenen Hydroxid-Ionen reagieren mit den Ammonium-Ionen: NH<sub>4</sub><sup>+</sup> + OH<sup>−</sup> → NH<sub>3</sub> + H<sub>2</sub>O. Die Hydroxid-Ionen werden so abgefangen, ihre Konzentration steigt kaum an. Nach Henderson-Hasselbalch hängt der pH-Wert vom Verhältnis c(NH<sub>3</sub>) / c(NH<sub>4</sub><sup>+</sup>) ab. Da sich dieses Verhältnis durch die kleine Zugabe nur wenig ändert, steigt der pH-Wert nur geringfügig.</div>
+    <div class="fb info"><b>Checkliste: Habt ihr …</b>
+      <ul class="why">
+        <li>… beide Teilchen des Puffers genannt (NH<sub>4</sub><sup>+</sup> und NH<sub>3</sub>)?</li>
+        <li>… die richtige Reaktion formuliert (NH<sub>4</sub><sup>+</sup> fängt OH<sup>−</sup> ab, nicht NH<sub>3</sub>)?</li>
+        <li>… gesagt, was mit den OH<sup>−</sup>-Ionen passiert?</li>
+        <li>… mit dem Verhältnis nach Henderson-Hasselbalch begründet?</li>
+        <li>… „nur wenig“ statt „gar nicht“ geschrieben?</li>
+      </ul>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="primary" onclick="finish()">Zur Auswertung</button></div>
+  </div>
+</section>
+
+<section id="end" class="card hidden">
+  <h2>Geschafft</h2>
+  <p id="endText"></p>
+  <div class="fb info"><b>Die Bauanleitungen auf einen Blick</b>
+    <ul class="why">
+      <li><b>Erklären:</b> Teilchen → Reaktion (Gleichung) → was passiert mit den Teilchen → Begründung mit Regel oder Gesetzmäßigkeit → Folge.</li>
+      <li><b>Erläutern:</b> wie erklären, aber mit zusätzlichen Informationen, z. B. Zahlenwerten oder einem Beispiel.</li>
+      <li><b>Begründen:</b> Kriterium nennen → Daten prüfen → Schluss ziehen.</li>
+      <li><b>Beurteilen:</b> Was wird behauptet? → fachliches Kriterium → Prüfung mit Daten → begründetes Urteil. Kein „Ich finde“.</li>
+      <li><b>Berechnen:</b> Typ erkennen → Formel (Ansatz) → Werte einsetzen → Ergebnis mit Deutung.</li>
+    </ul>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="primary" onclick="begin()">Noch einmal</button></div>
+</section>
+</main>
+
+<script>
+// Bausteine: ok = Teil des Mustertexts (in Reihenfolge), d = Distraktor mit Begründung
+const TASKS=[
+{op:'Erklären',prompt:'Erklären Sie, warum der pH-Wert eines Acetatpuffers (Essigsäure und Natriumacetat) bei Zugabe einer kleinen Menge Salzsäure nur wenig sinkt.',
+ ok:['Im Acetatpuffer liegen Essigsäure-Moleküle und Acetat-Ionen in vergleichbaren Konzentrationen nebeneinander vor.',
+     'Die zugegebenen Oxonium-Ionen reagieren mit den Acetat-Ionen: CH<sub>3</sub>COO<sup>−</sup> + H<sub>3</sub>O<sup>+</sup> → CH<sub>3</sub>COOH + H<sub>2</sub>O.',
+     'Die Oxonium-Ionen werden so abgefangen, ihre Konzentration steigt kaum an.',
+     'Nach Henderson-Hasselbalch hängt der pH-Wert vom Verhältnis c(CH<sub>3</sub>COO<sup>−</sup>) / c(CH<sub>3</sub>COOH) ab.',
+     'Da sich dieses Verhältnis durch die kleine Zugabe nur wenig ändert, sinkt der pH-Wert nur geringfügig.'],
+ d:[['Der Puffer neutralisiert die Säure, deshalb bleibt der pH-Wert bei 7.','Fachlich falsch: Ein Acetatpuffer liegt bei pH ≈ 4,75, und der pH-Wert bleibt nicht exakt gleich.'],
+    ['Die Essigsäure-Moleküle fangen die zugegebenen Oxonium-Ionen ab.','Fachlich falsch: Oxonium-Ionen werden von der Base (Acetat) abgefangen, nicht von der Säure.'],
+    ['Essigsäure ist eine schwache Säure, die im Haushalt als Entkalker verwendet wird.','Stimmt, ist aber nicht gefragt. Überflüssige Sätze kosten Zeit und bringen keine BE.'],
+    ['Der Puffer sorgt dafür, dass der pH irgendwie gleich bleibt.','Unpräzise: „irgendwie“ ersetzt keine Begründung, und „gleich“ ist zu stark.']],
+ tip:'Bauanleitung „erklären“: Teilchen → Reaktion → was passiert mit den zugegebenen Ionen → Gesetzmäßigkeit (Henderson-Hasselbalch) → Folge für den pH-Wert.'},
+{op:'Erläutern',prompt:'Erläutern Sie, warum der Äquivalenzpunkt bei der Titration von Essigsäure mit Natronlauge im basischen Bereich liegt.',
+ ok:['Am Äquivalenzpunkt hat die gesamte Essigsäure mit den Hydroxid-Ionen reagiert: CH<sub>3</sub>COOH + OH<sup>−</sup> → CH<sub>3</sub>COO<sup>−</sup> + H<sub>2</sub>O.',
+     'In der Lösung liegen deshalb vor allem Natrium-Ionen und Acetat-Ionen vor.',
+     'Natrium-Ionen reagieren nicht mit Wasser, sie sind Zuschauer-Ionen.',
+     'Acetat-Ionen sind als korrespondierende Base der schwachen Essigsäure selbst eine schwache Base (pK<sub>B</sub> = 9,25).',
+     'Sie reagieren mit Wasser: CH<sub>3</sub>COO<sup>−</sup> + H<sub>2</sub>O ⇌ CH<sub>3</sub>COOH + OH<sup>−</sup>.',
+     'Die dabei gebildeten Hydroxid-Ionen bewirken, dass der pH-Wert am Äquivalenzpunkt über 7 liegt, bei c(Acetat) = 0,05 mol/L etwa bei 8,7.'],
+ d:[['Am Äquivalenzpunkt ist die Lösung immer neutral, weil sich Säure und Base gegenseitig aufheben.','Fachlich falsch: Das gilt nur für starke Säure mit starker Base.'],
+    ['Die Natrium-Ionen machen die Lösung basisch, weil Natronlauge eine starke Base ist.','Fachlich falsch: Na<sup>+</sup> ist Zuschauer; die Basenwirkung kommt vom Acetat.'],
+    ['Gibt man nach dem Äquivalenzpunkt weiter Natronlauge zu, steigt der pH-Wert weiter.','Stimmt, betrifft aber den Bereich nach dem Äquivalenzpunkt und ist hier nicht gefragt.']],
+ tip:'„Erläutern“ heißt: erklären und durch zusätzliche Informationen veranschaulichen, hier durch den pK<sub>B</sub>-Wert und einen Zahlenwert für den pH.'},
+{op:'Beurteilen',prompt:'Titus behauptet: „Je höher die Konzentration, desto stärker die Säure. Eine 1-molare Essigsäure ist also stärker als eine 0,01-molare Salzsäure.“ Beurteilen Sie diese Aussage.',
+ ok:['Titus vermischt zwei Dinge: die Stärke einer Säure und den pH-Wert ihrer Lösung.',
+     'Die Säurestärke ist eine Stoffeigenschaft; sie wird durch den pK<sub>S</sub>-Wert beschrieben und hängt nicht von der Konzentration ab.',
+     'Salzsäure ist mit pK<sub>S</sub> ≈ −7 eine sehr starke Säure, Essigsäure mit pK<sub>S</sub> = 4,75 eine schwache.',
+     'Der pH-Wert einer Lösung hängt dagegen von pK<sub>S</sub> und Konzentration ab: 1-molare Essigsäure hat pH ≈ 2,4, 0,01-molare Salzsäure pH = 2,0.',
+     'Die Aussage ist daher falsch: Essigsäure ist die schwächere Säure, und ihre 1-molare Lösung ist sogar weniger sauer als die 0,01-molare Salzsäure.'],
+ d:[['Titus hat recht, denn mehr Teilchen bedeuten mehr Protonen.','Fachlich falsch: Bei schwachen Säuren gibt nur ein kleiner Teil der Moleküle Protonen ab.'],
+    ['Ich finde, Titus sollte im Unterricht besser aufpassen.','Kein Sachurteil: „beurteilen“ verlangt ein Urteil mit fachlichen Kriterien, keine Meinung.'],
+    ['Salzsäure ist gefährlicher als Essigsäure, deshalb ist sie die stärkere Säure.','Falsches Kriterium: Gefährlichkeit ist kein Maß für die Säurestärke.']],
+ tip:'Bauanleitung „beurteilen“: Was wird behauptet? → fachliches Kriterium → Prüfung mit Daten → begründetes Urteil.'},
+{op:'Berechnen',prompt:'Berechnen Sie den pH-Wert einer Ammoniumchlorid-Lösung mit c = 0,10 mol/L.',
+ ok:['Cl<sup>−</sup> ist ein Zuschauer-Ion. NH<sub>4</sub><sup>+</sup> ist eine schwache Säure: NH<sub>4</sub><sup>+</sup> + H<sub>2</sub>O ⇌ NH<sub>3</sub> + H<sub>3</sub>O<sup>+</sup>.',
+     'pK<sub>S</sub>(NH<sub>4</sub><sup>+</sup>) = 9,25 (Formeldokument).',
+     'Für schwache Säuren gilt: pH = ½ · (pK<sub>S</sub> − lg c<sub>0</sub>).',
+     'pH = ½ · (9,25 − lg 0,10) = ½ · (9,25 + 1,00)',
+     'pH ≈ 5,13. Die Lösung reagiert schwach sauer.'],
+ d:[['pH = −lg 0,10 = 1,00','Falscher Typ: Diese Formel gilt nur für starke Säuren.'],
+    ['pOH = ½ · (9,25 − lg 0,10) = 5,13; pH = 14 − 5,13 = 8,87','Falscher Typ: NH<sub>4</sub><sup>+</sup> wurde als Base behandelt.'],
+    ['pH = ½ · (pK<sub>S1</sub> + pK<sub>S2</sub>)','Falscher Typ: Die Ampholyt-Formel passt nicht, NH<sub>4</sub><sup>+</sup> ist kein Ampholyt.']],
+ tip:'„Berechnen“ heißt: Die Rechnung geht von einem Ansatz aus. Erst Typ und Formel, dann Werte, dann Ergebnis mit Deutung.'},
+{op:'Begründen',prompt:'Begründen Sie, warum sich Phenolphthalein, aber nicht Methylorange als Indikator für die Titration von Essigsäure mit Natronlauge eignet.',
+ ok:['Ein Indikator ist geeignet, wenn sein Umschlagsbereich im Sprung um den Äquivalenzpunkt liegt.',
+     'Der Äquivalenzpunkt liegt bei pH ≈ 8,7, der Sprung reicht etwa von pH 6,5 bis 10,5.',
+     'Phenolphthalein schlägt zwischen pH 8,2 und 10,0 um; dieser Bereich liegt vollständig im Sprung.',
+     'Methylorange schlägt bereits zwischen pH 3,0 und 4,4 um, also kurz nach Beginn der Titration und lange vor dem Äquivalenzpunkt.',
+     'Mit Methylorange würde man deshalb viel zu wenig Natronlauge ablesen und den Gehalt deutlich unterschätzen.'],
+ d:[['Phenolphthalein ist der beste Indikator, weil er so schön pink wird.','Keine fachliche Begründung: Die Farbe sagt nichts über die Eignung aus.'],
+    ['Methylorange schlägt bei pH 7 um.','Fachlich falsch: Der Umschlagsbereich liegt bei pH 3,0 bis 4,4 (Formeldokument).'],
+    ['Man könnte auch ganz ohne Indikator titrieren, wenn man ein pH-Meter benutzt.','Stimmt, ist aber nicht gefragt.']],
+ tip:'Bauanleitung „begründen“: Kriterium nennen → Daten prüfen (pH am ÄP, Umschlagsbereiche) → Schluss ziehen.'}
+];
+
+let idx=0,cur=null,tries=0,firstTry=0,pool=[],text=[];
+function show(id){['start','game','free','end'].forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id));window.scrollTo(0,0);}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function begin(){idx=0;firstTry=0;show('game');load();}
+function load(){cur=TASKS[idx];tries=0;
+ const items=cur.ok.map((t,i)=>({t,pos:i})).concat(cur.d.map(([t,why])=>({t,pos:-1,why})));
+ items.forEach((it,i)=>it.id=i);pool=shuffle(items);text=[];
+ document.getElementById('count').textContent=`Aufgabe ${idx+1} von ${TASKS.length}`;
+ document.getElementById('score').textContent=`beim ersten Versuch richtig: ${firstTry}`;
+ document.getElementById('prog').style.width=(idx/TASKS.length*100)+'%';
+ document.getElementById('op').textContent=cur.op;
+ document.getElementById('prompt').innerHTML=cur.prompt;
+ document.getElementById('fb').innerHTML='';
+ document.getElementById('checkBtn').classList.remove('hidden');
+ document.getElementById('solBtn').classList.add('hidden');
+ document.getElementById('nextBtn').classList.add('hidden');
+ render(false);}
+function render(marked){
+ const P=document.getElementById('pool'),X=document.getElementById('text');P.innerHTML='';X.innerHTML='';
+ if(!pool.length)P.innerHTML='<div class="empty">Alle Bausteine verwendet. Fehlt hier nicht etwas zum Aussortieren?</div>';
+ pool.forEach(it=>{const b=document.createElement('button');b.className='blk';b.innerHTML=it.t;b.onclick=()=>{pool=pool.filter(x=>x!==it);text.push(it);clearMarks();render(false);};P.appendChild(b);});
+ if(!text.length)X.innerHTML='<div class="empty">Tippt oben einen Baustein an, um euren Text zu beginnen.</div>';
+ text.forEach((it,i)=>{const w=document.createElement('div');w.className='tb';
+  const bl=document.createElement('div');bl.className='blk'+(marked&&it.mark?' '+it.mark:'');bl.innerHTML=it.t;
+  const c=document.createElement('div');c.className='ctrls';
+  const up=mk('▲',()=>{if(i>0){[text[i-1],text[i]]=[text[i],text[i-1]];clearMarks();render(false);}},i===0,'nach oben');
+  const dn=mk('▼',()=>{if(i<text.length-1){[text[i+1],text[i]]=[text[i],text[i+1]];clearMarks();render(false);}},i===text.length-1,'nach unten');
+  const rm=mk('✕',()=>{text.splice(i,1);pool.push(it);clearMarks();render(false);},false,'zurücklegen');
+  c.append(up,dn,rm);w.append(bl,c);X.appendChild(w);});}
+function mk(l,f,dis,aria){const b=document.createElement('button');b.className='mini';b.textContent=l;b.onclick=f;b.disabled=dis;b.setAttribute('aria-label',aria);return b;}
+function clearMarks(){text.forEach(t=>t.mark='');}
+function check(){
+ tries++;const fb=document.getElementById('fb');
+ const distr=text.filter(t=>t.pos<0),okIn=text.filter(t=>t.pos>=0),missing=cur.ok.length-okIn.length;
+ // Reihenfolge der richtigen Bausteine untereinander prüfen
+ const sp=okIn.map(t=>t.pos).sort((x,y)=>x-y);let k=0;text.forEach(t=>{if(t.pos<0){t.mark='distr';}else{t.mark=(t.pos===sp[k])?'good':'wrongpos';k++;}});
+ const orderOk=okIn.every(t=>t.mark==='good');
+ render(true);
+ if(!distr.length&&!missing&&orderOk){
+  if(tries===1)firstTry++;
+  fb.innerHTML=`<div class="fb ok"><b>Perfekt gebaut!</b> ${tries===1?'Beim ersten Versuch.':''}</div>`+explain();
+  finishTask();return;}
+ let msg=[];
+ if(distr.length)msg.push(`<b>${distr.length} Baustein${distr.length>1?'e gehören':' gehört'} nicht in den Text</b> (rot markiert):<ul class="why">${distr.map(t=>`<li>${t.why}</li>`).join('')}</ul>`);
+ if(missing)msg.push(`<b>Es fehlt noch ${missing===1?'ein Baustein':missing+' Bausteine'}</b>, der für die volle Antwort nötig ist.`);
+ if(!orderOk)msg.push('<b>Die Reihenfolge stimmt noch nicht</b> (gelb markiert). Tipp: Ein Fachtext beginnt mit den Teilchen bzw. dem Kriterium und endet mit der Folge bzw. dem Urteil.');
+ fb.innerHTML=`<div class="fb bad">${msg.join('<br>')}</div>`;
+ if(tries>=2)document.getElementById('solBtn').classList.remove('hidden');}
+function explain(){
+ const all=cur.d.map(([t,why])=>`<li><i>${t}</i><br>${why}</li>`).join('');
+ return `<div class="fb info"><b>Mustertext:</b> ${cur.ok.join(' ')}</div><div class="fb info"><b>Warum die anderen Bausteine aussortiert werden:</b><ul class="why">${all}</ul><p style="margin:.5em 0 0"><b>Schreibtipp:</b> ${cur.tip}</p></div>`;}
+function showSolution(){
+ const items=pool.concat(text);text=items.filter(t=>t.pos>=0).sort((a,b)=>a.pos-b.pos);pool=items.filter(t=>t.pos<0);
+ text.forEach(t=>t.mark='good');render(true);
+ document.getElementById('fb').innerHTML=`<div class="fb info"><b>So sieht die Lösung aus.</b> Vergleicht in Ruhe mit eurem Versuch.</div>`+explain();finishTask();}
+function finishTask(){document.getElementById('checkBtn').classList.add('hidden');document.getElementById('solBtn').classList.add('hidden');
+ document.getElementById('nextBtn').classList.remove('hidden');
+ document.querySelectorAll('#pool .blk, .ctrls button').forEach(b=>b.disabled=true);
+ document.getElementById('score').textContent=`beim ersten Versuch richtig: ${firstTry}`;}
+function next(){idx++;if(idx>=TASKS.length){show('free');document.getElementById('own').value='';document.getElementById('model').classList.add('hidden');return;}load();window.scrollTo(0,0);}
+function showModel(){document.getElementById('model').classList.remove('hidden');}
+function finish(){show('end');document.getElementById('endText').innerHTML=`Ihr habt <b>${firstTry} von ${TASKS.length}</b> Texten beim ersten Versuch richtig gebaut. ${firstTry>=4?'Titus bittet um Nachhilfe.':'Jeder aussortierte Fehlbaustein hier ist einer, der euch in der Klausur nicht passiert.'}`;}
+</script>
+</body>
+</html>
