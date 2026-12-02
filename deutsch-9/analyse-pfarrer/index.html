@@ -55,7 +55,7 @@ td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertic
     <li>Fazit: begründete Bewertung oder nicht?</li>
     <li>Reparieren: Welche Verbesserung ist die beste?</li>
   </ol>
-  <p class="small">Die Zeilenangaben beziehen sich auf den Text der Übungsklassenarbeit. Ca. 20–25 Minuten. Es werden keine Daten gespeichert oder gesendet.</p>
+  <p class="small">Die Zeilenangaben beziehen sich auf den Text der Übungsklassenarbeit. Ca. 25 Minuten. Es werden keine Daten gespeichert oder gesendet.</p>
   <div class="row"><button class="primary" onclick="begin()">Los geht’s</button></div>
 </section>
 
@@ -81,19 +81,22 @@ const ROUNDS = [
    {t:'In der Szene wird deutlich, dass selbst der Pfarrer der Versuchung durch Claires Geld erliegt.', b:1, why:'Das benennt das Problem der Szene: Auch der Vertreter der Moral ist käuflich.'},
    {t:'Das Stück fragt, ob man Gerechtigkeit kaufen kann.', b:0, why:'Eine Grundfrage des ganzen Dramas – passt in die Einleitung als Thema des Dramas.'},
    {t:'In dem Auszug spricht Ill mit dem Pfarrer in der Sakristei.', b:2, why:'Wer, wo, mit wem – das ist die Situation, also Inhalt. Es fehlt das Problem.'},
+   {t:'Die Szene macht sichtbar, dass sich Ill auf keine moralische Instanz in Güllen mehr verlassen kann.', b:1, why:'Ein Thema des Auszugs: Es benennt das Problem dieser Szene.'},
+   {t:'Ill erzählt dem Pfarrer von Waschmaschinen und Fernsehern, die auf Kredit gekauft wurden.', b:2, why:'Das ist ein Detail aus dem Inhalt. Für die Einleitung zu klein und ohne Problem.'},
   ]},
- {id:'r2', name:'2 · Zitate', intro:'Ein gutes Zitat ist <b>wörtlich</b>, hat eine <b>Zeilenangabe</b>, ist <b>in deinen Satz eingebaut</b> und <b>so kurz wie möglich</b>. Indirekte Belege bekommen „vgl.“.',
+ {id:'r2', name:'2 · Zitate', intro:'Ein gutes Zitat steht in <b>Anführungszeichen</b>, hat eine <b>Zeilenangabe</b>, ist <b>in deinen Satz eingebaut</b> und <b>so kurz wie möglich</b>. Indirekte Belege (ohne Anführungszeichen) bekommen „vgl.“. Die Zeilen musst du hier nicht nachprüfen.',
   bins:['gelungen','nicht gelungen'],
-  errs:['Zeilenangabe fehlt','Zeilenangabe falsch','nicht wörtlich zitiert','nicht in den Satz eingebaut','viel zu lang'],
+  errs:['Zeilenangabe fehlt','Anführungszeichen fehlen','nicht in den Satz eingebaut','viel zu lang','„vgl.“ fehlt beim indirekten Beleg'],
   cards:[
-   {t:'Der Pfarrer lenkt Ills Angst auf das Jenseits: „Um Ihr ewiges Leben.“ (Z. 25)', b:0, why:'Wörtlich, mit Zeile und mit einem eigenen Satz eingeleitet. So soll es sein.'},
-   {t:'Der Pfarrer rät Ill: „Beten Sie.“ (Z. 30)', b:1, e:1, why:'„Beten Sie.“ steht in Z. 44, nicht in Z. 30. Zeilen immer im Text nachprüfen!'},
-   {t:'Der Pfarrer behauptet, „die Hölle ist in Ihnen“ (Z. 33).', b:1, e:2, why:'Im Text steht „Die Hölle liegt in Ihnen.“ In Anführungszeichen muss der Wortlaut genau stimmen.'},
-   {t:'„Positiv, nur positiv“ (Z. 31). Der Pfarrer nimmt Ill nicht ernst.', b:1, e:3, why:'Das Zitat steht allein da. Besser: „Der Pfarrer antwortet nur mit der Floskel „Positiv, nur positiv“ (Z. 31).“'},
-   {t:'Ill erkennt den Verrat und schreit auf: „Auch Sie, Pfarrer! Auch Sie!“ (Z. 52)', b:0, why:'Eingeleitet, wörtlich, mit Zeile. Gelungen.'},
-   {t:'Der Pfarrer sagt: „Die Hölle liegt in Ihnen. Sie sind älter als ich und meinen die Menschen zu kennen, doch kennt man nur sich. Weil Sie ein Mädchen um Geld verraten haben, einst vor vielen Jahren, glauben Sie, auch die Menschen würden Sie nun um Geld verraten.“ (Z. 33–36)', b:1, e:4, why:'Viel zu lang. Zitiere nur den Kern, z. B. „Die Hölle liegt in Ihnen.“ (Z. 33), und fasse den Rest mit eigenen Worten zusammen (vgl. Z. 34–36).'},
-   {t:'Der Pfarrer gibt seine Schwäche zu: „Wir sind schwach, Christen und Heiden.“', b:1, e:0, why:'Die Zeilenangabe fehlt: (Z. 53 f.). Ohne sie kann man die Stelle nicht prüfen.'},
+   {t:'Der Pfarrer lenkt Ills Angst auf das Jenseits: „Um Ihr ewiges Leben.“ (Z. 25)', b:0, why:'Mit Anführungszeichen, Zeile und einem eigenen Satz eingeleitet. So soll es sein.'},
+   {t:'„Positiv, nur positiv“ (Z. 31). Der Pfarrer nimmt Ill nicht ernst.', b:1, e:2, why:'Das Zitat steht allein da. Besser: „Der Pfarrer antwortet nur mit der Floskel „Positiv, nur positiv“ (Z. 31).“'},
+   {t:'Ill erkennt den Verrat und schreit auf: „Auch Sie, Pfarrer! Auch Sie!“ (Z. 52)', b:0, why:'Eingeleitet, in Anführungszeichen, mit Zeile. Gelungen.'},
+   {t:'Der Pfarrer sagt: „Die Hölle liegt in Ihnen. Sie sind älter als ich und meinen die Menschen zu kennen, doch kennt man nur sich. Weil Sie ein Mädchen um Geld verraten haben, einst vor vielen Jahren, glauben Sie, auch die Menschen würden Sie nun um Geld verraten.“ (Z. 33–36)', b:1, e:3, why:'Viel zu lang. Zitiere nur den Kern, z. B. „Die Hölle liegt in Ihnen.“ (Z. 33), und fasse den Rest mit eigenen Worten zusammen (vgl. Z. 34–36).'},
+   {t:'Der Pfarrer gibt seine Schwäche zu: „Wir sind schwach, Christen und Heiden.“', b:1, e:0, why:'Die Zeilenangabe fehlt. Ohne sie kann niemand die Stelle prüfen.'},
    {t:'Der Pfarrer fordert Ill mehrfach auf zu fliehen (vgl. Z. 53–57).', b:0, why:'Ein indirekter Beleg mit „vgl.“ und Zeilen – richtig, wenn man nicht wörtlich zitiert.'},
+   {t:'Der Pfarrer rät Ill, Gehen Sie den Weg der Reue (Z. 44 f.).', b:1, e:1, why:'Wörtliche Worte aus dem Text brauchen Anführungszeichen. Besser: Der Pfarrer rät Ill, den „Weg der Reue“ zu gehen (Z. 44 f.).'},
+   {t:'Der Pfarrer verweist Ill auf sein Gewissen, wenn er ihm rät, den „Weg der Reue“ zu gehen (Z. 44 f.).', b:0, why:'Nur die wichtigen Worte sind zitiert und passen genau in den eigenen Satz. Sehr gut.'},
+   {t:'Der Pfarrer rät Ill zur Flucht (Z. 53–57).', b:1, e:4, why:'Hier wird mit eigenen Worten wiedergegeben, nicht wörtlich zitiert. Dann gehört „vgl.“ vor die Zeilen: (vgl. Z. 53–57).'},
   ]},
  {id:'r3', name:'3 · Hauptteil', intro:'Jeder Absatz im Hauptteil braucht den Dreischritt: <b>beobachten – belegen – deuten</b>. Wer nur erzählt oder nur zitiert, deutet noch nicht.',
   bins:['nur Nacherzählung','Beleg, aber keine Deutung','beobachten – belegen – deuten'],
@@ -105,6 +108,9 @@ const ROUNDS = [
    {t:'Der Pfarrer trägt ein Gewehr (vgl. Z. 1), während er ein Tuch mit Kreuz ausbreitet (vgl. Z. 2). Damit zeigt sich, dass auch der Mann Gottes zu den Jägern gehört.', b:2, why:'Beobachtung mit Beleg und eine Deutung des Widerspruchs zwischen Gewehr und Kreuz.'},
    {t:'Als die zweite Glocke läutet, sagt Ill: „Auch Sie, Pfarrer! Auch Sie!“ (Z. 52).', b:1, why:'Gute Stelle, aber es fehlt die Deutung: Was hat Ill in diesem Moment erkannt?'},
    {t:'Ill zählt auf, was die Güllener auf Kredit gekauft haben (vgl. Z. 39–43). So will er beweisen, dass die Bürger bereits mit seinem Tod rechnen.', b:2, why:'Beobachtung, indirekter Beleg mit „vgl.“ und eine Deutung, warum Ill das erzählt.'},
+   {t:'Der Pfarrer sagt: „Die Hölle liegt in Ihnen.“ (Z. 33)', b:1, why:'Nur ein Zitat mit Einleitung. Was bewirkt der Satz? Zum Beispiel: Er schiebt Ill die Schuld zu.'},
+   {t:'Der Pfarrer behauptet, die Hölle liege in Ill selbst (vgl. Z. 33). So schiebt er Ill die Schuld zu, statt die Bedrohung durch die Güllener ernst zu nehmen.', b:2, why:'Beobachtung, indirekter Beleg und eine klare Deutung der Strategie.'},
+   {t:'Danach kommen die Güllener mit Gewehren, aber dann gehen sie wieder.', b:0, why:'Nacherzählung. Wichtig wäre: Was zeigt diese Regieanweisung dem Publikum?'},
   ]},
  {id:'r4', name:'4 · Fazit', intro:'Das Fazit <b>bündelt</b> die Ergebnisse, nennt die <b>Bedeutung für das Drama</b> und enthält eine <b>begründete Bewertung</b>. Neue Inhalte oder bloße Meinungen gehören nicht hinein.',
   bins:['gelungen','nicht gelungen'],
@@ -115,6 +121,8 @@ const ROUNDS = [
    {t:'Am Ende nimmt Ill das Gewehr und geht weg.', b:1, why:'Das ist Inhalt. Im Fazit erzählst du nichts Neues nach.'},
    {t:'Die Szene ist wichtig für das ganze Drama, weil Ill danach völlig allein ist und zu fliehen versucht.', b:0, why:'Nennt die Bedeutung der Szene für den weiteren Verlauf.'},
    {t:'Der Pfarrer ist ein schlechter Mensch, weil er schlecht handelt.', b:1, why:'Eine Scheinbegründung: Das „weil“ wiederholt nur die Behauptung. Was genau tut er?'},
+   {t:'Der Pfarrer wirkt ehrlicher als der Polizist, weil er seine Schwäche zugibt; trotzdem lässt er Ill allein.', b:0, why:'Abgewogene Bewertung mit Vergleich und Begründung aus der Analyse.'},
+   {t:'Die Szene ist sehr spannend und gut geschrieben.', b:1, why:'Das ist ein Leseeindruck, keine Bewertung aus der Analyse. Bewerte das Verhalten der Figuren oder die Wirkung der Szene mit Begründung.'},
   ]},
  {id:'r5', name:'5 · Reparieren', intro:'Hier siehst du einen schwachen Satz. Welche der drei Verbesserungen ist die beste?', mc:true,
   cards:[
@@ -129,12 +137,16 @@ const ROUNDS = [
    {t:'„Der Pfarrer sagt, er soll fliehen. Er sagt es oft.“', opts:[
      {t:'Der Pfarrer sagt „Flieh! Flieh!“ (Z. 57).', why:'Nur ein Beleg – die Beobachtung „oft“ und die Deutung fehlen.'},
      {t:'Der Pfarrer will, dass Ill flieht, weil er nett ist.', why:'Diese Deutung passt nicht zum Text: Er will vor allem selbst nicht in Versuchung geraten.'},
-     {t:'Der Pfarrer fordert Ill fünfmal auf zu fliehen (vgl. Z. 53–57). Die Wiederholung zeigt seine Panik und dass er der Versuchung selbst nicht mehr traut.', ok:true, why:'Beobachtung, Beleg mit „vgl.“ und eine Deutung, die zum Text passt („führe uns nicht in Versuchung“, Z. 55).'}]},
+     {t:'Der Pfarrer fordert Ill fünfmal auf zu fliehen (vgl. Z. 53–57). Die Wiederholung zeigt seine Panik und dass er der Versuchung selbst nicht mehr traut.', ok:true, why:'Beobachtung, Beleg mit „vgl.“ und eine Deutung, die zum Text passt („führe uns nicht in Versuchung“).'}]},
+   {t:'„Der Pfarrer hat ein Gewehr. Das ist so.“', opts:[
+     {t:'Der Pfarrer hat ein Gewehr (Z. 1).', why:'Jetzt mit Beleg – aber die Deutung fehlt immer noch.'},
+     {t:'Der Pfarrer trägt ein Gewehr, während er ein Tuch mit Kreuz ausbreitet (vgl. Z. 1 f.). Dieser Widerspruch zeigt, dass sich auch die Kirche an der Jagd beteiligt.', ok:true, why:'Beobachtung, Beleg und eine Deutung des Widerspruchs.'},
+     {t:'Der Pfarrer hat ein Gewehr, weil der Panther los ist, und das ist normal.', why:'Das übernimmt nur die Ausrede der Figur. Gedeutet wird, was das Gewehr in der Kirche bedeutet.'}]},
   ]},
 ];
 const TIPS = {
  r1:'Übe: Formuliere das Thema mit „Der Auszug zeigt, dass …“ und nenne das Problem, nicht die Handlung.',
- r2:'Übe: Zitate wörtlich abschreiben, Zeile im Text prüfen, mit eigenem Satz einleiten, nur den Kern zitieren.',
+ r2:'Übe: Zitate in Anführungszeichen, immer mit Zeile, mit eigenem Satz einleiten, nur den Kern zitieren; bei eigenen Worten „vgl.“.',
  r3:'Übe: Nach jedem Zitat folgt ein Deutungssatz („Dadurch wird deutlich, dass …“).',
  r4:'Übe: Im Fazit bündeln, Bedeutung für das Drama nennen und die Bewertung mit „weil“ aus der Analyse begründen.',
  r5:'Übe: Prüfe jeden Satz auf den Dreischritt und auf das Thema statt Inhalt.'
@@ -183,7 +195,7 @@ function pickErr(i,btn){
   if(i===c.e){btn.classList.add('chosen-ok');document.querySelectorAll('#errs button').forEach(b=>b.disabled=true);$('fb2').innerHTML='<div class="fb ok"><b>Genau.</b> '+c.why+'</div>';$('next').classList.remove('hidden');}
   else{btn.classList.add('chosen-bad');btn.disabled=true;
     if(eTries>=2){document.querySelectorAll('#errs button').forEach(b=>b.disabled=true);document.querySelectorAll('#errs button')[c.e].classList.add('chosen-ok');$('fb2').innerHTML='<div class="fb info"><b>Lösung:</b> '+r.errs[c.e]+'. '+c.why+'</div>';$('next').classList.remove('hidden');errStats[r.errs[c.e]]=(errStats[r.errs[c.e]]||0)+1;}
-    else $('fb2').innerHTML='<div class="fb bad">Noch nicht. Vergleiche Wortlaut, Zeile und Länge mit dem Text.</div>';}
+    else $('fb2').innerHTML='<div class="fb bad">Noch nicht. Achte auf Anführungszeichen, Zeilenangabe, Einbau in den Satz, Länge und „vgl.“.</div>';}
 }
 function pickMC(i,btn){
   const r=ROUNDS[R],c=r.cards[C],o=c.opts[i];tries++;
