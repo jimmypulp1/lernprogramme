@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gelungen oder nicht?</title>
+<style>
+:root{--bg:#F6F4EE;--card:#FFFFFF;--ink:#1E2A3A;--soft:#4A5568;--line:#D9D6CC;--acc:#2F5D8A;--accbg:#E3ECF6;--ok:#1E7A46;--okbg:#E3F3E8;--bad:#B3261E;--badbg:#FBE4E2;--warn:#8A5A00;--warnbg:#FFF4D6;--btn:#EEF1F5;--btnink:#1E2A3A;--quote:#F3EFE4}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#151B24;--card:#1E2733;--ink:#EEF1F4;--soft:#B5C0CD;--line:#334050;--acc:#86B6F2;--accbg:#1F3147;--ok:#7BD39A;--okbg:#1C3326;--bad:#F2918A;--badbg:#3A1F1E;--warn:#F2C76B;--warnbg:#3A3018;--btn:#273343;--btnink:#EEF1F4;--quote:#262F3B}}
+:root[data-theme="dark"]{--bg:#151B24;--card:#1E2733;--ink:#EEF1F4;--soft:#B5C0CD;--line:#334050;--acc:#86B6F2;--accbg:#1F3147;--ok:#7BD39A;--okbg:#1C3326;--bad:#F2918A;--badbg:#3A1F1E;--warn:#F2C76B;--warnbg:#3A3018;--btn:#273343;--btnink:#EEF1F4;--quote:#262F3B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.45}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0 .1em}
+h2{font-size:1.15rem;margin:.2em 0 .4em}
+.sub{color:var(--soft);margin:0 0 1em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.col{display:flex;flex-direction:column;gap:8px}
+button{font:inherit;min-height:48px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--btn);color:var(--btnink);cursor:pointer;text-align:left}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;text-align:center}
+:root[data-theme="dark"] button.primary{color:#0f1720}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) button.primary{color:#0f1720}}
+button:disabled{opacity:.55;cursor:default}
+button.chosen-ok{border-color:var(--ok);background:var(--okbg)}
+button.chosen-bad{border-color:var(--bad);background:var(--badbg)}
+.tag{display:inline-block;background:var(--accbg);color:var(--acc);font-weight:700;border-radius:8px;padding:2px 10px;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase}
+.satz{background:var(--quote);border-left:5px solid var(--acc);border-radius:10px;padding:14px 16px;font-size:1.08rem;margin:10px 0 14px}
+.fb{border-radius:10px;padding:10px 12px;margin-top:12px}
+.fb.ok{background:var(--okbg);border-left:5px solid var(--ok)}
+.fb.bad{background:var(--badbg);border-left:5px solid var(--bad)}
+.fb.info{background:var(--warnbg);border-left:5px solid var(--warn)}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar>div{height:100%;background:var(--acc);width:0;transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--soft);font-size:.9rem;margin-bottom:6px}
+.small{font-size:.9rem;color:var(--soft)}
+.hidden{display:none}
+table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.prompt{font-weight:600;margin:.2em 0 .5em}
+</style>
+</head>
+<body>
+<main>
+<h1>Gelungen oder nicht?</h1>
+<p class="sub">Deutsch 9b · Der Besuch der alten Dame · Übung für die Klassenarbeit (Szene „Ill und der Pfarrer“)</p>
+
+<section id="start" class="card">
+  <p>In der Klassenarbeit kommt es darauf an, <b>wie</b> du deine Analyse formulierst. Hier lernst du, gute Sätze von schwachen zu unterscheiden. Alle Beispiele stammen aus Analysen zur Pfarrer-Szene.</p>
+  <p><b>So geht’s:</b> Du siehst immer einen Satz. Entscheide, in welche Gruppe er gehört. Nach jeder Antwort erfährst du, warum.</p>
+  <ol>
+    <li>Einleitung: Thema oder nur Inhalt?</li>
+    <li>Zitate: gelungen oder nicht? Und was ist der Fehler?</li>
+    <li>Hauptteil: Wird gedeutet oder nur nacherzählt?</li>
+    <li>Fazit: begründete Bewertung oder nicht?</li>
+    <li>Reparieren: Welche Verbesserung ist die beste?</li>
+  </ol>
+  <p class="small">Die Zeilenangaben beziehen sich auf den Text der Übungsklassenarbeit. Ca. 20–25 Minuten. Es werden keine Daten gespeichert oder gesendet.</p>
+  <div class="row"><button class="primary" onclick="begin()">Los geht’s</button></div>
+</section>
+
+<section id="play" class="hidden">
+  <div class="meta"><span id="roundName"></span><span id="count"></span></div>
+  <div class="bar"><div id="prog"></div></div>
+  <div id="intro" class="card hidden"></div>
+  <div id="task" class="card"></div>
+</section>
+
+<section id="end" class="card hidden"></section>
+</main>
+
+<script>
+const ROUNDS = [
+ {id:'r1', name:'1 · Einleitung', intro:'In die Einleitung gehören das <b>Thema des Dramas</b> und das <b>Thema des Auszugs</b>. Das Thema nennt das Problem, das die Szene zeigt – nicht, was passiert. Was passiert, ist <b>Inhalt</b>.',
+  bins:['Thema des Dramas','Thema des Auszugs','nur Inhalt'],
+  cards:[
+   {t:'Der Auszug zeigt, dass auch die Kirche Ill keinen Schutz bietet.', b:1, why:'Das ist das Problem der Szene: Auch die Kirche versagt. Typisch: „Der Auszug zeigt, dass …“.'},
+   {t:'Ill geht zum Pfarrer und bittet ihn um Hilfe.', b:2, why:'Das erzählt nur, was passiert. Ein Thema nennt das Problem dahinter: Was zeigt es, dass Ill auch hier keine Hilfe bekommt?'},
+   {t:'Dürrenmatts Drama zeigt, wie eine verarmte Gemeinschaft ihre Moral für Geld aufgibt.', b:0, why:'Das gilt für das ganze Stück, nicht nur für diese Szene – also Thema des Dramas.'},
+   {t:'Der Pfarrer sagt Ill, er solle beten, und am Ende läutet eine zweite Glocke.', b:2, why:'Zwei Handlungsschritte hintereinander – das ist Inhalt. Wichtig wäre, was die Glocke bedeutet.'},
+   {t:'In der Szene wird deutlich, dass selbst der Pfarrer der Versuchung durch Claires Geld erliegt.', b:1, why:'Das benennt das Problem der Szene: Auch der Vertreter der Moral ist käuflich.'},
+   {t:'Das Stück fragt, ob man Gerechtigkeit kaufen kann.', b:0, why:'Eine Grundfrage des ganzen Dramas – passt in die Einleitung als Thema des Dramas.'},
+   {t:'In dem Auszug spricht Ill mit dem Pfarrer in der Sakristei.', b:2, why:'Wer, wo, mit wem – das ist die Situation, also Inhalt. Es fehlt das Problem.'},
+  ]},
+ {id:'r2', name:'2 · Zitate', intro:'Ein gutes Zitat ist <b>wörtlich</b>, hat eine <b>Zeilenangabe</b>, ist <b>in deinen Satz eingebaut</b> und <b>so kurz wie möglich</b>. Indirekte Belege bekommen „vgl.“.',
+  bins:['gelungen','nicht gelungen'],
+  errs:['Zeilenangabe fehlt','Zeilenangabe falsch','nicht wörtlich zitiert','nicht in den Satz eingebaut','viel zu lang'],
+  cards:[
+   {t:'Der Pfarrer lenkt Ills Angst auf das Jenseits: „Um Ihr ewiges Leben.“ (Z. 25)', b:0, why:'Wörtlich, mit Zeile und mit einem eigenen Satz eingeleitet. So soll es sein.'},
+   {t:'Der Pfarrer rät Ill: „Beten Sie.“ (Z. 30)', b:1, e:1, why:'„Beten Sie.“ steht in Z. 44, nicht in Z. 30. Zeilen immer im Text nachprüfen!'},
+   {t:'Der Pfarrer behauptet, „die Hölle ist in Ihnen“ (Z. 33).', b:1, e:2, why:'Im Text steht „Die Hölle liegt in Ihnen.“ In Anführungszeichen muss der Wortlaut genau stimmen.'},
+   {t:'„Positiv, nur positiv“ (Z. 31). Der Pfarrer nimmt Ill nicht ernst.', b:1, e:3, why:'Das Zitat steht allein da. Besser: „Der Pfarrer antwortet nur mit der Floskel „Positiv, nur positiv“ (Z. 31).“'},
+   {t:'Ill erkennt den Verrat und schreit auf: „Auch Sie, Pfarrer! Auch Sie!“ (Z. 52)', b:0, why:'Eingeleitet, wörtlich, mit Zeile. Gelungen.'},
+   {t:'Der Pfarrer sagt: „Die Hölle liegt in Ihnen. Sie sind älter als ich und meinen die Menschen zu kennen, doch kennt man nur sich. Weil Sie ein Mädchen um Geld verraten haben, einst vor vielen Jahren, glauben Sie, auch die Menschen würden Sie nun um Geld verraten.“ (Z. 33–36)', b:1, e:4, why:'Viel zu lang. Zitiere nur den Kern, z. B. „Die Hölle liegt in Ihnen.“ (Z. 33), und fasse den Rest mit eigenen Worten zusammen (vgl. Z. 34–36).'},
+   {t:'Der Pfarrer gibt seine Schwäche zu: „Wir sind schwach, Christen und Heiden.“', b:1, e:0, why:'Die Zeilenangabe fehlt: (Z. 53 f.). Ohne sie kann man die Stelle nicht prüfen.'},
+   {t:'Der Pfarrer fordert Ill mehrfach auf zu fliehen (vgl. Z. 53–57).', b:0, why:'Ein indirekter Beleg mit „vgl.“ und Zeilen – richtig, wenn man nicht wörtlich zitiert.'},
+  ]},
+ {id:'r3', name:'3 · Hauptteil', intro:'Jeder Absatz im Hauptteil braucht den Dreischritt: <b>beobachten – belegen – deuten</b>. Wer nur erzählt oder nur zitiert, deutet noch nicht.',
+  bins:['nur Nacherzählung','Beleg, aber keine Deutung','beobachten – belegen – deuten'],
+  cards:[
+   {t:'Dann sagt der Pfarrer zu Ill, dass er beten soll, und danach läutet eine Glocke.', b:0, why:'„Dann … danach …“: Hier wird nur der Ablauf erzählt. Es fehlen Beleg und Deutung.'},
+   {t:'Der Pfarrer antwortet auf Ills Angst: „Positiv, nur positiv“ (Z. 31).', b:1, why:'Beobachtung und Beleg sind da – aber was zeigt das Zitat? Es fehlt ein Satz wie „Dadurch wird deutlich, dass …“.'},
+   {t:'Der Pfarrer antwortet auf Ills Todesangst nur mit der Floskel „Positiv, nur positiv“ (Z. 31). Dadurch wird deutlich, dass er Ills Not nicht ernst nimmt.', b:2, why:'Vollständig: Beobachtung, eingebautes Zitat, Deutung.'},
+   {t:'Ill hat Angst und geht zum Pfarrer. Der Pfarrer hat ein Gewehr.', b:0, why:'Zwei Feststellungen ohne Beleg und ohne Deutung. Was bedeutet das Gewehr?'},
+   {t:'Der Pfarrer trägt ein Gewehr (vgl. Z. 1), während er ein Tuch mit Kreuz ausbreitet (vgl. Z. 2). Damit zeigt sich, dass auch der Mann Gottes zu den Jägern gehört.', b:2, why:'Beobachtung mit Beleg und eine Deutung des Widerspruchs zwischen Gewehr und Kreuz.'},
+   {t:'Als die zweite Glocke läutet, sagt Ill: „Auch Sie, Pfarrer! Auch Sie!“ (Z. 52).', b:1, why:'Gute Stelle, aber es fehlt die Deutung: Was hat Ill in diesem Moment erkannt?'},
+   {t:'Ill zählt auf, was die Güllener auf Kredit gekauft haben (vgl. Z. 39–43). So will er beweisen, dass die Bürger bereits mit seinem Tod rechnen.', b:2, why:'Beobachtung, indirekter Beleg mit „vgl.“ und eine Deutung, warum Ill das erzählt.'},
+  ]},
+ {id:'r4', name:'4 · Fazit', intro:'Das Fazit <b>bündelt</b> die Ergebnisse, nennt die <b>Bedeutung für das Drama</b> und enthält eine <b>begründete Bewertung</b>. Neue Inhalte oder bloße Meinungen gehören nicht hinein.',
+  bins:['gelungen','nicht gelungen'],
+  cards:[
+   {t:'Insgesamt zeigt die Szene, dass Ill auch von der Kirche keine Hilfe bekommt; nach dem Staat versagt nun auch die Religion.', b:0, why:'Bündelt das Ergebnis und greift das Thema des Auszugs wieder auf.'},
+   {t:'Ich finde den Pfarrer voll blöd.', b:1, why:'Umgangssprachlich und ohne Begründung. Eine Bewertung braucht ein „weil“ aus der Analyse.'},
+   {t:'Ich halte den Pfarrer für unglaubwürdig, weil er von Gott spricht, aber selbst schon von Claires Geld profitiert.', b:0, why:'Bewertung mit Begründung aus der Analyse (Worte und Taten).'},
+   {t:'Am Ende nimmt Ill das Gewehr und geht weg.', b:1, why:'Das ist Inhalt. Im Fazit erzählst du nichts Neues nach.'},
+   {t:'Die Szene ist wichtig für das ganze Drama, weil Ill danach völlig allein ist und zu fliehen versucht.', b:0, why:'Nennt die Bedeutung der Szene für den weiteren Verlauf.'},
+   {t:'Der Pfarrer ist ein schlechter Mensch, weil er schlecht handelt.', b:1, why:'Eine Scheinbegründung: Das „weil“ wiederholt nur die Behauptung. Was genau tut er?'},
+  ]},
+ {id:'r5', name:'5 · Reparieren', intro:'Hier siehst du einen schwachen Satz. Welche der drei Verbesserungen ist die beste?', mc:true,
+  cards:[
+   {t:'„Ill geht zum Pfarrer und bittet um Hilfe.“ (als Thema des Auszugs)', opts:[
+     {t:'Der Auszug zeigt, dass auch die Kirche Ill im Stich lässt.', ok:true, why:'Richtig: Jetzt wird das Problem der Szene benannt.'},
+     {t:'In dem Auszug geht Ill zum Pfarrer, weil er Hilfe will.', why:'Das ist immer noch Inhalt, nur etwas länger.'},
+     {t:'Ich denke, der Pfarrer hilft Ill vielleicht nicht.', why:'Eine vage Vermutung in der Ich-Form – kein Thema.'}]},
+   {t:'„„Positiv, nur positiv“ (Z. 31). Der Pfarrer ist komisch.“', opts:[
+     {t:'Der Pfarrer sagt „Positiv, nur positiv“. Das ist komisch.', why:'Die Zeilenangabe fehlt, und „komisch“ ist keine Deutung.'},
+     {t:'Der Pfarrer antwortet nur mit „Positiv, nur positiv“ (Z. 31). Dadurch wird deutlich, dass er Ills Angst verharmlost.', ok:true, why:'Eingebautes Zitat mit Zeile und eine echte Deutung.'},
+     {t:'„Positiv, nur positiv“ (Z. 31) sagt der Pfarrer, weil er positiv ist.', why:'Eine Scheindeutung: Sie wiederholt nur das Zitat.'}]},
+   {t:'„Der Pfarrer sagt, er soll fliehen. Er sagt es oft.“', opts:[
+     {t:'Der Pfarrer sagt „Flieh! Flieh!“ (Z. 57).', why:'Nur ein Beleg – die Beobachtung „oft“ und die Deutung fehlen.'},
+     {t:'Der Pfarrer will, dass Ill flieht, weil er nett ist.', why:'Diese Deutung passt nicht zum Text: Er will vor allem selbst nicht in Versuchung geraten.'},
+     {t:'Der Pfarrer fordert Ill fünfmal auf zu fliehen (vgl. Z. 53–57). Die Wiederholung zeigt seine Panik und dass er der Versuchung selbst nicht mehr traut.', ok:true, why:'Beobachtung, Beleg mit „vgl.“ und eine Deutung, die zum Text passt („führe uns nicht in Versuchung“, Z. 55).'}]},
+  ]},
+];
+const TIPS = {
+ r1:'Übe: Formuliere das Thema mit „Der Auszug zeigt, dass …“ und nenne das Problem, nicht die Handlung.',
+ r2:'Übe: Zitate wörtlich abschreiben, Zeile im Text prüfen, mit eigenem Satz einleiten, nur den Kern zitieren.',
+ r3:'Übe: Nach jedem Zitat folgt ein Deutungssatz („Dadurch wird deutlich, dass …“).',
+ r4:'Übe: Im Fazit bündeln, Bedeutung für das Drama nennen und die Bewertung mit „weil“ aus der Analyse begründen.',
+ r5:'Übe: Prüfe jeden Satz auf den Dreischritt und auf das Thema statt Inhalt.'
+};
+let R=0,C=0,tries=0,stage='bin',stats={},errStats={},introShown=false;
+const total=ROUNDS.reduce((s,r)=>s+r.cards.length,0);
+const $=id=>document.getElementById(id);
+function done(){let n=0;for(let i=0;i<R;i++)n+=ROUNDS[i].cards.length;return n+C;}
+function begin(){$('start').classList.add('hidden');$('play').classList.remove('hidden');ROUNDS.forEach(r=>stats[r.id]={first:0,n:r.cards.length});show();}
+function show(){
+  const r=ROUNDS[R],c=r.cards[C];tries=0;stage='bin';
+  $('roundName').textContent='Runde '+r.name;$('count').textContent=(done()+1)+' / '+total;
+  $('prog').style.width=(done()/total*100)+'%';
+  const intro=$('intro');
+  if(C===0){intro.innerHTML='<span class="tag">Runde '+r.name+'</span><p>'+r.intro+'</p>';intro.classList.remove('hidden');}else intro.classList.add('hidden');
+  let h='<div class="satz">'+esc(c.t)+'</div>';
+  if(r.mc){h+='<p class="prompt">Welche Verbesserung ist die beste?</p><div class="col" id="opts">'+c.opts.map((o,i)=>'<button onclick="pickMC('+i+',this)">'+esc(o.t)+'</button>').join('')+'</div>';}
+  else{h+='<p class="prompt">Wohin gehört dieser Satz?</p><div class="col" id="opts">'+r.bins.map((b,i)=>'<button onclick="pickBin('+i+',this)">'+esc(b)+'</button>').join('')+'</div>';}
+  h+='<div id="fb"></div><div id="next" class="row hidden" style="margin-top:12px"><button class="primary" onclick="next()">Weiter</button></div>';
+  $('task').innerHTML=h;window.scrollTo({top:0,behavior:'smooth'});
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function lock(){document.querySelectorAll('#opts button').forEach(b=>b.disabled=true);}
+function fb(cls,html){$('fb').innerHTML='<div class="fb '+cls+'">'+html+'</div>';}
+function pickBin(i,btn){
+  const r=ROUNDS[R],c=r.cards[C];tries++;
+  if(i===c.b){
+    btn.classList.add('chosen-ok');
+    if(tries===1)stats[r.id].first++;
+    if(r.errs && c.e!==undefined){lock();askErr();return;}
+    lock();fb('ok','<b>Richtig.</b> '+c.why);$('next').classList.remove('hidden');
+  }else{
+    btn.classList.add('chosen-bad');btn.disabled=true;
+    if(tries>=2){lock();const right=document.querySelectorAll('#opts button')[c.b];right.classList.add('chosen-ok');fb('info','<b>Lösung:</b> „'+r.bins[c.b]+'“. '+c.why);$('next').classList.remove('hidden');
+      if(r.errs && c.e!==undefined){(errStats[r.errs[c.e]]=(errStats[r.errs[c.e]]||0)+1);}}
+    else fb('bad','<b>Noch nicht.</b> Lies den Satz noch einmal genau und versuch es erneut.');
+  }
+}
+let eTries=0;
+function askErr(){
+  const r=ROUNDS[R];eTries=0;
+  $('fb').innerHTML='<div class="fb ok"><b>Richtig, nicht gelungen.</b> Und was genau ist der Fehler?</div><div class="col" id="errs" style="margin-top:10px">'+r.errs.map((e,i)=>'<button onclick="pickErr('+i+',this)">'+esc(e)+'</button>').join('')+'</div><div id="fb2"></div>';
+}
+function pickErr(i,btn){
+  const r=ROUNDS[R],c=r.cards[C];eTries++;
+  if(i===c.e){btn.classList.add('chosen-ok');document.querySelectorAll('#errs button').forEach(b=>b.disabled=true);$('fb2').innerHTML='<div class="fb ok"><b>Genau.</b> '+c.why+'</div>';$('next').classList.remove('hidden');}
+  else{btn.classList.add('chosen-bad');btn.disabled=true;
+    if(eTries>=2){document.querySelectorAll('#errs button').forEach(b=>b.disabled=true);document.querySelectorAll('#errs button')[c.e].classList.add('chosen-ok');$('fb2').innerHTML='<div class="fb info"><b>Lösung:</b> '+r.errs[c.e]+'. '+c.why+'</div>';$('next').classList.remove('hidden');errStats[r.errs[c.e]]=(errStats[r.errs[c.e]]||0)+1;}
+    else $('fb2').innerHTML='<div class="fb bad">Noch nicht. Vergleiche Wortlaut, Zeile und Länge mit dem Text.</div>';}
+}
+function pickMC(i,btn){
+  const r=ROUNDS[R],c=r.cards[C],o=c.opts[i];tries++;
+  if(o.ok){btn.classList.add('chosen-ok');lock();if(tries===1)stats[r.id].first++;fb('ok','<b>Richtig.</b> '+o.why);$('next').classList.remove('hidden');}
+  else{btn.classList.add('chosen-bad');btn.disabled=true;
+    if(tries>=2){lock();const k=c.opts.findIndex(x=>x.ok);document.querySelectorAll('#opts button')[k].classList.add('chosen-ok');fb('info','<b>Nicht ganz:</b> '+o.why+'<br><b>Beste Lösung:</b> '+c.opts[k].why);$('next').classList.remove('hidden');}
+    else fb('bad','<b>Noch nicht:</b> '+o.why);}
+}
+function next(){C++;if(C>=ROUNDS[R].cards.length){R++;C=0;}if(R>=ROUNDS.length)return finish();show();}
+function finish(){
+  $('play').classList.add('hidden');const e=$('end');e.classList.remove('hidden');
+  let firstAll=0;let rows='';const weak=[];
+  ROUNDS.forEach(r=>{const s=stats[r.id];firstAll+=s.first;const q=s.first/s.n;rows+='<tr><td>'+r.name+'</td><td>'+s.first+' von '+s.n+'</td></tr>';if(q<0.7)weak.push(TIPS[r.id]);});
+  const errs=Object.entries(errStats).map(([k,v])=>'<li>'+k+'</li>').join('');
+  e.innerHTML='<h2>Geschafft!</h2><p>Beim ersten Versuch richtig: <b>'+firstAll+' von '+total+'</b></p><table>'+rows+'</table>'+
+   (errs?'<p class="prompt" style="margin-top:14px">Diese Zitierfehler hast du noch nicht sicher erkannt:</p><ul>'+errs+'</ul>':'')+
+   '<p class="prompt" style="margin-top:14px">Darauf solltest du bis Freitag achten:</p>'+(weak.length?'<ul>'+weak.map(w=>'<li>'+w+'</li>').join('')+'</ul>':'<p>Du erkennst gelungene Sätze schon sicher. Jetzt kommt es darauf an, sie selbst so zu schreiben.</p>')+
+   '<div class="fb info"><b>Schreib dir einen Vorsatz für die Klassenarbeit ins Heft.</b> Dann überarbeite deinen schwächsten Absatz und hol dir Feedback beim Lernbegleiter (Option 5).</div>'+
+   '<div class="row" style="margin-top:12px"><button onclick="location.reload()">Noch einmal</button></div>';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
