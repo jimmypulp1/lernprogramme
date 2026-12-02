@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Beratungs-Wegweiser GymBo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, freundlich, klar – Schulflur-Wegweiser, kein Behördenformular
+   IDEA: Leitsystem im Schulgebäude – Schilder mit Pfeil, am Ende eine Türschild-Karte
+   PICTURE: die Klick-Kacheln selbst, groß, mit Pfeilen; Ergebnis als Türschild
+   COLOUR and TYPE: Weiß, Tinte, Ultramarin als Leitfarbe, Rot nur für „Akut“; Atkinson Hyperlegible
+   LAYOUT: schmale Kopfzeile, Fortschrittspfad, Kachelraster, Notfall-Knopf immer sichtbar */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf9,#12161c);--ink:light-dark(#16202a,#eef1f5);--mute:light-dark(#5b6672,#9aa6b2);
+--line:light-dark(#dfe2e6,#2a313b);--card:light-dark(#ffffff,#1a2028);--acc:light-dark(#2f4bd8,#8ea0ff);
+--accbg:light-dark(#eef1ff,#1d2442);--red:light-dark(#c8323b,#ff7b82);--redbg:light-dark(#fdeced,#3a1c20);
+--ph:light-dark(#fff1a8,#4a4210);--phink:light-dark(#5a4a00,#ffe98a);--grey:light-dark(#eceef0,#222830)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,16px)}
+.draft{background:var(--ph);color:var(--phink);font-size:14px;padding:8px 0}
+.draft .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+header{border-bottom:1px solid var(--line);padding:18px 0}
+header .wrap{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{font-weight:700;font-size:18px}.brand small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;color:inherit;cursor:pointer}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sos{background:var(--red);color:#fff;border:0;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:700}
+main{padding:clamp(24px,4vw,48px) 0 64px}
+h1{font-size:clamp(30px,4.5vw,44px);line-height:1.08;margin:0 0 8px;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:0 0 12px}
+.lead{color:var(--mute);margin:0 0 24px;max-width:62ch}
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 20px;font-size:14px;color:var(--mute)}
+.path span{background:var(--grey);border-radius:6px;padding:3px 9px}
+.back{border:0;background:none;color:var(--acc);padding:10px 0;min-height:44px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.tile{display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:20px;min-height:92px;transition:border-color .15s,transform .15s}
+.tile:hover,.tile:focus-visible{border-color:var(--acc);outline:none;transform:translateY(-2px)}
+.tile b{display:block;font-size:19px;line-height:1.25}.tile em{display:block;font-style:normal;color:var(--mute);font-size:15px;margin-top:4px}
+.tile .arr{flex:none;width:40px;height:40px;border-radius:50%;background:var(--accbg);color:var(--acc);display:grid;place-items:center;font-size:22px}
+.tile.off{background:var(--grey);border-style:dashed;cursor:not-allowed;color:var(--mute)}.tile.off:hover{transform:none;border-color:var(--line)}
+.tile.red .arr{background:var(--redbg);color:var(--red)}
+.door{background:var(--card);border:2px solid var(--acc);border-radius:16px;overflow:hidden}
+.door .top{background:var(--acc);color:#fff;padding:18px 22px}
+:root[data-theme=dark] .door .top{color:#0b1030}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .door .top{color:#0b1030}}
+.door .top small{display:block;opacity:.85;font-size:14px}.door .top strong{font-size:24px;line-height:1.2}
+.door .body{padding:20px 22px;display:grid;gap:16px}
+.row h3{margin:0 0 4px;font-size:14px;color:var(--mute);font-weight:700}
+.row p,.row ul{margin:0}.row ul{padding-left:20px}
+.pers{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.p{border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px}
+.p b{display:block;font-size:16px}
+.ph{background:var(--ph);color:var(--phink);border-radius:4px;padding:0 4px}
+.note{font-size:15px;color:var(--mute);border-left:3px solid var(--line);padding-left:12px}
+.panel{background:var(--redbg);border:2px solid var(--red);border-radius:16px;padding:22px;margin-bottom:28px}
+.panel h2{color:var(--red)}
+.nums{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));margin-top:12px}
+.nums div{background:var(--card);border-radius:10px;padding:12px 14px;font-size:15px}.nums strong{display:block;font-size:19px;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card)}
+th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--mute)}
+.open li{margin-bottom:8px}
+footer{border-top:1px solid var(--line);padding:20px 0;font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="draft"><div class="wrap"><span><b>Arbeitsentwurf</b> zur Besprechung mit Kollegium und Schulleitung – nicht veröffentlicht.</span><span><span class="ph">Gelb</span> = Platzhalter, noch zu klären</span></div></div>
+<header><div class="wrap">
+<div class="brand">Beratungs-Wegweiser<small>Städtisches Gymnasium Borghorst</small></div>
+<nav class="tabs" aria-label="Ansicht">
+<button class="tab" id="t-weg" aria-pressed="true">Wegweiser</button>
+<button class="tab" id="t-ueb" aria-pressed="false">Wer hilft bei was?</button>
+<button class="tab" id="t-off" aria-pressed="false">Offene Punkte</button>
+<button class="sos" id="sos">Akut: sofort Hilfe</button>
+</nav></div></header>
+<main><div class="wrap" id="app"></div></main>
+<footer><div class="wrap">Diese Seite speichert keine Eingaben und überträgt nichts. Sie zeigt nur, wer weiterhelfen kann. Allgemeiner Kontakt: Sekretariat, Tel. 02552 925-510.</div></footer>
+<script>
+{
+const C={
+ kl:{n:'Klassenleitung',d:'Kl. 5–7 eine Lehrkraft, Kl. 8–10 Doppelklassenleitung',k:'persönlich, über Teams oder über das Sekretariat'},
+ stufe:{n:'Stufenberatung Oberstufe',d:'Beratungslehrkräfte der eigenen Jahrgangsstufe (EF, Q1, Q2)',k:'persönlich oder über Teams',ph:'Namen je Stufe'},
+ erpro:{n:'Erprobungsstufenkoordination',d:'Eva Konopatzky, Stellv.: Sabine Reitzki',k:'konopatzky@gymnasium-borghorst.net'},
+ mittel:{n:'Mittelstufenkoordination',d:'Florian Warning, Stellv.: Justus Schmitz',k:'warning@gymnasium-borghorst.net'},
+ ober:{n:'Oberstufenkoordination',d:'Marc Temming',k:'temming@gymnasium-borghorst.de'},
+ sl:{n:'Schulleitung',d:'Dr. André Wenning, Stellv.: Jörg Vollmer',k:'schulleitung@gymnasium-borghorst.net'},
+ team:{n:'Beratungsteam',d:'Karsten Hettmer, Nadine Hülsmeier, Axel Schilling, Claudia Spandau-Schilke',k:'am einfachsten über Teams, oder direkt ansprechen',ph:'Sprechzeiten/Raum'},
+ ssa:{n:'Schulsozialarbeit',d:'Jennifer Brinkhaus, Raum R025 · Mo 11–15 Uhr, Di 8:30–12:30 Uhr',k:'Tel. 02552 925526 · j.brinkhaus@gymnasium-borghorst.net · anonym: Black-Box neben R025'},
+ coach:{n:'Lerncoaching',d:'ca. 20 Lehrkräfte, Kl. 6–10, lösungsorientiert',k:'Anmeldung über die Klassenleitung',ph:'Koordination Lerncoaching'},
+ shs:{n:'„Schüler helfen Schülern“',d:'Nachhilfe durch ältere Schülerinnen und Schüler',k:'',ph:'Ansprechperson'},
+ stubo:{n:'Studien- und Berufsorientierung',d:'KAoA in Kl. 8–9, Praktikum in Kl. 9',k:'',ph:'StuBo-Koordination'},
+ aa:{n:'Berufsberatung der Agentur für Arbeit',d:'Sprechstunde mittwochs im Raum neben dem Selbstlernzentrum',k:'ausführliche Termine in der Agentur Steinfurt'},
+ krise:{n:'Krisenteam der Schule',d:'',k:'',ph:'Mitglieder und Erreichbarkeit'},
+ eb:{n:'Beratungsstelle für Eltern, Kinder und Jugendliche Steinfurt',d:'Diakonie WesT, Wasserstraße 32, 48565 Steinfurt · kostenlos, unabhängig von der Schule',k:'Tel. 02551 86370 · eb@diakonie-west.de'},
+ sek:{n:'Sekretariat',d:'Krankmeldungen, allgemeine Fragen',k:'Tel. 02552 925-510 (bis 7:50 Uhr) oder Untis-App'},
+ fach:{n:'Fachlehrkraft',d:'die Lehrkraft des betroffenen Fachs',k:'persönlich oder über Teams'}
+};
+const V='Gespräche mit Beratungsteam und Schulsozialarbeit sind freiwillig und vertraulich. Ohne {dein|Ihr} Einverständnis wird nichts weitergegeben.';
+/* Baum: q = Frage mit Optionen; r = Ergebnis */
+const T={
+ start:{q:'Worum geht es?',o:[
+  ['Schullaufbahn & Schulwechsel','Versetzung, Wahlen, Oberstufe, Abschlüsse','lauf'],
+  ['Fehlen & Beurlaubung','Krankmeldung, Entschuldigung, Antrag','fehl'],
+  ['Lernen klappt nicht','Noten, Konzentration, Motivation','lern'],
+  ['{Mir|Meinem Kind} geht es nicht gut','Sorgen, Ängste, Familie, Belastung','pers'],
+  ['Streit, Mobbing, Klasse','Konflikte mit Mitschülern oder Lehrkräften','konf'],
+  ['Berufs- & Studienwahl','Praktikum, Ausbildung, Studium','beruf']]},
+ lauf:{q:'In welcher Stufe?',o:[['Klasse 5–6','','r_l56'],['Klasse 7–10','','lauf2'],['Oberstufe (EF–Q2)','','r_lo'],['Wechsel zu uns in die Oberstufe','von einer anderen Schulform','r_lw']]},
+ lauf2:{q:'Was genau?',o:[['Versetzung ist gefährdet','','r_lvers'],['Wahlpflicht II, Übergang in die Oberstufe','','r_lwp'],['Schule nach Klasse 10 verlassen','Abschlüsse, andere Schulformen','r_lab']]},
+ fehl:{q:'Was ist der Anlass?',o:[['Krank – heute oder aktuell','','r_krank'],['Fehlzeit entschuldigen','im Nachhinein','fehlE'],['Fehlen ist vorhersehbar','Familienfeier, Termin, Prüfung …','fehlB']]},
+ fehlE:{q:'In welcher Stufe?',o:[['Klasse 5–10','','r_entI'],['Oberstufe','','r_entII']]},
+ fehlB:{q:'In welcher Stufe?',o:[['Klasse 5–10','','fehlBI'],['Oberstufe','','fehlBII']]},
+ fehlBI:{q:'Wie lange?',o:[['bis zu 2 Tage','nicht direkt vor oder nach Ferien','r_bI2'],['mehr als 2 Tage','','r_bIsl'],['direkt vor oder nach den Ferien','gleich wie lange','r_bIsl']]},
+ fehlBII:{q:'Wie lange?',o:[['bis zu 2 Tage','nicht direkt vor oder nach Ferien','r_bII2'],['mehr als 2 Tage','','r_bIIsl'],['direkt vor oder nach den Ferien','gleich wie lange','r_bIIsl']]},
+ lern:{q:'Was trifft eher zu?',o:[['Probleme in einzelnen Fächern','','lernF'],['Lernen, Konzentration oder Motivation insgesamt','','r_lkonz'],['Versetzung ist gefährdet','','r_lvers']]},
+ lernF:{q:'In welcher Stufe?',o:[['Klasse 5–10','','r_lfI'],['Oberstufe','','r_lfII']]},
+ pers:{q:'Wie dringend ist es?',o:[['Akut – es geht nicht mehr, jemand ist in Gefahr','','!sos'],['Belastet {mich|uns} schon länger','','pers2'],['{Ich mache mir|Wir machen uns} Sorgen um jemand anderen','','r_sorge']]},
+ pers2:{q:'Mit wem {möchtest du|möchten Sie} am liebsten sprechen?',o:[['Mit jemandem an der Schule','vertraulich','r_pschule'],['Lieber mit jemandem außerhalb','unabhängig von der Schule','r_pextern'],['{Ich weiß es nicht|Wir wissen es nicht}','','r_pschule']]},
+ konf:{q:'Worum geht es?',o:[['Streit mit Mitschülern','','r_streit'],['Mobbing, Ausgrenzung, auch online','','r_mob'],['Konflikt mit einer Lehrkraft','','r_lk'],['Schlechte Stimmung in der Klasse','','r_klima']]},
+ beruf:{q:'In welcher Stufe?',o:[['Klasse 8–10','','r_bo1'],['Oberstufe','','r_bo2']]}
+};
+const R={
+ r_l56:{t:'Fragen zur Schullaufbahn in der Erprobungsstufe',w:['kl','erpro'],s:['Mit der Klassenleitung beginnen; sie zieht bei Bedarf die Erprobungsstufenkoordination hinzu.'],m:'Letzte Zeugnisse, Fragen notieren'},
+ r_lvers:{t:'Versetzung gefährdet',w:['kl','coach','mittel'],s:['Gespräch mit der Klassenleitung, möglichst bald nach dem Halbjahreszeugnis bzw. der Warnung.','Klassenleitung meldet zum Lerncoaching an (Kl. 6–10).','Bei Laufbahnfragen (Wiederholung, Nachprüfung): Mittelstufenkoordination.'],m:'Zeugnis, Warnung („blauer Brief“), Notenübersicht',x:'Nachprüfung und freiwillige Wiederholung'},
+ r_lwp:{t:'Wahlpflicht II & Übergang in die Oberstufe',w:['mittel','kl'],s:['Informationsabende beachten (Termine im Jahreskalender).','Einzelfragen an die Mittelstufenkoordination.'],x:'Termine der Infoabende'},
+ r_lab:{t:'Schule nach Klasse 10 verlassen',w:['mittel','aa','stubo'],s:['Abschlüsse klärt die Mittelstufenkoordination.','Wege in Ausbildung oder andere Schulen: Berufsberatung.']},
+ r_lo:{t:'Laufbahn in der Oberstufe',w:['stufe','ober'],s:['Kurswahl, Rücktritt, Fachhochschulreife, Auslandsaufenthalt: zuerst die Stufenberatung.','Planung mit LuPO (Link auf der Oberstufenseite).','Grundsätzliches: Oberstufenkoordination.'],m:'LuPO-Datei, Zeugnisse'},
+ r_lw:{t:'Wechsel in unsere Oberstufe',w:['ober'],s:['Beratungstermin telefonisch oder per Mail vereinbaren.','Flyer „Schulwechsel in die Oberstufe“ auf der Homepage.'],m:'Letztes Zeugnis, Prognose der abgebenden Schule'},
+ r_krank:{t:'Krankmeldung',w:['sek'],s:['Am ersten Fehltag bis 7:50 Uhr im Sekretariat anrufen oder über die Untis-App melden.','Wer im Laufe des Tages krank wird, meldet sich im Sekretariat ab.','Oberstufe: bei Klausur unbedingt telefonisch melden, sonst entfällt der Nachschreibtermin.','Eine Chat-Nachricht an eine Lehrkraft ersetzt die Krankmeldung nicht.'],x:'Gilt das Verfahren so auch für Kl. 5–10?'},
+ r_entI:{t:'Entschuldigung Klasse 5–10',w:['kl'],s:['Schriftliche Entschuldigung an die Klassenleitung.'],x:'Form und Frist der Entschuldigung in der Sek I'},
+ r_entII:{t:'Entschuldigung Oberstufe',w:['stufe'],s:['Entschuldigungskarte zweimal pro Halbjahr bei der Stufenberatung vorlegen (Termine über Teams).','Stunden für Klausuren und Schulveranstaltungen vorab in Untis eintragen.']},
+ r_bI2:{t:'Beurlaubung bis 2 Tage (Klasse 5–10)',w:['kl'],s:['Antrag bei der Klassenleitung; sie entscheidet.'],m:'Grund und ggf. Nachweis (Einladung, Termin)',x:'Frist (wie viele Tage vorher?) und Antragsformular'},
+ r_bIsl:{t:'Längere Beurlaubung oder rund um die Ferien (Klasse 5–10)',w:['kl','sl'],s:['Schriftlicher Antrag über die Klassenleitung an die Schulleitung.','Direkt vor und nach den Ferien ist eine Beurlaubung nur in Ausnahmefällen möglich.'],m:'Begründung, Nachweise',x:'Link zum Antragsformular; Frist'},
+ r_bII2:{t:'Beurlaubung bis 2 Tage (Oberstufe)',w:['stufe'],s:['Gelbe Beurlaubungskarte spätestens 2 Tage vorher bei der Stufenberatung.','An Klausurtagen wird i. d. R. nicht beurlaubt.']},
+ r_bIIsl:{t:'Längere Beurlaubung oder rund um die Ferien (Oberstufe)',w:['sl'],s:['Schriftlicher Antrag per Mail an die Schulleitung, mindestens 7 Tage vorher.','Direkt vor und nach den Ferien entscheidet die Schulleitung über Ausnahmen.'],x:'Auch hier über die Stufenberatung, einheitlich mit Sek I?'},
+ r_lkonz:{t:'Lernen, Konzentration, Motivation',w:['kl','coach','team'],s:['Erstes Gespräch mit der Klassenleitung.','Lerncoaching (Kl. 6–10) für Lernstrategien und Ressourcen.','Bei Verdacht auf ADHS, Ängste o. Ä.: Beratungsteam.'],v:1},
+ r_lfI:{t:'Probleme in einzelnen Fächern (Kl. 5–10)',w:['fach','kl','shs'],s:['Zuerst mit der Fachlehrkraft sprechen: Was genau fehlt?','Nachhilfe über „Schüler helfen Schülern“.']},
+ r_lfII:{t:'Probleme in einzelnen Fächern (Oberstufe)',w:['fach','stufe'],s:['Gespräch mit der Fachlehrkraft.','Folgen für die Laufbahn mit der Stufenberatung klären.']},
+ r_pschule:{t:'Vertraulich an der Schule sprechen',w:['team','ssa'],s:['{Du kannst dir|Sie können sich} aussuchen, mit wem {du sprichst|Sie sprechen}.','Erst einmal reden ist völlig in Ordnung – {du musst|Sie müssen} nichts vorbereiten.'],v:1},
+ r_pextern:{t:'Hilfe außerhalb der Schule',w:['eb'],s:['Die Beratungsstelle hilft Kindern, Jugendlichen und Eltern kostenlos und unabhängig von der Schule.','Anonym und sofort: Nummer gegen Kummer 116 111 (Kinder/Jugendliche) bzw. 0800 111 0 550 (Eltern).'],v:1},
+ r_sorge:{t:'Sorge um jemand anderen',w:['team','ssa'],s:['{Du verrätst|Sie verraten} damit niemanden – {du hilfst|Sie helfen}.','Das Team bespricht mit {dir|Ihnen}, was als Nächstes sinnvoll ist.','Ist jemand in akuter Gefahr: oben „Akut: sofort Hilfe“.'],v:1},
+ r_streit:{t:'Streit mit Mitschülern',w:['kl','ssa'],s:['Zuerst die Klassenleitung ansprechen.','Die Schulsozialarbeit hilft beim Schlichten.'],x:'Gibt es Streitschlichter (SV)?'},
+ r_mob:{t:'Mobbing und Ausgrenzung',w:['team','ssa','kl'],s:['Melden ist richtig – Mobbing hört selten von allein auf.','Anonymer Hinweis möglich: Black-Box neben Raum R025.','Bei Cybermobbing Screenshots sichern.'],x:'Ablauf nach Meldung (Interventionsverfahren)',v:1},
+ r_lk:{t:'Konflikt mit einer Lehrkraft',w:['fach','kl','team'],s:['Wenn möglich zuerst direkt mit der Lehrkraft sprechen.','Klappt das nicht: Klassenleitung bzw. Stufenberatung vermittelt.','Danach: Stufenkoordination, zuletzt Schulleitung.'],x:'Beschwerdeweg; Rolle der SV-Verbindungslehrkräfte'},
+ r_klima:{t:'Schlechte Stimmung in der Klasse',w:['kl','team','ssa'],s:['Klassenleitung ansprechen, ggf. Klassenrat.','Beratungsteam und Schulsozialarbeit arbeiten auch mit ganzen Klassen.']},
+ r_bo1:{t:'Berufsorientierung Klasse 8–10',w:['stubo','aa'],s:['Kl. 8: Potenzialanalyse, Berufsfelderkundungen (KAoA).','Kl. 9: Betriebspraktikum.']},
+ r_bo2:{t:'Studium oder Ausbildung nach dem Abitur',w:['aa','stubo'],s:['Kurzberatung mittwochs in der Schule, ausführlich in der Agentur.']}
+};
+const ui={who:null,path:[],view:'weg'};
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=s=>esc(s).replace(/\{([^|}]*)\|([^}]*)\}/g,(_,a,b)=>ui.who==='e'?b:a);
+const per=k=>{const c=C[k];return `<div class="p"><b>${esc(c.n)}</b>${c.d?esc(c.d)+'<br>':''}${c.k?esc(c.k):''}${c.ph?` <span class="ph">${esc(c.ph)}</span>`:''}</div>`};
+const crumbs=()=>`<div class="path">${[ui.who==='e'?'Eltern':'Schüler:in',...ui.path.map(p=>p.l)].map(x=>`<span>${f(x)}</span>`).join('›')}</div>`;
+function render(){
+ for(const v of ['weg','ueb','off'])document.getElementById('t-'+v).setAttribute('aria-pressed',ui.view===v);
+ if(ui.view==='sos')return sos();
+ if(ui.view==='ueb')return ueb();
+ if(ui.view==='off')return off();
+ if(!ui.who){app.innerHTML=`<h1>Wer sucht Rat?</h1><p class="lead">In wenigen Klicks zur richtigen Ansprechperson – für Fragen zur Schullaufbahn, zu Fehlzeiten und Beurlaubungen und für alles, was belastet.</p>
+ <div class="grid">${tile('Schüler:in','Ich habe eine Frage oder ein Problem','s')}${tile('Eltern','Wir haben eine Frage zu unserem Kind','e')}
+ <div class="tile off" aria-disabled="true"><span><b>Lehrkräfte</b><em>Strecke für Kolleg:innen – folgt nach Abstimmung</em></span><span class="arr">›</span></div></div>`;
+ bind('[data-k]',el=>{ui.who=el.dataset.k;ui.path=[];render()});return}
+ const cur=ui.path.length?ui.path[ui.path.length-1].k:'start';
+ const back=`<button class="back" id="bk">‹ zurück</button>`;
+ if(T[cur]){const n=T[cur];app.innerHTML=`${back}${crumbs()}<h1>${f(n.q)}</h1><p class="lead"></p><div class="grid">${n.o.map(o=>tile(o[0],o[1],o[2],o[2]==='!sos')).join('')}</div>`;
+  bind('[data-k]',el=>{const k=el.dataset.k;if(k==='!sos'){ui.view='sos';return render()}ui.path.push({k,l:el.dataset.l});render()})}
+ else{const r=R[cur];app.innerHTML=`${back}${crumbs()}<div class="door"><div class="top"><small>{Dein|Ihr} Weg</small><strong>${f(r.t)}</strong></div><div class="body">
+ <div class="row"><h3>So geht es</h3><ul>${r.s.map(s=>`<li>${f(s)}</li>`).join('')}</ul></div>
+ <div class="row"><h3>Ansprechpersonen – in dieser Reihenfolge</h3><div class="pers">${r.w.map(per).join('')}</div></div>
+ ${r.m?`<div class="row"><h3>Hilfreich mitzubringen</h3><p>${f(r.m)}</p></div>`:''}
+ ${r.v?`<p class="note">${f(V)}</p>`:''}
+ ${r.x?`<p><span class="ph">Noch zu klären: ${esc(r.x)}</span></p>`:''}
+ <div><button class="tab" id="neu">Neue Frage stellen</button></div></div></div>`;
+  app.querySelector('.door .top small').textContent=f('{Dein|Ihr} Weg');
+  document.getElementById('neu').onclick=()=>{ui.path=[];render()}}
+ document.getElementById('bk').onclick=()=>{if(ui.path.length)ui.path.pop();else ui.who=null;render()};
+ window.scrollTo({top:0});
+}
+function tile(b,e,k,red){return `<button class="tile${red?' red':''}" data-k="${esc(k)}" data-l="${esc(b)}"><span><b>${f(b)}</b>${e?`<em>${f(e)}</em>`:''}</span><span class="arr">${red?'!':'›'}</span></button>`}
+function bind(sel,fn){app.querySelectorAll(sel).forEach(el=>el.onclick=()=>fn(el))}
+function sos(){app.innerHTML=`<button class="back" id="bk2">‹ zurück</button><div class="panel"><h2>Sofort Hilfe</h2>
+ <p><b>Ist jemand in Lebensgefahr? Notruf 112 · Polizei 110.</b></p>
+ <p>In der Schule: Schulsozialarbeit (Raum R025, Tel. 02552 925526), jede Lehrkraft oder das Sekretariat (02552 925-510) ansprechen. <span class="ph">Krisenteam: Mitglieder und Erreichbarkeit</span></p>
+ <div class="nums">
+ <div><strong>116 111</strong>Nummer gegen Kummer für Kinder und Jugendliche, anonym und kostenlos</div>
+ <div><strong>0800 111 0 550</strong>Elterntelefon, anonym und kostenlos</div>
+ <div><strong>0800 111 0 111</strong>TelefonSeelsorge, rund um die Uhr</div>
+ <div><strong>krisenchat.de</strong>Chat-Beratung für junge Menschen unter 25, rund um die Uhr</div>
+ <div><strong>02551 86370</strong>Beratungsstelle für Eltern, Kinder und Jugendliche Steinfurt</div></div>
+ <p class="note" style="margin-top:14px">Nummern und Zeiten vor Veröffentlichung prüfen.</p></div>`;
+ document.getElementById('bk2').onclick=()=>{ui.view='weg';render()};window.scrollTo({top:0})}
+function ueb(){const rows=[['Schullaufbahn Kl. 5–6','kl, erpro'],['Schullaufbahn Kl. 7–10','kl, coach, mittel'],['Schullaufbahn Oberstufe','stufe, ober'],['Krankmeldung','sek'],['Beurlaubung Kl. 5–10, bis 2 Tage','kl'],['Beurlaubung Kl. 5–10, länger / Ferien','kl → sl'],['Beurlaubung Oberstufe, bis 2 Tage','stufe'],['Beurlaubung Oberstufe, länger / Ferien','sl'],['Lernschwierigkeiten','fach, kl, coach, shs'],['Persönliche Belastung','team, ssa, eb'],['Mobbing','team, ssa, kl'],['Konflikte','kl, ssa, team'],['Akute Krise','krise, ssa'],['Berufs- und Studienwahl','stubo, aa']];
+ const nm=s=>s.split(/(, | → )/).map(p=>C[p]?C[p].n:p).join('');
+ app.innerHTML=`<h1>Wer hilft bei was?</h1><p class="lead">Die Matrix hinter dem Wegweiser – zugleich Kern des Beratungskonzepts.</p>
+ <table class="stack"><thead><tr><th>Anliegen</th><th>Zuständig (Reihenfolge)</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(nm(r[1]))}</td></tr>`).join('')}</tbody></table>
+ <h2 style="margin-top:32px">Alle Ansprechpersonen</h2><div class="pers">${Object.keys(C).map(per).join('')}</div>`}
+function off(){app.innerHTML=`<h1>Offene Punkte für die Besprechung</h1><p class="lead">Was Kollegium und Schulleitung vor einer Veröffentlichung entscheiden sollten.</p><ol class="open">
+<li><b>Grundsatz:</b> Wollen wir den Wegweiser als Kern des Beratungskonzepts – ergänzt um einen kurzen Rahmentext (Ziele, Grundsätze, Vertraulichkeit) für die Schulkonferenz?</li>
+<li><b>Begriffe:</b> „Beratungslehrkraft“ steht heute für die Stufenberatung der Oberstufe <i>und</i> für das psychosoziale Beratungsteam. Hier: „Stufenberatung“ vs. „Beratungsteam“ – einverstanden?</li>
+<li><b>Beurlaubung Sek I:</b> Fristen und Antragsformular festlegen; Oberstufe ebenfalls über die Stufenberatung an die Schulleitung?</li>
+<li><b>Krisenteam:</b> Mitglieder, Erreichbarkeit, Ablauf im Notfall.</li>
+<li><b>Beratungsteam:</b> Sprechzeiten/Raum veröffentlichen? Kontakt per Teams auch für Eltern?</li>
+<li><b>Konflikt mit Lehrkraft:</b> verbindlicher Beschwerdeweg.</li>
+<li><b>Mobbing:</b> festes Interventionsverfahren (z. B. No Blame Approach) benennen?</li>
+<li><b>Lehrkräfte-Strecke:</b> kollegiale Beratung, Umgang mit Verdacht auf Kindeswohlgefährdung, Meldewege.</li>
+<li><b>Pflege:</b> Wer hält Namen und Zeiten aktuell? Einbindung auf der Homepage.</li>
+<li><b>Kontaktdaten prüfen:</b> Homepage nutzt teils .de, teils .net.</li></ol>`}
+document.getElementById('t-weg').onclick=()=>{ui.view='weg';render()};
+document.getElementById('t-ueb').onclick=()=>{ui.view='ueb';render()};
+document.getElementById('t-off').onclick=()=>{ui.view='off';render()};
+document.getElementById('sos').onclick=()=>{ui.view='sos';render()};
+render();
+}
+</script>
+</body>
+</html>
