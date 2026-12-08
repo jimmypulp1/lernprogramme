@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liebe ist …? – Blind Date mit einem Gedicht</title>
+<style>
+:root{--ber:#6D2E46;--rose:#A26769;--cream:#F6EEF0;--ink:#2B2B2B;--red:#C0392B}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#222;font-family:Calibri,"Segoe UI",Arial,sans-serif;color:var(--ink);overflow:hidden}
+#stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.slide{display:none;width:min(100vw,177.78vh);height:min(56.25vw,100vh);background:#fff;position:relative;padding:4.5% 5% 7% 5%;font-size:min(2.2vw,3.9vh)}
+.slide.active{display:flex;flex-direction:column}
+.slide.dark{background:var(--ber);color:#fff}
+.slide.soft{background:var(--cream)}
+h1,h2,.serif{font-family:Cambria,Georgia,serif}
+h1{font-size:3.4em;color:#fff}
+h2{font-size:1.75em;color:var(--ber);margin-bottom:.8em}
+.badge{position:absolute;top:5%;right:5%;border:2px solid var(--rose);background:var(--cream);color:var(--ber);font-weight:bold;padding:.25em .8em;border-radius:.5em;font-size:.75em}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.big{font-family:Cambria,Georgia,serif;font-size:3.6em;font-weight:bold;color:var(--ber)}
+.dark .big{color:#fff}
+.quote{font-family:Cambria,Georgia,serif;font-style:italic;font-size:1.9em;text-align:center;margin:1em 0 1.2em}
+.line{position:relative;height:4px;background:var(--ber);margin:0 4%}
+.line:before,.line:after{content:"";position:absolute;top:-9px;border:11px solid transparent}
+.line:before{left:-14px;border-right-color:var(--ber)}.line:after{right:-14px;border-left-color:var(--ber)}
+.ends{display:flex;justify-content:space-between;margin:.6em 3% 0;font-weight:bold;color:var(--ber)}
+.muted{color:var(--rose)}
+.grid{display:grid;gap:3%;flex:1}
+.g4{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr}
+.card{background:var(--cream);border:2px solid var(--rose);border-radius:.6em;padding:.6em .7em;position:relative}
+.card .n{font-family:Cambria,Georgia,serif;font-size:1.4em;font-weight:bold;color:var(--rose)}
+.card .t{position:absolute;top:.6em;right:.7em;color:var(--rose);font-size:.85em}
+.card b{display:block;color:var(--ber);margin:.3em 0 .2em;font-size:1.05em}
+.card small{font-size:.75em}
+.card.pause{background:#eee;border-color:#ccc}
+ol,ul{margin-left:1.3em;line-height:1.45}
+li{margin-bottom:.35em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:5%;flex:1}
+.box{background:var(--cream);border:2px solid var(--rose);border-radius:.6em;padding:.8em 1em}
+.box b{color:var(--ber)}
+.corners{display:grid;grid-template-columns:repeat(4,1fr);gap:2%;margin-bottom:1em}
+.corner{border:2px solid var(--ber);border-radius:.6em;text-align:center;padding:.4em}
+.corner span{display:block;font-family:Cambria,Georgia,serif;font-size:1.8em;font-weight:bold}
+.corner:nth-child(odd){background:var(--ber);color:#fff}
+.corner:nth-child(even){background:var(--cream);color:var(--ber)}
+.tl{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;position:relative;margin:1.2em 0 1.4em}
+.tl:before{content:"";position:absolute;left:0;right:0;top:2.05em;height:4px;background:var(--ber)}
+.tl div{position:relative}.tl .y{font-weight:bold;color:var(--ber)}.tl .h{font-size:1.5em;color:var(--ber);line-height:1.2;background:#fff;display:inline-block;padding:0 .2em}
+.tl .e{font-weight:bold;font-size:.8em}.tl .a{font-size:.75em;color:var(--rose)}
+.lead{border:2px solid var(--rose);background:var(--cream);border-radius:.6em;text-align:center;padding:.5em;font-family:Cambria,Georgia,serif;font-style:italic;font-weight:bold;color:var(--ber);font-size:1.3em}
+.merk{background:var(--ber);color:#fff;border-radius:.5em;padding:.5em .8em;font-weight:bold;margin-bottom:.8em}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:3%;margin:1em 0 1.2em}
+.steps div{background:#8A4560;border:1px solid #C98A99;border-radius:.5em;padding:.6em}
+.steps b{display:block;color:#F3D9E0}
+.heart{color:var(--rose);font-size:3em}
+/* Timer */
+.timer{position:absolute;left:5%;right:5%;bottom:4%;display:flex;align-items:center;gap:1em}
+.bar{flex:1;height:.55em;background:#E8DADF;border-radius:.3em;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--ber);transition:width .9s linear}
+.clock{font-family:Cambria,Georgia,serif;font-weight:bold;font-size:1.6em;color:var(--ber);min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.dark .clock{color:#fff}.dark .bar{background:#8A4560}.dark .bar i{background:#F3D9E0}
+.clock.done{color:var(--red);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.tbtn{border:2px solid var(--ber);background:#fff;color:var(--ber);border-radius:.4em;font-size:.75em;padding:.25em .7em;cursor:pointer;font-weight:bold}
+.hint{position:fixed;bottom:6px;right:10px;color:#888;font-size:12px;opacity:.6}
+#nav{position:fixed;bottom:6px;left:10px;color:#888;font-size:12px;opacity:.6}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<section class="slide dark">
+  <div class="center" style="align-items:flex-start;text-align:left">
+    <div class="heart" style="color:#C98A99">♥</div>
+    <h1>Liebe ist …?</h1>
+    <p style="font-size:1.5em;font-style:italic;color:#F3D9E0;margin-top:.3em">Blind Date mit einem Gedicht</p>
+    <p style="color:#F3D9E0;margin-top:3em;font-size:.8em">Deutsch 9b · Di 08.12.2026 · 8./9. Stunde</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Unsere Doppelstunde heute</h2>
+  <div class="grid g4">
+    <div class="card"><span class="n">1</span><span class="t">5′</span><b>Meinungslinie</b><small>Wo stehst du?</small></div>
+    <div class="card"><span class="n">2</span><span class="t">17′</span><b>Blind Date</b><small>Ein Gedicht wählen und lesen</small></div>
+    <div class="card"><span class="n">3</span><span class="t">15′</span><b>Speed-Dating</b><small>Im Kugellager vorlesen</small></div>
+    <div class="card pause"><span class="n">4</span><span class="t">5′</span><b>Pause</b></div>
+    <div class="card"><span class="n">5</span><span class="t">15′</span><b>Match finden</b><small>Die vier Ecken</small></div>
+    <div class="card"><span class="n">6</span><span class="t">12′</span><b>Zeitstrahl</b><small>Was haben wir entdeckt?</small></div>
+    <div class="card"><span class="n">7</span><span class="t">15′</span><b>Schreibwerkstatt</b><small>Einleitung und Hypothese</small></div>
+    <div class="card"><span class="n">8</span><span class="t">3′</span><b>Ausblick</b><small>Wie geht es weiter?</small></div>
+  </div>
+  <p class="muted" style="font-style:italic;margin-top:.8em">Leitfrage: Hat sich die Liebe verändert – oder nur die Sprache?</p>
+</section>
+
+<section class="slide soft"><span class="badge">Meinungslinie 1/3</span><h2>Stell dich auf!</h2>
+  <p class="quote">„Liebesgedichte sind kitschig.“</p>
+  <div class="line"></div><div class="ends"><span>stimme zu</span><span>stimme nicht zu</span></div>
+  <p class="muted" style="text-align:center;margin-top:1.5em">Begründe deinen Platz in einem Satz.</p></section>
+<section class="slide soft"><span class="badge">Meinungslinie 2/3</span><h2>Stell dich auf!</h2>
+  <p class="quote">„Über die Liebe ist längst alles gesagt.“</p>
+  <div class="line"></div><div class="ends"><span>stimme zu</span><span>stimme nicht zu</span></div>
+  <p class="muted" style="text-align:center;margin-top:1.5em">Begründe deinen Platz in einem Satz.</p></section>
+<section class="slide soft"><span class="badge">Meinungslinie 3/3</span><h2>Stell dich auf!</h2>
+  <p class="quote">„Liebeskummer fühlte sich vor 300 Jahren genauso an wie heute.“</p>
+  <div class="line"></div><div class="ends"><span>stimme zu</span><span>stimme nicht zu</span></div>
+  <p class="muted" style="text-align:center;margin-top:1.5em">Begründe deinen Platz in einem Satz.</p></section>
+
+<section class="slide" data-min="17"><span class="badge">Einzelarbeit</span><h2>Blind Date mit einem Gedicht</h2>
+  <div class="two">
+    <ol>
+      <li>Lies die Hinweisseiten und wähle dein Date.</li>
+      <li>Dreh das Blatt erst um, wenn du dich entschieden hast.</li>
+      <li>Lies dein Gedicht zweimal leise.</li>
+      <li>Bearbeite den Steckbrief im Heft.</li>
+    </ol>
+    <div class="box"><b>Steckbrief „Mein Blind Date“</b>
+      <ol style="margin-top:.5em;font-size:.9em">
+        <li>Mein erster Eindruck in einem Satz</li>
+        <li>Welches Gefühl? Woran erkenne ich es?</li>
+        <li>Mein Lieblingsvers – und warum?</li>
+        <li>Ein Wort/eine Stelle, die ich nicht verstehe</li>
+      </ol></div>
+  </div></section>
+
+<section class="slide"><span class="badge">Partnerarbeit</span><h2>Speed-Dating im Kugellager</h2>
+  <div class="two" style="grid-template-columns:1fr 1.6fr;align-items:center">
+    <svg viewBox="0 0 200 200" style="width:85%"><circle cx="100" cy="100" r="92" fill="#F6EEF0" stroke="#A26769" stroke-width="3"/><circle cx="100" cy="100" r="45" fill="#fff" stroke="#6D2E46" stroke-width="3"/><text x="100" y="30" text-anchor="middle" fill="#A26769" font-size="14">außen</text><text x="100" y="105" text-anchor="middle" fill="#6D2E46" font-size="14">innen</text></svg>
+    <div><ul>
+      <li>A liest das eigene Gedicht vor und nennt den ersten Eindruck.</li>
+      <li>B sagt, welches Gefühl er/sie heraushört.</li>
+      <li>Dann tauscht ihr die Rollen.</li>
+      <li>Beim Signal rückt der Außenkreis einen Platz nach rechts.</li></ul>
+      <p class="muted" style="font-style:italic;margin-top:.8em">3 Runden à 4 Minuten – die Folien laufen von allein weiter.</p></div>
+  </div></section>
+
+<section class="slide soft" data-min="4" data-auto><span class="badge">Runde 1 von 3</span>
+  <div class="center"><div class="big">Runde 1</div><p style="margin-top:.6em">Vorlesen · Eindruck nennen · Gefühl heraushören · Rollen tauschen</p><div class="heart">♥</div></div></section>
+<section class="slide dark" data-sec="20" data-auto>
+  <div class="center"><div class="big">Wechseln!</div><p style="font-size:1.4em;color:#F3D9E0;margin-top:.5em">Außenkreis: ein Platz nach rechts →</p></div></section>
+<section class="slide soft" data-min="4" data-auto><span class="badge">Runde 2 von 3</span>
+  <div class="center"><div class="big">Runde 2</div><p style="margin-top:.6em">Vorlesen · Eindruck nennen · Gefühl heraushören · Rollen tauschen</p><div class="heart">♥</div></div></section>
+<section class="slide dark" data-sec="20" data-auto>
+  <div class="center"><div class="big">Wechseln!</div><p style="font-size:1.4em;color:#F3D9E0;margin-top:.5em">Außenkreis: ein Platz nach rechts →</p></div></section>
+<section class="slide soft" data-min="4"><span class="badge">Runde 3 von 3</span>
+  <div class="center"><div class="big">Runde 3</div><p style="margin-top:.6em">Vorlesen · Eindruck nennen · Gefühl heraushören · Rollen tauschen</p><div class="heart">♥</div></div></section>
+
+<section class="slide"><h2>Kurz nachgefragt</h2>
+  <div class="center" style="align-items:flex-start;text-align:left">
+    <p class="serif" style="font-size:1.8em;font-style:italic"><span class="heart" style="font-size:1em">♥</span> Hat jemand ein Gedicht gehört, das sich wie das eigene anfühlt?</p>
+    <p class="muted" style="margin-top:1em">Merkt euch: Wer könnte euer „Match“ sein?</p></div></section>
+
+<section class="slide soft" data-min="5">
+  <div class="center"><div class="big">Kurze Pause</div><p class="muted" style="font-size:1.2em;margin-top:.5em">Fenster auf · kurz bewegen · gleich geht’s weiter</p></div></section>
+
+<section class="slide" data-min="15"><span class="badge">Gruppenarbeit</span><h2>Match finden: die vier Ecken</h2>
+  <div class="corners">
+    <div class="corner"><span>A</span>Glück des Verliebtseins</div>
+    <div class="corner"><span>B</span>Sehnsucht &amp; Ferne</div>
+    <div class="corner"><span>C</span>Liebeskummer</div>
+    <div class="corner"><span>D</span>Liebe mit Pointe</div></div>
+  <ol>
+    <li>Geh in die Ecke, die zu deinem Gedicht passt. Unsicher? Diskutiert!</li>
+    <li>Bildet 3er- oder 4er-Gruppen mit beiden Gedichten eurer Ecke.</li>
+    <li>Was ist gleich (Gefühl)? Was ist anders (Sprache, Ton, Form)?</li>
+    <li>Notiert Stichworte auf dem A3-Blatt.</li></ol></section>
+
+<section class="slide"><span class="badge">Plenum</span><h2>400 Jahre Liebe auf einen Blick</h2>
+  <div class="tl">
+    <div><div class="y">1695</div><div class="h">♥</div><div class="e">Barock</div><div class="a">Hofmannswaldau</div></div>
+    <div><div class="y">1771/89</div><div class="h">♥</div><div class="e">Sturm und Drang</div><div class="a">Goethe: Willkommen und Abschied</div></div>
+    <div><div class="y">1795</div><div class="h">♥</div><div class="e">Klassik</div><div class="a">Goethe: Nähe des Geliebten</div></div>
+    <div><div class="y">1820er</div><div class="h">♥</div><div class="e">Romantik/Biedermeier</div><div class="a">Heine, Mörike</div></div>
+    <div><div class="y">um 1910</div><div class="h">♥</div><div class="e">Moderne</div><div class="a">Ringelnatz</div></div>
+    <div><div class="y">heute</div><div class="h" style="color:var(--rose)">♥</div><div class="e">Songs</div><div class="a">eure Playlist</div></div>
+  </div>
+  <div class="lead">Hat sich die Liebe verändert – oder nur die Sprache?</div></section>
+
+<section class="slide" data-min="12"><span class="badge">Einzelarbeit</span><h2>Schreibwerkstatt</h2>
+  <div class="merk">Merke: Das lyrische Ich ist die Stimme im Gedicht – nicht der Autor!</div>
+  <p style="font-weight:bold;color:var(--ber);margin-bottom:.4em">Schreibe ins Heft zu deinem Gedicht:</p>
+  <ol>
+    <li><b>Einleitungssatz:</b> In dem Gedicht „…“ von …, das … veröffentlicht wurde, geht es um …</li>
+    <li><b>Erster Eindruck:</b> Beim ersten Lesen wirkt das Gedicht …, weil …</li>
+    <li><b>Deutungshypothese:</b> Vermutlich möchte das Gedicht zeigen, dass die Liebe …</li></ol>
+  <p class="muted" style="font-style:italic;margin-top:.6em">Prüffrage: Ist mein letzter Satz eine Vermutung zur Aussage – oder nur Inhalt?</p></section>
+
+<section class="slide dark"><h2 style="color:#fff">Wie geht es weiter?</h2>
+  <div class="steps">
+    <div><b>Fr 11.12.</b>Wie ein Gedicht gebaut ist</div>
+    <div><b>Fr 18.12.</b>Sprachliche Bilder</div>
+    <div><b>Di 22.12.</b>Winterliche Sehnsucht</div>
+    <div><b>Januar</b>Eine Analyse Schritt für Schritt</div></div>
+  <p style="font-size:1.4em;font-weight:bold">Klassenarbeit: Mi 20.01. – Gedichtanalyse</p>
+  <p style="color:#F3D9E0;margin-top:.8em">Freiwillig: Schick mir deinen Lieblings-Liebessong für unsere Klassen-Playlist.</p></section>
+
+</div>
+<div id="nav"></div>
+<div class="hint">← → blättern · Leertaste: Timer Start/Pause · R: Timer neu · F: Vollbild</div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];let cur=0,tick=null,left=0,total=0,running=false;
+// Timer-Leisten einbauen
+slides.forEach(s=>{const sec=s.dataset.min?s.dataset.min*60:(s.dataset.sec?+s.dataset.sec:0);if(!sec)return;s.dataset.total=sec;
+ if(s.dataset.sec&&!s.dataset.min){return;} // Wechselfolie: kein sichtbarer Timer nötig
+ const t=document.createElement('div');t.className='timer';t.innerHTML='<button class="tbtn">⏸ Pause</button><div class="bar"><i></i></div><div class="clock"></div>';s.appendChild(t);
+ t.querySelector('.tbtn').onclick=e=>{e.stopPropagation();toggle();};});
+let ac=null;function gong(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();[0,0.35,0.7].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=660;g.gain.setValueAtTime(0.0001,ac.currentTime+d);g.gain.exponentialRampToValueAtTime(0.5,ac.currentTime+d+0.02);g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+d+0.9);o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+1);});}catch(e){}}
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function render(){const s=slides[cur],c=s.querySelector('.clock'),b=s.querySelector('.bar i'),btn=s.querySelector('.tbtn');if(!c)return;
+ c.textContent=left>0?fmt(left):'Zeit ist um!';c.classList.toggle('done',left<=0);b.style.width=(100*left/total)+'%';btn.textContent=running?'⏸ Pause':'▶ Start';}
+function start(){clearInterval(tick);running=true;tick=setInterval(()=>{if(!running)return;left--;if(left<=0){left=0;running=false;clearInterval(tick);render();const s=slides[cur];if(s.hasAttribute('data-auto')){if(s.dataset.min)gong();setTimeout(()=>go(cur+1),s.dataset.min?1200:0);}else gong();return;}render();},1000);render();}
+function toggle(){if(!slides[cur].dataset.total)return;if(left<=0){left=total;}running=!running;if(running)start();else render();}
+function go(i){if(i<0||i>=slides.length)return;clearInterval(tick);running=false;slides[cur].classList.remove('active');cur=i;const s=slides[cur];s.classList.add('active');
+ document.getElementById('nav').textContent=(cur+1)+' / '+slides.length;total=+s.dataset.total||0;left=total;if(total){start();}}
+document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown','ArrowDown'].includes(e.key)){e.preventDefault();go(cur+1);}else if(['ArrowLeft','PageUp','ArrowUp'].includes(e.key)){e.preventDefault();go(cur-1);}
+ else if(e.key===' '){e.preventDefault();toggle();}else if(e.key==='r'||e.key==='R'){left=total;running=true;start();}
+ else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}});
+document.getElementById('stage').addEventListener('click',e=>{if(e.target.closest('.tbtn'))return;go(e.clientX<innerWidth/4?cur-1:cur+1);});
+go(0);
+</script>
+</body>
+</html>
