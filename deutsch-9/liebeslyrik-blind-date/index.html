@@ -84,7 +84,7 @@ li{margin-bottom:.35em}
   <div class="grid g4">
     <div class="card"><span class="n">1</span><span class="t">5′</span><b>Meinungslinie</b><small>Wo stehst du?</small></div>
     <div class="card"><span class="n">2</span><span class="t">17′</span><b>Blind Date</b><small>Ein Gedicht wählen und lesen</small></div>
-    <div class="card"><span class="n">3</span><span class="t">15′</span><b>Speed-Dating</b><small>Im Kugellager vorlesen</small></div>
+    <div class="card"><span class="n">3</span><span class="t">8′</span><b>Speed-Dating</b><small>Im Kugellager vorlesen</small></div>
     <div class="card pause"><span class="n">4</span><span class="t">5′</span><b>Pause</b></div>
     <div class="card"><span class="n">5</span><span class="t">15′</span><b>Match finden</b><small>Die vier Ecken</small></div>
     <div class="card"><span class="n">6</span><span class="t">12′</span><b>Zeitstrahl</b><small>Was haben wir entdeckt?</small></div>
@@ -132,18 +132,18 @@ li{margin-bottom:.35em}
       <li>B sagt, welches Gefühl er/sie heraushört.</li>
       <li>Dann tauscht ihr die Rollen.</li>
       <li>Beim Signal rückt der Außenkreis einen Platz nach rechts.</li></ul>
-      <p class="muted" style="font-style:italic;margin-top:.8em">3 Runden à 4 Minuten – die Folien laufen von allein weiter.</p></div>
+      <p class="muted" style="font-style:italic;margin-top:.8em">3 Runden à 2 Minuten – die Folien laufen von allein weiter.</p></div>
   </div></section>
 
-<section class="slide soft" data-min="4" data-auto><span class="badge">Runde 1 von 3</span>
+<section class="slide soft" data-min="2" data-auto><span class="badge">Runde 1 von 3</span>
   <div class="center"><div class="big">Runde 1</div><p style="margin-top:.6em">Vorlesen · Eindruck nennen · Gefühl heraushören · Rollen tauschen</p><div class="heart">♥</div></div></section>
 <section class="slide dark" data-sec="20" data-auto>
   <div class="center"><div class="big">Wechseln!</div><p style="font-size:1.4em;color:#F3D9E0;margin-top:.5em">Außenkreis: ein Platz nach rechts →</p></div></section>
-<section class="slide soft" data-min="4" data-auto><span class="badge">Runde 2 von 3</span>
+<section class="slide soft" data-min="2" data-auto><span class="badge">Runde 2 von 3</span>
   <div class="center"><div class="big">Runde 2</div><p style="margin-top:.6em">Vorlesen · Eindruck nennen · Gefühl heraushören · Rollen tauschen</p><div class="heart">♥</div></div></section>
 <section class="slide dark" data-sec="20" data-auto>
   <div class="center"><div class="big">Wechseln!</div><p style="font-size:1.4em;color:#F3D9E0;margin-top:.5em">Außenkreis: ein Platz nach rechts →</p></div></section>
-<section class="slide soft" data-min="4"><span class="badge">Runde 3 von 3</span>
+<section class="slide soft" data-min="2"><span class="badge">Runde 3 von 3</span>
   <div class="center"><div class="big">Runde 3</div><p style="margin-top:.6em">Vorlesen · Eindruck nennen · Gefühl heraushören · Rollen tauschen</p><div class="heart">♥</div></div></section>
 
 <section class="slide"><h2>Kurz nachgefragt</h2>
@@ -203,11 +203,12 @@ const slides=[...document.querySelectorAll('.slide')];let cur=0,tick=null,left=0
 // Timer-Leisten einbauen
 slides.forEach(s=>{const sec=s.dataset.min?s.dataset.min*60:(s.dataset.sec?+s.dataset.sec:0);if(!sec)return;s.dataset.total=sec;
  if(s.dataset.sec&&!s.dataset.min){return;} // Wechselfolie: kein sichtbarer Timer nötig
- const t=document.createElement('div');t.className='timer';t.innerHTML='<button class="tbtn">⏸ Pause</button><div class="bar"><i></i></div><div class="clock"></div>';s.appendChild(t);
+ const t=document.createElement('div');t.className='timer';const nx=s.querySelector('.badge')&&/Runde [12] von/.test(s.querySelector('.badge').textContent)?'⏭ Nächste Runde':'⏭ Weiter';t.innerHTML='<button class="tbtn">⏸ Pause</button><button class="tbtn nbtn">'+nx+'</button><div class="bar"><i></i></div><div class="clock"></div>';s.appendChild(t);
+ t.querySelector('.nbtn').onclick=e=>{e.stopPropagation();go(cur+1);};
  t.querySelector('.tbtn').onclick=e=>{e.stopPropagation();toggle();};});
 let ac=null;function gong(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();[0,0.35,0.7].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=660;g.gain.setValueAtTime(0.0001,ac.currentTime+d);g.gain.exponentialRampToValueAtTime(0.5,ac.currentTime+d+0.02);g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+d+0.9);o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+1);});}catch(e){}}
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-function render(){const s=slides[cur],c=s.querySelector('.clock'),b=s.querySelector('.bar i'),btn=s.querySelector('.tbtn');if(!c)return;
+function render(){const s=slides[cur],c=s.querySelector('.clock'),b=s.querySelector('.bar i'),btn=s.querySelector('.tbtn:not(.nbtn)');if(!c)return;
  c.textContent=left>0?fmt(left):'Zeit ist um!';c.classList.toggle('done',left<=0);b.style.width=(100*left/total)+'%';btn.textContent=running?'⏸ Pause':'▶ Start';}
 function start(){clearInterval(tick);running=true;tick=setInterval(()=>{if(!running)return;left--;if(left<=0){left=0;running=false;clearInterval(tick);render();const s=slides[cur];if(s.hasAttribute('data-auto')){if(s.dataset.min)gong();setTimeout(()=>go(cur+1),s.dataset.min?1200:0);}else gong();return;}render();},1000);render();}
 function toggle(){if(!slides[cur].dataset.total)return;if(left<=0){left=total;}running=!running;if(running)start();else render();}
