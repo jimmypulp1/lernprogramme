@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exit-Game: Notabschaltung im Kältelabor</title>
+<style>
+:root{--bg:#0f1a24;--panel:#17293a;--line:#2c4a66;--ink:#eef4f8;--mut:#9fb6c8;--ok:#4cc38a;--bad:#ff6b5e;--acc:#ffb547;--ice:#7fd3ff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+body{min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;border-bottom:2px solid var(--line);background:#0b141c}
+header h1{font-size:clamp(18px,2.2vw,28px);margin:0;letter-spacing:.5px}
+header h1 span{color:var(--ice)}
+#timer{font-variant-numeric:tabular-nums;font-size:clamp(28px,4vw,52px);font-weight:700;color:var(--acc);padding:4px 18px;border:2px solid var(--acc);border-radius:10px;min-width:170px;text-align:center}
+#timer.low{color:var(--bad);border-color:var(--bad);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.55}}
+#locks{display:flex;gap:10px}
+.lk{width:46px;height:46px;border-radius:10px;border:2px solid var(--line);display:grid;place-items:center;font-size:24px;color:var(--mut)}
+.lk.open{border-color:var(--ok);color:var(--ok);background:#173a2b}
+main{flex:1;padding:26px 36px;max-width:1400px;width:100%;margin:0 auto}
+.screen{display:none}.screen.on{display:block;animation:fade .4s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+h2{font-size:clamp(26px,3.2vw,44px);margin:.1em 0 .4em}
+p,li{font-size:clamp(18px,1.9vw,26px);line-height:1.4}
+.mut{color:var(--mut)}
+.alarm{border-left:8px solid var(--bad);background:#2a1a1e;padding:14px 22px;border-radius:8px}
+.grid2{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}
+button{font:inherit;font-size:clamp(18px,1.9vw,26px);padding:12px 26px;border-radius:12px;border:0;cursor:pointer;background:var(--ice);color:#06202e;font-weight:700}
+button.sec{background:transparent;color:var(--mut);border:2px solid var(--line);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.stations{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:18px 0}
+.st{background:var(--panel);border:3px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.st.ok{border-color:var(--ok)}.st.bad{border-color:var(--bad)}
+.st h3{margin:0 0 10px;font-size:clamp(18px,1.8vw,24px);color:var(--mut)}
+.st input{width:64px;height:76px;font-size:44px;text-align:center;text-transform:uppercase;border-radius:10px;border:2px solid var(--line);background:#0b141c;color:var(--ink);margin:0 4px;font-weight:700}
+.st input:focus{outline:3px solid var(--ice)}
+.msg{min-height:1.6em;font-size:clamp(18px,1.9vw,26px);font-weight:600}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.hint{background:#2a2412;border-left:8px solid var(--acc);padding:12px 20px;border-radius:8px;display:none}
+.rules{background:var(--panel);border-radius:14px;padding:6px 24px}
+.fridge{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:16px}
+.fr{background:var(--panel);border:3px solid var(--line);border-radius:16px;padding:18px;cursor:pointer;text-align:center;position:relative;transition:.2s}
+.fr b{display:block;font-size:clamp(20px,2.2vw,30px)}
+.fr small{display:block;color:var(--mut);font-size:clamp(15px,1.5vw,20px);margin-top:6px}
+.fr.x{opacity:.35;text-decoration:line-through}
+.fr.sel{border-color:var(--ice);box-shadow:0 0 0 4px #7fd3ff44}
+.big{font-size:clamp(40px,5.5vw,72px);font-weight:800;color:var(--ok);margin:0}
+svg text{font-family:inherit}
+.tag{display:inline-block;padding:2px 12px;border-radius:20px;background:#22384d;color:var(--ice);font-size:.8em;font-weight:700}
+footer{padding:8px 28px;color:#5e7a90;font-size:13px;text-align:right}
+@media (max-width:800px){.grid2,.stations,.fridge{grid-template-columns:1fr 1fr}.st input{width:48px;height:60px;font-size:32px}}
+</style>
+</head>
+<body>
+<header>
+ <h1>❄ Notabschaltung im <span>Kältelabor</span></h1>
+ <div id="locks"><div class="lk" id="lk1">🔒</div><div class="lk" id="lk2">🔒</div><div class="lk" id="lk3">🔒</div></div>
+ <div id="timer">18:00</div>
+</header>
+<main>
+
+<!-- 0 Intro -->
+<section class="screen on" id="s0">
+ <div class="grid2">
+  <div>
+   <h2>Alarm im Kältelabor!</h2>
+   <p class="alarm">Ein alter Kühlcontainer aus den 1980er-Jahren ist undicht. Sein Kältemittel ist ein FCKW. Die Notabschaltung ist mit <b>drei Schlössern</b> gesichert – und jedes Team hat nur einen Teil der Informationen.</p>
+   <p>Ihr schafft es <b>nur gemeinsam</b>: Der Innenkreis kennt den Mechanismus der Bromierung, der Außenkreis kennt die Geschichte der FCKW und der Ozonschicht.</p>
+   <div class="row"><button onclick="go(1)">Aufstellung ansehen ▶</button></div>
+  </div>
+  <div id="circ0"></div>
+ </div>
+</section>
+
+<!-- 1 Regeln -->
+<section class="screen" id="s1">
+ <h2>So läuft das Spiel</h2>
+ <div class="grid2">
+  <div class="rules"><ul>
+   <li><b>Innenkreis</b> (4 Personen, Gruppe A) bleibt stehen. Jede Person ist eine <b>Station 1–4</b> und hat eine Stationskarte.</li>
+   <li><b>Außenkreis</b> (Gruppe B) steht zu zweit vor einer Station und hat die <b>Datenkarte</b>.</li>
+   <li>Karten werden <b>nicht gezeigt</b> – nur vorgelesen und erklärt.</li>
+   <li>Jede Station liefert einen Teil des Codes. Ein Schloss geht nur auf, wenn <b>alle vier Stationen</b> richtig liegen.</li>
+   <li>Falscher Code: <b>+30 s</b> Strafzeit · Tipp: <b>+60 s</b></li>
+  </ul></div>
+  <div id="circ1"></div>
+ </div>
+ <div class="row"><button onclick="startGame()">Countdown starten ▶</button><span class="mut">18 Minuten</span></div>
+</section>
+
+<!-- 2 Schloss 1 -->
+<section class="screen" id="s2">
+ <h2><span class="tag">Schloss 1</span> Der Funke: Was löst die Reaktion aus?</h2>
+ <p>Jede Station hat auf ihrer Karte <b>zwei Aussagen</b>. Entscheidet zu dritt: <b>stimmt</b> oder <b>stimmt nicht</b>? Jede Entscheidung liefert einen Buchstaben. Ruft eure zwei Buchstaben nach vorne.</p>
+ <div class="stations" id="in1"></div>
+ <div class="row"><button onclick="check(1)">Schloss öffnen</button><button class="sec" onclick="hint(1)">Tipp (+60 s)</button></div>
+ <p class="msg" id="m1"></p>
+ <p class="hint" id="h1">Innenkreis: Schaut in den Kasten „Mechanismus“ auf eurer Karte. Außenkreis: Abschnitte 1–3 der Datenkarte. Jede Station hat eine Aussage zur Bromierung und eine zu den FCKW – fragt die jeweils andere Gruppe!</p>
+</section>
+
+<!-- 3 Rotation 1 -->
+<section class="screen" id="s3">
+ <div class="grid2">
+  <div>
+   <p class="big">🔓 Schloss 1 offen</p>
+   <p>Das Lösungswort beschreibt, was beide Reaktionen antreibt: <b>RADIKALE</b> – Teilchen mit einem ungepaarten Elektron.</p>
+   <p class="alarm" style="border-color:var(--ice);background:#13283a"><b>Wechsel!</b> Der Außenkreis geht <b>zwei Plätze im Uhrzeigersinn</b> weiter. Der Innenkreis bleibt stehen.</p>
+   <div class="row"><button onclick="go(4)">Weiter zu Schloss 2 ▶</button></div>
+  </div>
+  <div id="circ3"></div>
+ </div>
+</section>
+
+<!-- 4 Schloss 2 -->
+<section class="screen" id="s4">
+ <h2><span class="tag">Schloss 2</span> Die Kette: Was entsteht?</h2>
+ <p>Jede Station hat <b>einen Reaktionsschritt mit Lücke</b> und drei Antworten mit Ziffern. Wählt die richtige Ziffer.</p>
+ <p class="alarm" style="border-color:var(--acc);background:#2a2412"><b>Regel:</b> Die Ziffer ruft immer jemand, der das Thema <b>nicht</b> bearbeitet hat: bei der Bromierung jemand aus dem <b>Außenkreis</b>, beim Ozon jemand aus dem <b>Innenkreis</b>. Die Lehrkraft darf nachfragen: „Warum?“</p>
+ <div class="stations" id="in2"></div>
+ <div class="row"><button onclick="check(2)">Schloss öffnen</button><button class="sec" onclick="hint(2)">Tipp (+60 s)</button></div>
+ <p class="msg" id="m2"></p>
+ <p class="hint" id="h2">In jedem Schritt einer Reaktionskette reagiert ein Radikal – und es entsteht wieder ein neues Radikal. Nur die Startreaktion macht aus einem Molekül zwei Radikale.</p>
+</section>
+
+<!-- 5 Rotation 2 -->
+<section class="screen" id="s5">
+ <div class="grid2">
+  <div>
+   <p class="big">🔓 Schloss 2 offen</p>
+   <p>Br· in der Bromierung, Cl· in der Ozonschicht: Am Ende jedes Kettenschritts ist wieder ein Radikal da. Deshalb reicht ein einziger Start für sehr viele Umsätze.</p>
+   <p class="alarm" style="border-color:var(--ice);background:#13283a"><b>Wechsel!</b> Der Außenkreis geht noch einmal <b>zwei Plätze im Uhrzeigersinn</b> weiter.</p>
+   <div class="row"><button onclick="go(6)">Zum Finale ▶</button></div>
+  </div>
+  <div id="circ5"></div>
+ </div>
+</section>
+
+<!-- 6 Finale -->
+<section class="screen" id="s6">
+ <h2><span class="tag">Schloss 3</span> Finale: Welches Kältemittel kommt in den neuen Container?</h2>
+ <p>Jede Station hat einen <b>Hinweis</b> zu einem Kältemittel. Besprecht ihn zu dritt, dann liest jede Station vor, <b>welcher Stoff ausscheidet und warum</b>. Antippen streicht einen Stoff durch (nochmal antippen hebt es auf). Bleibt nur noch einer übrig, könnt ihr ihn einbauen.</p>
+ <div class="fridge" id="fr"></div>
+ <div class="row"><button id="btnF" onclick="finale()" disabled>Kältemittel einbauen</button><button class="sec" onclick="hint(3)">Tipp (+60 s)</button></div>
+ <p class="msg" id="m3"></p>
+ <p class="hint" id="h3">Drei Stoffe scheiden aus drei verschiedenen Gründen aus: einer schadet der Ozonschicht, einer dem Klima, einer ist für den Haushalt zu giftig.</p>
+</section>
+
+<!-- 7 Ende -->
+<section class="screen" id="s7">
+ <p class="big">✅ Notabschaltung erfolgreich!</p>
+ <p id="endtxt"></p>
+ <div class="rules"><p><b>Was ihr gemeinsam gezeigt habt:</b></p><ul>
+  <li>Licht spaltet eine Bindung <b>homolytisch</b> – es entstehen <b>Radikale</b> (Startreaktion).</li>
+  <li>In der <b>Reaktionskette</b> wird das Radikal immer wieder neu gebildet – bei der Bromierung Br·, in der Ozonschicht Cl·.</li>
+  <li>Stoffe, die „perfekt“ wirken, können Langzeitfolgen haben: FCKW → Ozonloch, HFKW → Treibhauseffekt. Heute: <b>Isobutan</b>.</li>
+ </ul></div>
+ <div class="row"><button class="sec" onclick="location.reload()">Neu starten</button></div>
+</section>
+
+</main>
+<footer>Chemie GK Q2 · Exit-Game zur radikalischen Substitution · speichert und sendet keine Daten</footer>
+
+<script>
+// Codes leicht verschleiert
+const D=s=>atob(s).split('').reverse().join('');
+const C1=D("RUxBS0lEQVI="), C2=D("MTQ2OA==");
+let left=18*60, tick=null, cur=0, done=[false,false,false];
+const $=id=>document.getElementById(id);
+function fmt(s){const n=Math.abs(s);return (s<0?"+":"")+String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
+function draw(){const t=$("timer");t.textContent=fmt(left);t.classList.toggle("low",left<=120)}
+function startGame(){if(!tick){tick=setInterval(()=>{left--;draw()},1000)}go(2)}
+function go(n){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$("s"+n).classList.add("on");cur=n;
+ const f=document.querySelector("#s"+n+" input");if(f)setTimeout(()=>f.focus(),100)}
+function penalty(s){left-=s;draw()}
+function hint(n){const h=$("h"+n);if(h.style.display!=="block"){h.style.display="block";penalty(60)}}
+
+// Kreis-Grafik: Innen 4 A, außen 8 B; shift = Anzahl Wechsel
+function circle(id,shift,arrow){
+ const cx=230,cy=230;let s=`<svg viewBox="0 0 460 460" width="100%" style="max-width:440px">`;
+ s+=`<circle cx="${cx}" cy="${cy}" r="95" fill="none" stroke="#2c4a66" stroke-width="2" stroke-dasharray="6 6"/>`;
+ s+=`<circle cx="${cx}" cy="${cy}" r="185" fill="none" stroke="#2c4a66" stroke-width="2" stroke-dasharray="6 6"/>`;
+ const cols=["#ff8a65","#ffd54f","#81c784","#64b5f6"];
+ for(let i=0;i<4;i++){const a=(-90+i*90)*Math.PI/180,x=cx+95*Math.cos(a),y=cy+95*Math.sin(a);
+  s+=`<circle cx="${x}" cy="${y}" r="34" fill="${cols[i]}"/><text x="${x}" y="${y+8}" text-anchor="middle" font-size="22" font-weight="700" fill="#10202c">St ${i+1}</text>`}
+ for(let j=0;j<8;j++){const pair=Math.floor(j/2),off=(j%2?14:-14);
+  const a=(-90+(pair+shift)*90+off)*Math.PI/180,x=cx+185*Math.cos(a),y=cy+185*Math.sin(a);
+  s+=`<circle cx="${x}" cy="${y}" r="24" fill="#22384d" stroke="${cols[pair]}" stroke-width="4"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="18" font-weight="700" fill="#eef4f8">B${j+1}</text>`}
+ if(arrow){s+=`<path d="M ${cx+60} ${cy-215} A 215 215 0 0 1 ${cx+215} ${cy-60}" fill="none" stroke="#7fd3ff" stroke-width="5" marker-end="url(#ar)"/>`;
+  s+=`<defs><marker id="ar" markerWidth="12" markerHeight="12" refX="6" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L12,6 L0,12 Z" fill="#7fd3ff"/></marker></defs>`}
+ s+=`<text x="${cx}" y="${cy+6}" text-anchor="middle" font-size="15" fill="#9fb6c8">Gruppe A</text>`;
+ s+=`<text x="${cx}" y="452" text-anchor="middle" font-size="17" fill="#9fb6c8">Außenkreis: B (je zwei vor einer Station)</text></svg>`;
+ $(id).innerHTML=s}
+circle("circ0",0);circle("circ1",0);circle("circ3",1,true);circle("circ5",2,true);
+
+// Eingabefelder
+function build(id,per,lock){const box=$(id);let h="";for(let i=0;i<4;i++){h+=`<div class="st" id="st${lock}_${i}"><h3>Station ${i+1}</h3>`;
+ for(let k=0;k<per;k++)h+=`<input maxlength="1" ${lock==2?'inputmode="numeric"':''} data-l="${lock}">`;h+=`</div>`}box.innerHTML=h;
+ const ins=[...box.querySelectorAll("input")];ins.forEach((el,i)=>{el.addEventListener("input",()=>{el.value=el.value.toUpperCase().slice(-1);if(el.value&&ins[i+1])ins[i+1].focus()});
+  el.addEventListener("keydown",e=>{if(e.key==="Backspace"&&!el.value&&ins[i-1])ins[i-1].focus();if(e.key==="Enter")check(lock)})})}
+build("in1",2,1);build("in2",1,2);
+
+function check(n){const ins=[...document.querySelectorAll(`#in${n} input`)],val=ins.map(i=>i.value.trim().toUpperCase()).join("");
+ const sol=n==1?C1:C2,per=n==1?2:1,m=$("m"+n);
+ if(val.length<sol.length){m.className="msg bad";m.textContent="Es fehlen noch Zeichen – jede Station muss etwas liefern.";return}
+ let wrong=[];for(let i=0;i<4;i++){const ok=val.substr(i*per,per)===sol.substr(i*per,per);const st=$(`st${n}_${i}`);st.classList.toggle("ok",ok);st.classList.toggle("bad",!ok);if(!ok)wrong.push(i+1)}
+ if(!wrong.length){open(n);setTimeout(()=>go(n==1?3:5),900)}
+ else{penalty(30);m.className="msg bad";m.textContent=`Noch nicht! Prüft Station ${wrong.join(", ")} – erklärt euch die Karten gegenseitig. (+30 s)`}}
+function open(n){done[n-1]=true;const l=$("lk"+n);l.classList.add("open");l.textContent="🔓";const m=$("m"+n);if(m){m.className="msg ok";m.textContent="Richtig! Das Schloss springt auf."}}
+
+// Finale
+const FR=[["R12","CF₂Cl₂ (ein FCKW)",0],["Ammoniak","NH₃",0],["R134a","Tetrafluorethan (HFKW)",0],["R600a","Isobutan",1]];
+$("fr").innerHTML=FR.map((f,i)=>`<div class="fr" id="fr${i}" onclick="tap(${i})"><b>${f[0]}</b><small>${f[1]}</small></div>`).join("");
+function remaining(){return FR.map((f,i)=>i).filter(i=>!$("fr"+i).classList.contains("x"))}
+function tap(i){$("fr"+i).classList.toggle("x");const r=remaining();
+ document.querySelectorAll(".fr").forEach(e=>e.classList.remove("sel"));
+ if(r.length===1){$("fr"+r[0]).classList.add("sel")}
+ $("btnF").disabled=r.length!==1;$("m3").className="msg";$("m3").textContent=r.length===1?"Nur noch ein Stoff übrig – einbauen?":""}
+function finale(){const r=remaining(),m=$("m3");if(r.length!==1)return;
+ if(FR[r[0]][2]){open(3);clearInterval(tick);setTimeout(()=>{$("endtxt").innerHTML=left>=0?`Geschafft mit <b>${fmt(left)}</b> Minuten Restzeit!`:`Geschafft – mit <b>${fmt(left).slice(1)}</b> Minuten Verspätung, aber gemeinsam!`;go(7)},900)}
+ else{penalty(30);document.querySelectorAll(".fr").forEach(e=>e.classList.remove("x","sel"));$("btnF").disabled=true;m.className="msg bad";m.textContent="Falsch! Ihr habt einen Stoff gestrichen, der eigentlich passt. Alle Stoffe sind wieder da – hört euch die Hinweise noch einmal an. (+30 s)"}}
+draw();
+</script>
+</body>
+</html>
