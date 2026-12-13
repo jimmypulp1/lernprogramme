@@ -20,6 +20,13 @@ a.card{display:block;text-decoration:none;color:inherit;background:var(--pan);bo
 a.card:hover,a.card:focus-visible{border-color:var(--blue)}
 a.card b{font-family:Lexend,sans-serif;font-size:19px;color:var(--blue)}
 a.card span{display:block;color:var(--mut);font-size:15px}
+h2.area{font-size:28px;margin-top:40px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+section:first-of-type h2.area{margin-top:22px}
+h3{font-family:Lexend,system-ui,sans-serif;font-size:18px;color:var(--mut);margin:22px 0 10px}
+.toc{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.toc a{text-decoration:none;color:var(--blue);border:1.5px solid var(--line);border-radius:999px;padding:6px 16px;font-weight:600}
+.toc a:hover,.toc a:focus-visible{border-color:var(--blue)}
+section{scroll-margin-top:16px}
 footer{color:var(--mut);font-size:14px;text-align:center;padding:24px 16px}
 </style>
 </head>
@@ -29,24 +36,42 @@ footer{color:var(--mut);font-size:14px;text-align:center;padding:24px 16px}
 <p>Interaktive Übungen zum Unterricht. Einfach antippen und loslegen – auf dem Handy, Tablet oder PC. Es werden keine Daten gespeichert.</p>
 </header>
 <main>
-<h2>Deutsch 9</h2>
+<nav class="toc" aria-label="Bereiche"><a href="#deutsch">Deutsch</a><a href="#chemie">Chemie</a><a href="#schulintern">Schulintern</a></nav>
+
+<section id="deutsch">
+<h2 class="area">Deutsch</h2>
+<h3>Jahrgang 9</h3>
 <div class="list">
 <a class="card" href="deutsch-9/analyse-pfarrer/"><b>Gelungen oder nicht?</b><span>Der Besuch der alten Dame, Szene „Ill und der Pfarrer“: Thema oder Inhalt, Zitate prüfen, Deutung oder Nacherzählung, Fazit, Sätze reparieren · ca. 25 min · 40 Aufgaben</span></a>
+<a class="card" href="deutsch-9/liebeslyrik-blind-date/"><b>Liebe ist …? – Blind Date mit einem Gedicht</b><span>Einstieg in die Liebeslyrik: Gedichte kennenlernen, ohne vorher Autor und Epoche zu wissen</span></a>
 </div>
-<h2>NaWi 9</h2>
+</section>
+
+<section id="chemie">
+<h2 class="area">Chemie</h2>
+<h3>NaWi 9</h3>
 <div class="list">
 <a class="card" href="nawi-9/soxhlet-3d/"><b>Die Soxhlet-Apparatur in 3D</b><span>Apparatur Teil für Teil zusammenbauen, drehen und in Betrieb beobachten (Dampf, Rückfluss, Heberrohr), Fragen zur Funktion · ca. 15 min · 6 Fragen</span></a>
 </div>
-<h2>Chemie GK</h2>
+<h3>Chemie GK</h3>
 <div class="list">
 <a class="card" href="chemie-gk/elektrophile-addition/"><b>Elektrophile Addition</b><span>Mechanismus Schritt für Schritt, Markownikow und +I-Effekt, Energiediagramm mit zwei Wegen · ca. 30 min · 14 Aufgaben</span></a>
+<a class="card" href="chemie-gk/exit-kaeltelabor/"><b>Exit-Game: Notabschaltung im Kältelabor</b><span>Escape-Game im Team gegen die Zeit: Rätsel lösen, um das Labor rechtzeitig abzuschalten</span></a>
 </div>
-<h2>Chemie LK</h2>
+<h3>Chemie LK</h3>
 <div class="list">
 <a class="card" href="chemie-lk/puffer/"><b>Puffer</b><span>Simulator, Henderson-Hasselbalch, Pufferbereich und -kapazität, Blutpuffer · 7 Aufgaben</span></a>
 <a class="card" href="chemie-lk/ph-trainer/"><b>pH-Trainer</b><span>Erst den Lösungstyp erkennen, dann den pH-Wert berechnen: starke und schwache Säuren und Basen, Puffer, Ampholyte, Salze, Überschuss · ca. 10–15 min pro Runde · Werte aus dem Formeldokument</span></a>
 <a class="card" href="chemie-lk/texte-bauen/"><b>Texte bauen</b><span>Klausurantworten aus Textbausteinen zusammensetzen, Fehlbausteine aussortieren: erklären, erläutern, beurteilen, berechnen, begründen · ca. 20 min · 5 Aufgaben + eigener Text</span></a>
 </div>
+</section>
+
+<section id="schulintern">
+<h2 class="area">Schulintern</h2>
+<div class="list">
+<a class="card" href="beratung/wegweiser/"><b>Beratungs-Wegweiser GymBo</b><span>Wer bin ich, worum geht es? In wenigen Klicks zur richtigen Ansprechperson für Beratung am Gymnasium Borghorst</span></a>
+</div>
+</section>
 </main>
 </body>
 </html>
