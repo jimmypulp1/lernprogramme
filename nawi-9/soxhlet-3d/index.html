@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Soxhlet-Apparatur in 3D – NaWi Jg. 9</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2430;--mut:#5b6575;--acc:#1f6feb;--ok:#1a7f37;--bad:#c62828;--line:#d8dde5;--btn:#eef2f7}
+@media (prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1b2029;--ink:#e8ecf2;--mut:#9aa4b2;--acc:#5aa2ff;--ok:#4cc26b;--bad:#ff6b6b;--line:#2e3542;--btn:#252c38}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header{padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:var(--card)}
+h1{font-size:1.1rem;margin:0}
+.steps{display:flex;gap:6px}
+.step{padding:6px 10px;border-radius:999px;background:var(--btn);font-size:.85rem;color:var(--mut);border:none}
+.step.on{background:var(--acc);color:#fff}
+.step.done{color:var(--ok);font-weight:600}
+.step.on.done{color:#fff}
+main{display:grid;grid-template-columns:1fr;gap:10px;padding:10px;max-width:1150px;margin:0 auto}
+@media (min-width:900px){main{grid-template-columns:1.25fr 1fr}}
+.view{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:none}
+canvas{display:block;width:100%;height:58vh;min-height:330px;max-height:640px;cursor:grab}
+.hint{position:absolute;left:8px;bottom:8px;font-size:.75rem;color:var(--mut);background:var(--card);padding:3px 8px;border-radius:8px;opacity:.9}
+.tools{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.tools button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1.1rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+h2{font-size:1.05rem;margin:.1rem 0 .5rem}
+p{margin:.35rem 0}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:10px 0}
+.part{min-height:48px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--btn);color:var(--ink);font-size:.95rem;text-align:left}
+.part:disabled{opacity:.35}
+.part.sel{border-color:var(--acc)}
+.fb{min-height:2.6em;padding:8px 10px;border-radius:10px;margin:8px 0;font-size:.95rem}
+.fb.ok{background:rgba(26,127,55,.12);color:var(--ok)}
+.fb.bad{background:rgba(198,40,40,.12);color:var(--bad)}
+.fb.info{background:rgba(31,111,235,.10)}
+.big{min-height:48px;padding:10px 16px;border-radius:10px;border:none;background:var(--acc);color:#fff;font-size:1rem;font-weight:600;margin:6px 6px 0 0}
+.sec{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--btn);color:var(--ink);font-size:.95rem;margin:6px 6px 0 0}
+.info{border-left:4px solid var(--acc);padding:6px 10px;margin:8px 0;background:rgba(31,111,235,.06);border-radius:0 8px 8px 0}
+.q{margin:8px 0}
+.opt{display:block;width:100%;min-height:46px;text-align:left;margin:6px 0;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--btn);color:var(--ink);font-size:.95rem}
+.opt.right{border-color:var(--ok)}
+.opt.wrong{border-color:var(--bad);opacity:.7}
+.bar{height:8px;background:var(--btn);border-radius:6px;overflow:hidden;margin:6px 0}
+.bar>div{height:100%;background:var(--acc);width:0}
+.small{font-size:.8rem;color:var(--mut)}
+.counter{font-weight:700;font-size:1.05rem}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.8rem;color:var(--mut);margin-top:6px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Die Soxhlet-Apparatur in 3D</h1>
+  <nav class="steps">
+    <button class="step on" id="s1" data-st="1">1 Bauen</button>
+    <button class="step" id="s2" data-st="2">2 Beobachten</button>
+    <button class="step" id="s3" data-st="3">3 Verstehen</button>
+  </nav>
+</header>
+<main>
+  <section class="view">
+    <canvas id="cv" aria-label="3D-Modell der Soxhlet-Apparatur"></canvas>
+    <div class="tools">
+      <button id="zin" aria-label="Vergrößern">＋</button>
+      <button id="zout" aria-label="Verkleinern">－</button>
+      <button id="reset" aria-label="Ansicht zurücksetzen">⟲</button>
+    </div>
+    <div class="hint">Ziehen: drehen · Zwei Finger / Mausrad: zoomen</div>
+  </section>
+  <section class="panel" id="panel"></section>
+</main>
+<p class="small" style="text-align:center;padding:0 10px 14px">NaWi-Projektkurs Jg. 9 · Fett in Lebensmitteln · Dieses Programm speichert und sendet keine Daten. Schematische Darstellung, nicht maßstabsgetreu.</p>
+<script>
+"use strict";
+/* ================= kleine 3D-Engine (Canvas 2D) ================= */
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(window.devicePixelRatio||1,2);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+window.addEventListener('resize',()=>{resize();dirty=true});
+const V=(x,y,z)=>[x,y,z];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]};
+// Mesh = {tris:[[p,p,p],...], col:[r,g,b], a:alpha, glass:bool}
+function lathe(prof,seg,col,a,opt={}){ // prof: [[r,y],...]
+  const tris=[];for(let i=0;i<prof.length-1;i++){const[r1,y1]=prof[i],[r2,y2]=prof[i+1];
+    for(let j=0;j<seg;j++){const t1=j/seg*2*Math.PI,t2=(j+1)/seg*2*Math.PI;
+      const p1=V(r1*Math.cos(t1),y1,r1*Math.sin(t1)),p2=V(r1*Math.cos(t2),y1,r1*Math.sin(t2)),p3=V(r2*Math.cos(t2),y2,r2*Math.sin(t2)),p4=V(r2*Math.cos(t1),y2,r2*Math.sin(t1));
+      if(r1>0)tris.push([p1,p2,p3]);if(r2>0)tris.push([p1,p3,p4]);}}
+  return{tris,col,a,glass:!!opt.glass,ox:opt.ox||0,oz:opt.oz||0};
+}
+function cyl(r,y1,y2,seg,col,a,opt={}){const p=[[r,y1],[r,y2]];if(opt.capB)p.unshift([0,y1]);if(opt.capT)p.push([0,y2]);return lathe(p,seg,col,a,opt)}
+function sphereProf(r,cy,from,to,n){const p=[];for(let i=0;i<=n;i++){const t=from+(to-from)*i/n;p.push([Math.max(0,r*Math.sin(t)),cy-r*Math.cos(t)])}return p}
+function tube(path,r,seg,col,a,opt={}){ // gerade Segmente
+  const tris=[];
+  for(let k=0;k<path.length-1;k++){const A=path[k],B=path[k+1];const d=norm(sub(B,A));
+    let up=Math.abs(d[1])<.9?[0,1,0]:[1,0,0];const u=norm(cross(d,up)),v=cross(d,u);
+    for(let j=0;j<seg;j++){const t1=j/seg*2*Math.PI,t2=(j+1)/seg*2*Math.PI;
+      const o=(t)=>[u[0]*Math.cos(t)*r+v[0]*Math.sin(t)*r,u[1]*Math.cos(t)*r+v[1]*Math.sin(t)*r,u[2]*Math.cos(t)*r+v[2]*Math.sin(t)*r];
+      const o1=o(t1),o2=o(t2);const p1=[A[0]+o1[0],A[1]+o1[1],A[2]+o1[2]],p2=[A[0]+o2[0],A[1]+o2[1],A[2]+o2[2]],p3=[B[0]+o2[0],B[1]+o2[1],B[2]+o2[2]],p4=[B[0]+o1[0],B[1]+o1[1],B[2]+o1[2]];
+      tris.push([p1,p2,p3],[p1,p3,p4]);}}
+  return{tris,col,a,glass:!!opt.glass};
+}
+function box(x1,y1,z1,x2,y2,z2,col,a){const P=[[x1,y1,z1],[x2,y1,z1],[x2,y2,z1],[x1,y2,z1],[x1,y1,z2],[x2,y1,z2],[x2,y2,z2],[x1,y2,z2]];
+  const F=[[0,1,2,3],[5,4,7,6],[4,0,3,7],[1,5,6,2],[3,2,6,7],[4,5,1,0]];const tris=[];F.forEach(f=>{tris.push([P[f[0]],P[f[1]],P[f[2]]],[P[f[0]],P[f[2]],P[f[3]]])});return{tris,col,a}}
+function moved(m,dx,dy,dz){return{...m,tris:m.tris.map(t=>t.map(p=>[p[0]+dx,p[1]+dy,p[2]+dz]))}}
+
+/* ================= Geometrie der Apparatur ================= */
+const GLASS=[160,200,228],GA=.26;
+const Y={hh:0,flask:4.2,neck1:7.0,neck2:8.6,ch1:9.4,ch2:16.0,top:17.2,cond2:26.5,bend:13.4};
+function partHeizhaube(){return[
+  lathe([[0,0.3],[3.7,0.3],[3.7,2.9],[3.0,2.9],[2.6,1.6],[0,1.3]],24,[95,100,110],1),
+  box(-4.2,0,-4.2,4.2,0.3,4.2,[70,74,82],1),
+  moved(cyl(0.35,0.6,1.1,10,[200,60,60],1,{capT:true}),3.75,0,0)]}
+function partKolben(){return[
+  lathe([...sphereProf(3,Y.flask,0.25,Math.PI-0.28,14)],22,GLASS,GA,{glass:true}),
+  cyl(0.85,Y.flask+2.88,Y.neck2,16,GLASS,GA,{glass:true})]}
+function partAufsatz(){const g=GLASS,a=GA;return[
+  lathe([[0.85,Y.neck2],[1.7,Y.ch1],[1.7,Y.ch2],[0.95,Y.ch2+0.3],[0.95,Y.top]],22,g,a,{glass:true}),
+  tube([[-0.6,Y.neck2+0.2,0],[-2.7,Y.neck2+0.2,0],[-2.7,Y.ch2-0.4,0],[-1.6,Y.ch2-0.4,0]],0.42,10,g,.22,{glass:true}),
+  tube([[1.6,Y.ch1+0.2,0],[2.3,Y.ch1+0.2,0],[2.3,Y.bend,0],[2.9,Y.bend,0],[2.9,Y.neck2-0.3,0],[0.7,Y.neck2-0.3,0]],0.2,8,[120,140,160],.55,{glass:true})]}
+function partHuelse(){const bits=[];for(let i=0;i<14;i++){const t=i*2.4,r=.25+.5*((i*37)%10)/10;bits.push(moved(lathe(sphereProf(.22,0,0,Math.PI,4),6,[150,70,55],1),r*Math.cos(t),14.7-((i*13)%6)*.12,r*Math.sin(t)))}
+  return[cyl(1.2,Y.ch1+0.3,14.9,18,[238,232,215],.92,{capB:true}),...bits]}
+function partKuehler(){return[
+  cyl(0.55,Y.top,Y.cond2,14,GLASS,.2,{glass:true}),
+  cyl(1.3,18.2,25.6,20,[120,175,230],.22,{glass:true,capB:true,capT:true}),
+  tube([[1.2,18.8,0],[2.4,18.8,0]],0.28,8,[60,60,60],1),
+  tube([[-1.2,25.0,0],[-2.4,25.0,0]],0.28,8,[60,60,60],1)]}
+function stativ(){return[box(-3,0,-8,3,0.4,-4.6,[90,90,90],1),moved(cyl(0.3,0.4,27,8,[150,150,150],1),0,0,-6.3),box(-0.25,20.5,-6.3,0.25,20.9,-1.2,[150,150,150],1),box(-0.25,10.5,-6.3,0.25,10.9,-1.6,[150,150,150],1)]}
+const PARTS=[
+ {id:'hh',name:'Heizhaube',build:partHeizhaube,fn:'Erhitzt den Rundkolben gleichmäßig – ohne offene Flamme. Das ist wichtig, weil Heptan leicht entzündlich ist.'},
+ {id:'rk',name:'Rundkolben mit Heptan',build:partKolben,fn:'Hier siedet das Heptan (98 °C). Mit jedem Durchgang sammelt sich hier mehr Fett, denn Fett verdampft nicht.'},
+ {id:'ea',name:'Extraktionsaufsatz',build:partAufsatz,fn:'Links das Dampfrohr: Hier steigt der Heptan-Dampf an der Probe vorbei nach oben. Rechts das dünne Heberrohr: Steht die Flüssigkeit so hoch wie seine Biegung, saugt es den Extraktionsraum leer.'},
+ {id:'eh',name:'Extraktionshülse mit Salami',build:partHuelse,fn:'Becher aus dickem Filterpapier mit der getrockneten Salami. Heptan läuft hindurch und löst das Fett, die Wurststückchen bleiben drin.'},
+ {id:'rf',name:'Rückflusskühler',build:partKuehler,fn:'Kühlwasser fließt unten hinein und oben hinaus. Der Heptan-Dampf kondensiert an der kalten Wand und tropft auf die Hülse.'}];
+const DISTRACT=[
+ {id:'gb',name:'Gasbrenner',msg:'Gefährlich! Heptandämpfe sind leicht entzündlich – offene Flammen sind verboten. Nimm eine Heizquelle ohne Flamme.'},
+ {id:'lk',name:'Liebigkühler (schräg)',msg:'Ein schräger Liebigkühler leitet das Heptan weg in ein anderes Gefäß – das ist eine Destillation. Beim Soxhlet soll das Heptan zurück auf die Probe tropfen.'}];
+PARTS.forEach(p=>p.meshes=p.build());
+const STATIV=stativ();
+
+/* ================= Kamera ================= */
+let yaw=-0.55,pitch=0.22,dist=46,target=[0,15.5,0];let dirty=true;
+function proj(p){ // Welt -> Bild
+  let x=p[0]-target[0],y=p[1]-target[1],z=p[2]-target[2];
+  const cy=Math.cos(yaw),sy=Math.sin(yaw);let x1=x*cy-z*sy,z1=x*sy+z*cy;
+  const cp=Math.cos(pitch),sp=Math.sin(pitch);let y1=y*cp-z1*sp,z2=y*sp+z1*cp;
+  const zc=dist-z2;const s=Math.min(W*1.55,H*1.38)/zc;
+  return[W/2+x1*s,H/2-y1*s,zc,[x1,y1,z2]];
+}
+const LIGHT=norm([0.4,0.7,0.6]);
+/* ================= Zustand ================= */
+let built=0;       // Anzahl eingebauter Teile
+let flyT=1,flyPart=-1;
+let highlight=-1;
+let anim=false,phase=0,cycles=0,speed=1,lastT=0;
+const cyc={fill:9,siph:1.8};
+function dynamicMeshes(){
+  const L=[];if(built<2)return L;
+  const tot=cyc.fill+cyc.siph, t=phase%tot, inFill=t<cyc.fill;
+  const fat=Math.min(1,cycles*0.18+ (inFill?0:(t-cyc.fill)/cyc.siph*0.18));
+  // Flüssigkeit im Kolben
+  const chamberFrac= built>=3? (inFill? t/cyc.fill : 1-(t-cyc.fill)/cyc.siph):0;
+  const flaskLevel=Y.flask-0.9-0.7*(anim?chamberFrac:0);
+  const fl=[Math.round(150+95*fat),Math.round(190+35*fat),Math.round(240-160*fat)];
+  const r=2.92,lv=flaskLevel-Y.flask;const tt=Math.acos(Math.max(-1,Math.min(1,-lv/r)));
+  L.push(lathe([...sphereProf(r,Y.flask,0.25,tt,10),[0,flaskLevel]],18,fl,0.75));
+  if(built>=4&&anim){
+    const lvl=Y.ch1+0.15+(Y.bend-Y.ch1-0.15)*chamberFrac;
+    const yellow=Math.max(0,0.85*Math.pow(0.72,cycles));
+    const cc=[Math.round(225+25*yellow),Math.round(235-10*yellow),Math.round(245-170*yellow)];
+    if(chamberFrac>0.02)L.push(lathe([[1.62,Y.ch1+0.1],[1.62,lvl],[0,lvl]],20,cc,0.5));
+    if(!inFill)L.push(tube([[1.6,Y.ch1+0.2,0],[2.3,Y.ch1+0.2,0],[2.3,Y.bend,0],[2.9,Y.bend,0],[2.9,Y.neck2-0.3,0],[0.7,Y.neck2-0.3,0]],0.15,6,cc,0.95));
+  }
+  if(anim&&built>=3){ // Dampf im Dampfrohr
+    for(let i=0;i<6;i++){const s=((phase*0.9+i/6)%1);let p;
+      const pts=[[-0.6,Y.neck2+0.2],[-2.7,Y.neck2+0.2],[-2.7,Y.ch2-0.4],[-1.6,Y.ch2-0.4],[0,Y.ch2+0.6],[0,Y.cond2-3]];
+      const segL=[];let tot2=0;for(let k=0;k<pts.length-1;k++){const d=Math.hypot(pts[k+1][0]-pts[k][0],pts[k+1][1]-pts[k][1]);segL.push(d);tot2+=d}
+      let d=s*tot2,k=0;while(k<segL.length-1&&d>segL[k]){d-=segL[k];k++}const f=d/segL[k];
+      if(k>=4&&built<5)continue;
+      p=[pts[k][0]+(pts[k+1][0]-pts[k][0])*f,pts[k][1]+(pts[k+1][1]-pts[k][1])*f,0];
+      L.push(moved(lathe(sphereProf(.3,0,0,Math.PI,4),6,[150,160,180],0.85),p[0],p[1],p[2]));}
+  }
+  if(anim&&built>=5&&inFill){ // Tropfen
+    for(let i=0;i<2;i++){const s=((phase*1.3+i*0.5)%1);const y=Y.top-0.2-(Y.top-15)*s;
+      L.push(moved(lathe(sphereProf(.2,0,0,Math.PI,4),6,[90,150,230],0.95),0,y,0));}
+  }
+  return L;
+}
+/* ================= Zeichnen ================= */
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  const dark=matchMedia('(prefers-color-scheme:dark)').matches;
+  const faces=[];
+  const add=(m,hl,offY)=>{for(const t of m.tris){const q=t.map(p=>proj(offY?[p[0],p[1]+offY,p[2]]:p));
+      const c=q.map(x=>x[3]);let n=norm(cross(sub(c[1],c[0]),sub(c[2],c[0])));
+      let l=n[0]*LIGHT[0]+n[1]*LIGHT[1]+n[2]*LIGHT[2];if(m.glass||m.a<1)l=Math.abs(l);else if(n[2]<0&&m.a>=1){l=-l}
+      const sh=0.45+0.55*Math.max(0,l);let col=m.col;if(hl)col=[255,200,40];
+      faces.push({q,z:(q[0][2]+q[1][2]+q[2][2])/3,col:col.map(v=>Math.round(v*sh)),a:hl?Math.max(m.a,0.6):m.a,glass:m.glass});}};
+  STATIV.forEach(m=>add(m,false));
+  for(let i=0;i<built;i++){const off=(i===flyPart&&flyT<1)?(1-easeOut(flyT))*14:0;PARTS[i].meshes.forEach(m=>add(m,i===highlight,off))}
+  dynamicMeshes().forEach(m=>add(m,false));
+  faces.sort((a,b)=>b.z-a.z);
+  ctx.lineJoin='round';
+  for(const f of faces){const[p,q,r]=f.q;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.lineTo(r[0],r[1]);ctx.closePath();
+    const s=`rgba(${f.col[0]},${f.col[1]},${f.col[2]},${f.a})`;ctx.fillStyle=s;ctx.fill();
+    if(f.a>=.9){ctx.strokeStyle=s;ctx.lineWidth=.6;ctx.stroke()}}
+  // Glas-Kontur leicht betonen
+  if(built===0){ctx.fillStyle=dark?'#9aa4b2':'#5b6575';ctx.font='15px system-ui';ctx.textAlign='center';ctx.fillText('Hier entsteht deine Apparatur.',W/2,H*0.42);ctx.fillText('Wähle rechts bzw. unten das erste Bauteil.',W/2,H*0.42+22)}
+}
+const easeOut=t=>1-Math.pow(1-t,3);
+function loop(ts){const dt=Math.min(0.05,(ts-lastT)/1000||0);lastT=ts;
+  if(flyT<1){flyT=Math.min(1,flyT+dt*1.6);dirty=true}
+  if(anim){const before=Math.floor(phase/(cyc.fill+cyc.siph));phase+=dt*speed;const after=Math.floor(phase/(cyc.fill+cyc.siph));if(after>before){cycles++;updCounter()}dirty=true}
+  if(dirty){draw();dirty=false}
+  requestAnimationFrame(loop);}
+/* ================= Steuerung Kamera ================= */
+let drag=null,pinch=null;const ptrs=new Map();
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(ptrs.size===1)drag=[e.clientX,e.clientY];});
+cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptrs.size===2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch){dist=Math.max(18,Math.min(90,dist*pinch/d));dirty=true}pinch=d;return}
+  if(drag){yaw+=(e.clientX-drag[0])*0.01;pitch=Math.max(-1.2,Math.min(1.3,pitch+(e.clientY-drag[1])*0.008));drag=[e.clientX,e.clientY];dirty=true}});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(ptrs.size===0)drag=null;else drag=[...ptrs.values()][0]};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(18,Math.min(90,dist*(1+Math.sign(e.deltaY)*0.08)));dirty=true},{passive:false});
+document.getElementById('zin').onclick=()=>{dist=Math.max(18,dist*0.85);dirty=true};
+document.getElementById('zout').onclick=()=>{dist=Math.min(90,dist*1.15);dirty=true};
+document.getElementById('reset').onclick=()=>{yaw=-0.55;pitch=0.22;dist=46;dirty=true};
+
+/* ================= Stationen ================= */
+const panel=document.getElementById('panel');
+let stage=1,done={1:false,2:false,3:false};
+function setStage(s){if(s>1&&!done[1]){return}if(s>2&&!done[2]&&!done[3]&&cycles<2){return}
+  stage=s;['s1','s2','s3'].forEach((id,i)=>{const el=document.getElementById(id);el.classList.toggle('on',i+1===s);el.classList.toggle('done',done[i+1])});
+  if(s===1)renderBuild();if(s===2)renderWatch();if(s===3)renderQuiz();}
+document.querySelectorAll('.step').forEach(b=>b.onclick=()=>setStage(+b.dataset.st));
+
+/* ---- 1 Bauen ---- */
+let wrongs=0,tries=0;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const trayOrder=shuffle([...PARTS.map((p,i)=>({k:'p',i})),...DISTRACT.map((d,i)=>({k:'d',i}))]);
+const HINTS=['Fang ganz unten an: Womit wird erhitzt?','Was steht auf der Heizquelle und enthält das Lösungsmittel?','Was kommt auf den Kolben? Es hat ein Dampfrohr und ein Heberrohr.','Wo kommt die Probe hinein, bevor oben etwas aufgesetzt wird?','Was fehlt noch ganz oben, damit kein Heptan entweicht?'];
+function renderBuild(msg,cls){
+  panel.innerHTML=`<h2>1 · Baue die Soxhlet-Apparatur</h2>
+  <p>Setze die Apparatur von unten nach oben zusammen. Tippe das Bauteil an, das als Nächstes kommt. Achtung: Zwei Teile gehören nicht zu einer Soxhlet-Apparatur.</p>
+  <div class="bar"><div style="width:${built/5*100}%"></div></div><p class="small">${built} von 5 Bauteilen eingebaut</p>
+  <div class="tray">${trayOrder.map(t=>{const used=t.k==='p'&&t.i<built;const nm=t.k==='p'?PARTS[t.i].name:DISTRACT[t.i].name;return `<button class="part" data-k="${t.k}" data-i="${t.i}" ${used?'disabled':''}>${used?'✓ ':''}${nm}</button>`}).join('')}</div>
+  <div class="fb ${cls||'info'}" id="fb">${msg||'Tipp: Du kannst das Modell jederzeit drehen und zoomen.'}</div>
+  ${built===5?'<button class="big" id="go2">Weiter zu 2 · Beobachten</button>':''}`;
+  panel.querySelectorAll('.part').forEach(b=>b.onclick=()=>choose(b.dataset.k,+b.dataset.i));
+  const g=document.getElementById('go2');if(g)g.onclick=()=>setStage(2);
+}
+function choose(k,i){
+  if(built>=5)return;
+  if(k==='d'){renderBuild(DISTRACT[i].msg,'bad');return}
+  if(i===built){built++;flyPart=i;flyT=0;tries=0;dirty=true;
+    const p=PARTS[i];let m=`Richtig: ${p.name}. ${p.fn}`;
+    if(built===5){done[1]=true;m+=' – Die Apparatur ist fertig! Dreh sie einmal ringsherum.';document.getElementById('s1').classList.add('done')}
+    renderBuild(m,'ok');return}
+  tries++;let m=`${PARTS[i].name} kommt noch nicht dran.`;
+  if(tries>=2)m+=' Hinweis: '+HINTS[built];
+  if(tries>=4)m+=` (Lösung: ${PARTS[built].name})`;
+  renderBuild(m,'bad');
+}
+/* ---- 2 Beobachten ---- */
+function updCounter(){const c=document.getElementById('cnt');if(c)c.textContent=cycles;if(cycles>=2&&!done[2]){done[2]=true;document.getElementById('s2').classList.add('done');const g=document.getElementById('go3');if(g)g.disabled=false}}
+function renderWatch(){
+  panel.innerHTML=`<h2>2 · Die Apparatur in Betrieb</h2>
+  <p>Starte die Heizhaube und beobachte mindestens zwei Durchgänge. Achte auf den Dampf im Dampfrohr, die Tropfen aus dem Kühler, den Füllstand im Extraktionsraum und das Heberrohr.</p>
+  <button class="big" id="play">${anim?'⏸ Pause':'▶ Heizhaube einschalten'}</button>
+  <button class="sec" id="fast">Tempo: ${speed===1?'normal':'schnell'}</button>
+  <p>Durchgänge: <span class="counter" id="cnt">${cycles}</span></p>
+  <div class="legend"><span><span class="dot" style="background:#96a0b4"></span>Heptan-Dampf</span><span><span class="dot" style="background:#5a96e6"></span>flüssiges Heptan</span><span><span class="dot" style="background:#f5e07a"></span>Heptan mit Fett</span></div>
+  <h2 style="margin-top:14px">Bauteile untersuchen</h2>
+  <p class="small">Tippe ein Bauteil an – es leuchtet im Modell auf.</p>
+  <div class="tray">${PARTS.map((p,i)=>`<button class="part ${highlight===i?'sel':''}" data-i="${i}">${p.name}</button>`).join('')}</div>
+  <div class="info" id="fninfo">${highlight>=0?'<b>'+PARTS[highlight].name+':</b> '+PARTS[highlight].fn:'Noch kein Bauteil gewählt.'}</div>
+  <div class="info"><b>Beobachtungsauftrag:</b> Wie verändert sich die Farbe der Flüssigkeit im Extraktionsraum von Durchgang zu Durchgang – und wie die im Rundkolben?</div>
+  <button class="big" id="go3" ${done[2]?'':'disabled'}>Weiter zu 3 · Verstehen</button>
+  ${done[2]?'':'<p class="small">Freigeschaltet nach zwei Durchgängen.</p>'}`;
+  document.getElementById('play').onclick=()=>{anim=!anim;renderWatch()};
+  document.getElementById('fast').onclick=()=>{speed=speed===1?3:1;renderWatch()};
+  panel.querySelectorAll('.part').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;highlight=highlight===i?-1:i;dirty=true;renderWatch()});
+  document.getElementById('go3').onclick=()=>{highlight=-1;dirty=true;setStage(3)};
+}
+/* ---- 3 Verstehen ---- */
+const QS=[
+ {q:'Warum wird der Rundkolben mit einer Heizhaube und nicht mit dem Gasbrenner erhitzt?',o:['Die Heizhaube wird heißer als ein Brenner.','Heptandämpfe sind leicht entzündlich – offene Flammen sind verboten.','Mit dem Brenner würde das Fett verbrennen.'],a:1,e:'Heptan ist leicht entzündlich. Schon die Dämpfe können sich an einer Flamme entzünden.'},
+ {q:'Welchen Weg nimmt der Heptan-Dampf vom Rundkolben aus?',o:['Durch das Heberrohr in den Extraktionsraum.','Direkt durch die Hülse nach oben.','Durch das Dampfrohr an der Probe vorbei in den Rückflusskühler.'],a:2,e:'Der Dampf steigt durch das breite Dampfrohr nach oben in den Kühler. Dort kondensiert er.'},
+ {q:'Was passiert, wenn die Flüssigkeit im Extraktionsraum die Biegung des Heberrohrs erreicht?',o:['Der ganze Extraktionsraum läuft auf einmal in den Rundkolben leer.','Das Heptan beginnt im Extraktionsraum zu sieden.','Die Flüssigkeit läuft oben in den Kühler.'],a:0,e:'Das Heberrohr füllt sich und saugt den Extraktionsraum vollständig leer – ein neuer Durchgang beginnt.'},
+ {q:'Warum bleibt das Fett im Rundkolben, während das Heptan immer wieder verdampft?',o:['Das Fett ist schwerer als Heptan und sinkt nach unten.','Fett siedet erst bei weit über 200 °C, Heptan schon bei 98 °C.','Die Hülse hält das Fett zurück.'],a:1,e:'Bei 98 °C verdampft nur das Heptan. Das Fett bleibt zurück und reichert sich im Kolben an.'},
+ {q:'Warum wird die Flüssigkeit im Extraktionsraum von Durchgang zu Durchgang heller?',o:['Weil das Heptan sich mit der Zeit abkühlt.','Weil immer weniger Fett in der Salami steckt, das frische Heptan löst immer weniger heraus.','Weil das Fett im Kühler hängen bleibt.'],a:1,e:'Es tropft immer fettfreies Heptan auf die Probe. Je weniger Fett noch drin ist, desto weniger wird gelöst. Ist die Flüssigkeit farblos, ist die Extraktion fast fertig.'},
+ {q:'Was ist der größte Vorteil der Soxhlet-Apparatur gegenüber unserem Vorversuch mit kaltem Heptan im Reagenzglas?',o:['Man braucht keine Waage.','Die Probe wird automatisch immer wieder mit frischem, heißem Heptan extrahiert – mit wenig Lösungsmittel.','Man kann auf das Trocknen der Probe verzichten.'],a:1,e:'Viele Durchgänge laufen automatisch ab, das Heptan wird ständig wiederverwendet. So wird das Fett fast vollständig herausgelöst.'}];
+let qi=0,qTries=0,score=0,qRes=[];
+function renderQuiz(){
+  if(qi>=QS.length){done[3]=true;document.getElementById('s3').classList.add('done');
+    panel.innerHTML=`<h2>Geschafft!</h2><p>Du hast ${score} von ${QS.length} Fragen im ersten Versuch richtig beantwortet.</p>
+    <ul>${QS.map((q,i)=>`<li>${qRes[i]?'✓':'○'} ${q.q}</li>`).join('')}</ul>
+    <div class="info"><b>Für dein Heft:</b> Erkläre einem Mitschüler in 4–5 Sätzen, wie ein Durchgang in der Soxhlet-Apparatur abläuft. Verwende: Rundkolben, Dampfrohr, Rückflusskühler, Extraktionshülse, Heberrohr.</div>
+    <button class="sec" id="again">Fragen noch einmal</button><button class="sec" id="rebuild">Apparatur neu bauen</button>`;
+    document.getElementById('again').onclick=()=>{qi=0;score=0;qRes=[];qTries=0;renderQuiz()};
+    document.getElementById('rebuild').onclick=()=>{built=0;anim=false;cycles=0;phase=0;done={1:false,2:false,3:done[3]};['s1','s2'].forEach(id=>document.getElementById(id).classList.remove('done'));dirty=true;setStage(1)};
+    return}
+  const q0=QS[qi];const ord=shuffle(q0.o.map((_,i)=>i));const q={q:q0.q,e:q0.e,o:ord.map(i=>q0.o[i]),a:ord.indexOf(q0.a)};
+  panel.innerHTML=`<h2>3 · Verstehen</h2><div class="bar"><div style="width:${qi/QS.length*100}%"></div></div><p class="small">Frage ${qi+1} von ${QS.length}</p>
+   <p class="q"><b>${q.q}</b></p>${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}
+   <div class="fb info" id="qfb">Tipp: Du kannst die Animation im Modell weiterlaufen lassen.</div><div id="nx"></div>`;
+  panel.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,fb=document.getElementById('qfb');
+    if(i===q.a){b.classList.add('right');if(qTries===0){score++;qRes[qi]=true}else qRes[qi]=false;fb.className='fb ok';fb.textContent='Richtig! '+q.e;
+      panel.querySelectorAll('.opt').forEach(x=>x.disabled=true);document.getElementById('nx').innerHTML='<button class="big" id="nq">Weiter</button>';document.getElementById('nq').onclick=()=>{qi++;qTries=0;renderQuiz()};}
+    else{b.classList.add('wrong');b.disabled=true;qTries++;fb.className='fb bad';fb.textContent=qTries>=2?'Leider nicht. Richtig ist: „'+q.o[q.a]+'“ – '+q.e:'Noch nicht. Schau dir das Modell noch einmal genau an und versuche es erneut.';
+      if(qTries>=2){qRes[qi]=false;panel.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===q.a)x.classList.add('right')});document.getElementById('nx').innerHTML='<button class="big" id="nq">Weiter</button>';document.getElementById('nq').onclick=()=>{qi++;qTries=0;renderQuiz()};}}});
+}
+/* ================= Start ================= */
+resize();setStage(1);requestAnimationFrame(loop);
+</script>
+</body>
+</html>
