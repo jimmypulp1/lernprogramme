@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wie viel Fett steckt in der Salami? – Wiederholung</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2430;--mut:#5b6575;--acc:#1f6feb;--ok:#1a7f37;--bad:#c62828;--warn:#9a6700;--line:#d8dde5;--btn:#eef2f7;--hl:#fff4cc}
+@media (prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1b2029;--ink:#e8ecf2;--mut:#9aa4b2;--acc:#5aa2ff;--ok:#4cc26b;--bad:#ff6b6b;--warn:#e3b341;--line:#2e3542;--btn:#252c38;--hl:#3a3420}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{padding:10px 14px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
+h1{font-size:1.05rem;margin:0 0 6px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+nav button{flex:0 0 auto;min-height:40px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--btn);color:var(--ink);font-size:.85rem}
+nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+nav button.done::after{content:" ✓";color:var(--ok);font-weight:700}
+nav button.on.done::after{color:#fff}
+main{max-width:1100px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:1.15rem;margin:.1rem 0 .4rem}
+h3{font-size:1rem;margin:.8rem 0 .3rem}
+p{margin:.35rem 0}
+.lead{color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:900px){.grid2{grid-template-columns:1.15fr 1fr}}
+.view{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:none;background:var(--card)}
+.view canvas{display:block;width:100%;height:52vh;min-height:320px;max-height:560px;cursor:grab}
+.vtools{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.vtools button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1.1rem}
+.vhint{position:absolute;left:8px;bottom:8px;font-size:.72rem;color:var(--mut);background:var(--card);padding:2px 8px;border-radius:8px}
+.overlay{position:absolute;left:8px;top:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-weight:700;display:none}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
+.chip{min-height:48px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--btn);color:var(--ink);font-size:.95rem;text-align:left;cursor:pointer}
+.chip:disabled{opacity:.4;cursor:default}
+.chip.sel{border-color:var(--acc);background:rgba(31,111,235,.12)}
+.chip.right{border-color:var(--ok)}
+.chip.wrong{border-color:var(--bad)}
+.fb{padding:8px 10px;border-radius:10px;margin:8px 0;font-size:.95rem;min-height:2.4em}
+.fb.ok{background:rgba(26,127,55,.12);color:var(--ok)}
+.fb.bad{background:rgba(198,40,40,.12);color:var(--bad)}
+.fb.info{background:rgba(31,111,235,.08)}
+.btn{min-height:46px;padding:10px 16px;border-radius:10px;border:none;background:var(--acc);color:#fff;font-size:1rem;font-weight:600;margin:6px 6px 0 0;cursor:pointer}
+.btn2{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--btn);color:var(--ink);font-size:.95rem;margin:6px 6px 0 0;cursor:pointer}
+.btn:disabled,.btn2:disabled{opacity:.45;cursor:default}
+.heft{border:2px dashed var(--warn);border-radius:12px;padding:10px 12px;margin:12px 0;background:var(--hl)}
+.heft b.t{color:var(--warn)}
+.muster{display:none;border-left:4px solid var(--ok);padding:6px 10px;margin-top:8px;background:rgba(26,127,55,.07);border-radius:0 8px 8px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+td select{width:100%}
+select{white-space:normal}
+select,input[type=text]{font-size:16px;min-height:44px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+input[type=text]{width:9em}
+table{border-collapse:collapse;width:100%;margin:6px 0;font-size:.95rem}
+td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--btn)}
+.seq{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.seqitem{padding:8px 10px;border-radius:10px;background:rgba(26,127,55,.10);border:1px solid var(--ok)}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+@media (max-width:600px){.cols{grid-template-columns:1fr}}
+.col{border:2px solid var(--line);border-radius:12px;padding:8px;min-height:90px;background:var(--btn);cursor:pointer}
+.col h4{margin:0 0 6px;font-size:.95rem}
+.col .placed{font-size:.88rem;padding:6px 8px;border-radius:8px;margin:4px 0;background:var(--card);border:1px solid var(--ok)}
+.sent{cursor:pointer;border-radius:4px;padding:1px 2px}
+.sent.mark{background:rgba(198,40,40,.18);text-decoration:underline wavy var(--bad)}
+.sent.found{background:rgba(26,127,55,.18)}
+.sent.miss{background:rgba(198,40,40,.25)}
+.text{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:var(--card)}
+.gap{display:inline-block;min-width:7.5em;min-height:34px;padding:2px 8px;margin:2px;border-bottom:2px solid var(--acc);border-radius:4px;cursor:pointer;background:var(--btn);vertical-align:middle;text-align:center}
+.gap.filled{background:rgba(31,111,235,.12)}
+.gap.ok{border-color:var(--ok);background:rgba(26,127,55,.15)}
+.gap.no{border-color:var(--bad);background:rgba(198,40,40,.15)}
+.gap.act{outline:2px solid var(--acc)}
+.small{font-size:.82rem;color:var(--mut)}
+.bar{height:8px;background:var(--btn);border-radius:6px;overflow:hidden;margin:6px 0}
+.bar>div{height:100%;background:var(--acc)}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--btn);font-size:.8rem;margin-right:4px}
+ul.check{list-style:none;padding:0}ul.check li{margin:4px 0}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.8rem;color:var(--mut)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Wie viel Fett steckt in der Salami? – Wiederholung</h1>
+  <nav id="nav"></nav>
+</header>
+<main id="main"></main>
+<p class="small" style="text-align:center;padding:0 12px 16px">NaWi-Projektkurs Jg. 9 · Die Messwerte im Rechenteil sind Beispieldaten. Dieses Programm speichert und sendet keine Daten – dein Fortschritt geht beim Schließen verloren.</p>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const norm=s=>String(s).trim().replace(',', '.').replace(/\s/g,'');
+
+/* ====================== 3D-Engine ====================== */
+const V3={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],n:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]}};
+function lathe(prof,seg,col,a,glass){const tris=[];for(let i=0;i<prof.length-1;i++){const[r1,y1]=prof[i],[r2,y2]=prof[i+1];
+  for(let j=0;j<seg;j++){const t1=j/seg*6.2832,t2=(j+1)/seg*6.2832;const p1=[r1*Math.cos(t1),y1,r1*Math.sin(t1)],p2=[r1*Math.cos(t2),y1,r1*Math.sin(t2)],p3=[r2*Math.cos(t2),y2,r2*Math.sin(t2)],p4=[r2*Math.cos(t1),y2,r2*Math.sin(t1)];
+   if(r1>0)tris.push([p1,p2,p3]);if(r2>0)tris.push([p1,p3,p4]);}}return{tris,col,a,glass:!!glass}}
+const cyl=(r,y1,y2,seg,col,a,o={})=>{const p=[[r,y1],[r,y2]];if(o.capB)p.unshift([0,y1]);if(o.capT)p.push([0,y2]);return lathe(p,seg,col,a,o.glass)};
+function sph(r,cy,from,to,n){const p=[];for(let i=0;i<=n;i++){const t=from+(to-from)*i/n;p.push([Math.max(0,r*Math.sin(t)),cy-r*Math.cos(t)])}return p}
+function tube(path,r,seg,col,a,glass){const tris=[];for(let k=0;k<path.length-1;k++){const A=path[k],B=path[k+1],d=V3.n(V3.sub(B,A));const up=Math.abs(d[1])<.9?[0,1,0]:[1,0,0];const u=V3.n(V3.cross(d,up)),v=V3.cross(d,u);
+  for(let j=0;j<seg;j++){const t1=j/seg*6.2832,t2=(j+1)/seg*6.2832;const o=t=>[u[0]*Math.cos(t)*r+v[0]*Math.sin(t)*r,u[1]*Math.cos(t)*r+v[1]*Math.sin(t)*r,u[2]*Math.cos(t)*r+v[2]*Math.sin(t)*r];const o1=o(t1),o2=o(t2);
+   const p1=[A[0]+o1[0],A[1]+o1[1],A[2]+o1[2]],p2=[A[0]+o2[0],A[1]+o2[1],A[2]+o2[2]],p3=[B[0]+o2[0],B[1]+o2[1],B[2]+o2[2]],p4=[B[0]+o1[0],B[1]+o1[1],B[2]+o1[2]];tris.push([p1,p2,p3],[p1,p3,p4]);}}return{tris,col,a,glass:!!glass}}
+function boxm(x1,y1,z1,x2,y2,z2,col,a){const P=[[x1,y1,z1],[x2,y1,z1],[x2,y2,z1],[x1,y2,z1],[x1,y1,z2],[x2,y1,z2],[x2,y2,z2],[x1,y2,z2]];const F=[[0,1,2,3],[5,4,7,6],[4,0,3,7],[1,5,6,2],[3,2,6,7],[4,5,1,0]];const tris=[];F.forEach(f=>tris.push([P[f[0]],P[f[1]],P[f[2]]],[P[f[0]],P[f[2]],P[f[3]]]));return{tris,col,a}}
+const mv=(m,dx,dy,dz)=>({...m,tris:m.tris.map(t=>t.map(p=>[p[0]+dx,p[1]+dy,p[2]+dz]))});
+const ball=(x,y,z,r,col,a)=>mv(lathe(sph(r,0,0,Math.PI,4),6,col,a),x,y,z);
+const GL=[160,200,228],GA=.26,LIGHT=V3.n([0.4,0.7,0.6]);
+const heizhaube=()=>[lathe([[0,0.3],[3.7,0.3],[3.7,2.9],[3.0,2.9],[2.6,1.6],[0,1.3]],24,[95,100,110],1),boxm(-4.2,0,-4.2,4.2,0.3,4.2,[70,74,82],1),mv(cyl(0.35,0.6,1.1,10,[200,60,60],1,{capT:true}),3.75,0,0)];
+const kolben=()=>[lathe(sph(3,4.2,0.25,Math.PI-0.28,14),22,GL,GA,true),cyl(0.85,7.08,8.6,16,GL,GA,{glass:true})];
+function liquidCap(level,col,a){const r=2.92,lv=level-4.2;const tt=Math.acos(Math.max(-1,Math.min(1,-lv/r)));return lathe([...sph(r,4.2,0.25,tt,10),[0,level]],18,col,a)}
+class Viewer{
+  constructor(wrap,opt){this.wrap=wrap;this.cv=wrap.querySelector('canvas');this.ctx=this.cv.getContext('2d');Object.assign(this,{yaw:-0.5,pitch:0.22,dist:46,target:[0,14,0]},opt);this.home={yaw:this.yaw,pitch:this.pitch,dist:this.dist};
+    this.static=[];this.dyn=()=>[];this.dirty=true;this.resize();this.bind();}
+  resize(){const r=this.cv.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,2);this.W=r.width;this.H=r.height;this.cv.width=this.W*d;this.cv.height=this.H*d;this.ctx.setTransform(d,0,0,d,0,0);this.dirty=true}
+  bind(){const cv=this.cv,ptr=new Map();let drag=null,pinch=null;
+    cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===1)drag=[e.clientX,e.clientY]});
+    cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,[e.clientX,e.clientY]);
+      if(ptr.size===2){const[a,b]=[...ptr.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch){this.dist=Math.max(16,Math.min(110,this.dist*pinch/d));this.dirty=true}pinch=d;return}
+      if(drag){this.yaw+=(e.clientX-drag[0])*0.01;this.pitch=Math.max(-1.2,Math.min(1.3,this.pitch+(e.clientY-drag[1])*0.008));drag=[e.clientX,e.clientY];this.dirty=true}});
+    const up=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;drag=ptr.size?[...ptr.values()][0]:null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+    cv.addEventListener('wheel',e=>{e.preventDefault();this.dist=Math.max(16,Math.min(110,this.dist*(1+Math.sign(e.deltaY)*0.08)));this.dirty=true},{passive:false});
+    const t=this.wrap.querySelectorAll('.vtools button');t[0].onclick=()=>{this.dist*=0.85;this.dirty=true};t[1].onclick=()=>{this.dist*=1.15;this.dirty=true};t[2].onclick=()=>{Object.assign(this,this.home);this.dirty=true};}
+  proj(p){const x=p[0]-this.target[0],y=p[1]-this.target[1],z=p[2]-this.target[2];const cy=Math.cos(this.yaw),sy=Math.sin(this.yaw);const x1=x*cy-z*sy,z1=x*sy+z*cy;const cp=Math.cos(this.pitch),sp=Math.sin(this.pitch);const y1=y*cp-z1*sp,z2=y*sp+z1*cp;const zc=this.dist-z2;const s=Math.min(this.W*1.55,this.H*1.38)/zc;return[this.W/2+x1*s,this.H/2-y1*s,zc,[x1,y1,z2]]}
+  draw(){const ctx=this.ctx;ctx.clearRect(0,0,this.W,this.H);const F=[];
+    const add=(m,hl,off)=>{for(const t of m.tris){const q=t.map(p=>this.proj(off?[p[0]+off[0],p[1]+off[1],p[2]+off[2]]:p));const c=q.map(x=>x[3]);const n=V3.n(V3.cross(V3.sub(c[1],c[0]),V3.sub(c[2],c[0])));
+      let l=n[0]*LIGHT[0]+n[1]*LIGHT[1]+n[2]*LIGHT[2];if(m.glass||m.a<1)l=Math.abs(l);else if(n[2]<0)l=-l;const sh=0.45+0.55*Math.max(0,l);const col=hl?[255,200,40]:m.col;
+      F.push({q,z:(q[0][2]+q[1][2]+q[2][2])/3,c:col.map(v=>Math.round(v*sh)),a:hl?Math.max(m.a,.6):m.a})}};
+    this.static.forEach(s=>s.meshes.forEach(m=>add(m,s.hl,s.off)));this.dyn().forEach(m=>add(m,false));
+    F.sort((a,b)=>b.z-a.z);for(const f of F){const[p,q,r]=f.q;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.lineTo(r[0],r[1]);ctx.closePath();const s=`rgba(${f.c[0]},${f.c[1]},${f.c[2]},${f.a})`;ctx.fillStyle=s;ctx.fill();if(f.a>=.9){ctx.strokeStyle=s;ctx.lineWidth=.6;ctx.stroke()}}
+    if(this.empty&&this.empty()){ctx.fillStyle='#8a94a3';ctx.font='15px system-ui';ctx.textAlign='center';ctx.fillText('Hier entsteht deine Apparatur.',this.W/2,this.H*0.45)}}
+}
+const viewHTML=id=>`<div class="view" id="${id}"><canvas></canvas><div class="overlay"></div><div class="vtools"><button aria-label="Vergrößern">＋</button><button aria-label="Verkleinern">－</button><button aria-label="Ansicht zurücksetzen">⟲</button></div><div class="vhint">Ziehen: drehen · Zwei Finger / Mausrad: zoomen</div></div>`;
+let activeViewer=null,lastT=0,tickers=[];
+function loop(ts){const dt=Math.min(.05,(ts-lastT)/1000||0);lastT=ts;tickers.forEach(f=>f(dt));if(activeViewer&&activeViewer.dirty){activeViewer.draw();activeViewer.dirty=false}requestAnimationFrame(loop)}
+addEventListener('resize',()=>activeViewer&&activeViewer.resize());
+
+/* ====================== Builder (gemeinsam für beide 3D-Stationen) ====================== */
+function builder(cfg){ // cfg:{id,parts,distract,hints,viewOpt,stand,dyn,onDone}
+  const st={built:0,tries:0,fly:1,anim:false};const order=shuffle([...cfg.parts.map((p,i)=>({k:'p',i})),...cfg.distract.map((d,i)=>({k:'d',i}))]);
+  cfg.parts.forEach(p=>p.meshes=p.make());
+  return{st,mount(el){
+    el.innerHTML=`<div class="grid2"><div>${viewHTML('v_'+cfg.id)}</div><div><div class="bar"><div id="bar_${cfg.id}" style="width:0"></div></div><p class="small" id="cnt_${cfg.id}"></p><div class="tray" id="tray_${cfg.id}"></div><div class="fb info" id="fb_${cfg.id}">Tippe das Bauteil an, das als Nächstes kommt – von unten nach oben.</div><div id="after_${cfg.id}"></div></div></div>`;
+    const vw=new Viewer($('#v_'+cfg.id),cfg.viewOpt);activeViewer=vw;st.vw=vw;
+    const stand={meshes:cfg.stand(),hl:false};vw.empty=()=>st.built===0;
+    const rebuild=()=>{vw.static=[stand,...cfg.parts.slice(0,st.built).map((p,i)=>({meshes:p.meshes,hl:st.hl===i,off:(i===st.built-1&&st.fly<1)?[0,(1-Math.pow(1-st.fly,3))*12,0]:null}))];vw.dirty=true};
+    st.rebuild=rebuild;vw.dyn=()=>cfg.dyn?cfg.dyn(st):[];
+    tickers=[dt=>{if(st.fly<1){st.fly=Math.min(1,st.fly+dt*1.7);rebuild()}if(st.anim&&cfg.tick){cfg.tick(st,dt);vw.dirty=true}}];
+    const tray=()=>{$('#tray_'+cfg.id).innerHTML=order.map(t=>{const used=t.k==='p'&&t.i<st.built;const nm=t.k==='p'?cfg.parts[t.i].name:cfg.distract[t.i].name;return`<button class="chip" data-k="${t.k}" data-i="${t.i}" ${used||st.built===cfg.parts.length?'disabled':''}>${used?'✓ ':''}${nm}</button>`}).join('');
+      $('#bar_'+cfg.id).style.width=(st.built/cfg.parts.length*100)+'%';$('#cnt_'+cfg.id).textContent=`${st.built} von ${cfg.parts.length} Bauteilen eingebaut · ${cfg.distract.length} Teile gehören nicht dazu`;
+      document.querySelectorAll('#tray_'+cfg.id+' .chip').forEach(b=>b.onclick=()=>pick(b.dataset.k,+b.dataset.i))};
+    const fb=(m,c)=>{const f=$('#fb_'+cfg.id);f.className='fb '+c;f.innerHTML=m};
+    const pick=(k,i)=>{if(k==='d'){fb(cfg.distract[i].msg,'bad');return}
+      if(i===st.built){st.built++;st.fly=0;st.tries=0;rebuild();tray();const p=cfg.parts[i];fb(`<b>Richtig: ${p.name}.</b> ${p.fn}`,'ok');if(st.built===cfg.parts.length){cfg.onDone(st,$('#after_'+cfg.id))}return}
+      st.tries++;let m=`${cfg.parts[i].name} kommt noch nicht dran.`;if(st.tries>=2)m+=' Tipp: '+cfg.hints[st.built];if(st.tries>=4)m+=` (Lösung: ${cfg.parts[st.built].name})`;fb(m,'bad')};
+    rebuild();tray();if(st.built===cfg.parts.length)cfg.onDone(st,$('#after_'+cfg.id));
+  }}
+}
+
+/* ====================== Soxhlet ====================== */
+const SY={neck2:8.6,ch1:9.4,ch2:16,top:17.2,cond2:26.5,bend:13.4};
+const sox=builder({id:'sox',viewOpt:{target:[0,13.8,0],dist:50},
+ stand:()=>[boxm(-3,0,-8,3,0.4,-4.6,[90,90,90],1),mv(cyl(0.3,0.4,27,8,[150,150,150],1),0,0,-6.3),boxm(-0.25,20.5,-6.3,0.25,20.9,-1.2,[150,150,150],1),boxm(-0.25,10.5,-6.3,0.25,10.9,-1.6,[150,150,150],1)],
+ parts:[
+  {name:'Heizhaube',make:heizhaube,fn:'Erhitzt ohne offene Flamme – Heptan ist leicht entzündlich.'},
+  {name:'Rundkolben mit Heptan',make:kolben,fn:'Hier siedet das Heptan (98 °C); hier sammelt sich das Fett.'},
+  {name:'Extraktionsaufsatz',make:()=>[lathe([[0.85,SY.neck2],[1.7,SY.ch1],[1.7,SY.ch2],[0.95,SY.ch2+0.3],[0.95,SY.top]],22,GL,GA,true),tube([[-0.6,8.8,0],[-2.7,8.8,0],[-2.7,15.6,0],[-1.6,15.6,0]],0.42,10,GL,.22,true),tube([[1.6,9.6,0],[2.3,9.6,0],[2.3,SY.bend,0],[2.9,SY.bend,0],[2.9,8.3,0],[0.7,8.3,0]],0.2,8,[120,140,160],.55,true)],fn:'Links das Dampfrohr (Dampf steigt an der Probe vorbei), rechts das Heberrohr (saugt den Extraktionsraum leer).'},
+  {name:'Extraktionshülse mit Salami',make:()=>{const b=[];for(let i=0;i<14;i++){const t=i*2.4,r=.25+.5*((i*37)%10)/10;b.push(ball(r*Math.cos(t),14.7-((i*13)%6)*.12,r*Math.sin(t),.22,[150,70,55],1))}return[cyl(1.2,9.7,14.9,18,[238,232,215],.92,{capB:true}),...b]},fn:'Filterpapier-Becher mit der getrockneten Salami. Ihr Rand liegt höher als die Biegung des Heberrohrs.'},
+  {name:'Rückflusskühler',make:()=>[cyl(0.55,SY.top,SY.cond2,14,GL,.2,{glass:true}),cyl(1.3,18.2,25.6,20,[120,175,230],.22,{glass:true,capB:true,capT:true}),tube([[1.2,18.8,0],[2.4,18.8,0]],0.28,8,[60,60,60],1),tube([[-1.2,25,0],[-2.4,25,0]],0.28,8,[60,60,60],1)],fn:'Senkrecht: Der kondensierte Dampf tropft zurück auf die Probe. Kühlwasser unten hinein, oben hinaus.'}],
+ distract:[{name:'Gasbrenner',msg:'Gefährlich: Heptandämpfe sind leicht entzündlich – keine offenen Flammen!'},{name:'Liebigkühler (schräg)',msg:'Ein schräger Liebigkühler leitet das Heptan weg – das wäre eine Destillation. Beim Soxhlet soll es zurück auf die Probe tropfen.'}],
+ hints:['Womit wird erhitzt?','Was enthält das Lösungsmittel?','Was hat ein Dampfrohr und ein Heberrohr?','Wo steckt die Probe?','Was verhindert, dass Heptan entweicht?'],
+ tick:(st,dt)=>{const T=10.8;const b=Math.floor(st.ph/T);st.ph+=dt*st.speed;if(Math.floor(st.ph/T)>b){st.cyc++;const c=$('#soxcyc');if(c)c.textContent=st.cyc;if(st.cyc>=2)markDone('sox')}},
+ dyn:st=>{const L=[];if(st.built<2)return L;const T=10.8,fill=9,t=(st.ph||0)%T,inF=t<fill;const fr=st.anim&&st.built>=4?(inF?t/fill:1-(t-fill)/1.8):0;const cyc=st.cyc||0;
+   const fat=Math.min(1,cyc*.18);L.push(liquidCap(3.3-0.7*fr,[Math.round(150+95*fat),Math.round(190+35*fat),Math.round(240-160*fat)],.75));
+   if(st.anim&&st.built>=4){const lv=9.55+(SY.bend-9.55)*fr,y=Math.max(0,.85*Math.pow(.72,cyc));const cc=[Math.round(225+25*y),Math.round(235-10*y),Math.round(245-170*y)];if(fr>.02)L.push(lathe([[1.62,9.5],[1.62,lv],[0,lv]],20,cc,.5));if(!inF)L.push(tube([[1.6,9.6,0],[2.3,9.6,0],[2.3,SY.bend,0],[2.9,SY.bend,0],[2.9,8.3,0],[0.7,8.3,0]],0.15,6,cc,.95))}
+   if(st.anim&&st.built>=3){const pts=[[-0.6,8.8],[-2.7,8.8],[-2.7,15.6],[-1.6,15.6],[0,16.6],[0,23.5]];const sl=[];let tot=0;for(let k=0;k<pts.length-1;k++){const d=Math.hypot(pts[k+1][0]-pts[k][0],pts[k+1][1]-pts[k][1]);sl.push(d);tot+=d}
+     for(let i=0;i<6;i++){let d=((st.ph*.9+i/6)%1)*tot,k=0;while(k<sl.length-1&&d>sl[k]){d-=sl[k];k++}if(k>=4&&st.built<5)continue;const f=d/sl[k];L.push(ball(pts[k][0]+(pts[k+1][0]-pts[k][0])*f,pts[k][1]+(pts[k+1][1]-pts[k][1])*f,0,.3,[150,160,180],.85))}}
+   if(st.anim&&st.built>=5&&inF)for(let i=0;i<2;i++){const s=(st.ph*1.3+i*.5)%1;L.push(ball(0,17-2.1*s,0,.2,[90,150,230],.95))}
+   return L},
+ onDone:(st,el)=>{st.ph=st.ph||0;st.cyc=st.cyc||0;st.speed=st.speed||1;
+   el.innerHTML=`<p><b>Fertig!</b> Schalte die Heizhaube ein und beobachte mindestens zwei Durchgänge.</p><button class="btn" id="soxplay">${st.anim?'⏸ Pause':'▶ Heizhaube an'}</button><button class="btn2" id="soxfast">Tempo ×${st.speed}</button><p>Durchgänge: <b id="soxcyc">${st.cyc}</b></p>
+   <div class="legend"><span><span class="dot" style="background:#96a0b4"></span>Dampf</span><span><span class="dot" style="background:#5a96e6"></span>flüssiges Heptan</span><span><span class="dot" style="background:#f5e07a"></span>Heptan mit Fett</span></div>`;
+   $('#soxplay').onclick=()=>{st.anim=!st.anim;$('#soxplay').textContent=st.anim?'⏸ Pause':'▶ Heizhaube an'};$('#soxfast').onclick=()=>{st.speed=st.speed===1?3:1;$('#soxfast').textContent='Tempo ×'+st.speed}}
+});
+
+/* ====================== Destillation ====================== */
+const ANG=-0.38,DX=Math.cos(ANG),DY=Math.sin(ANG);const A0=[0.85,11.2,0];const P=(s,off=0)=>[A0[0]+DX*s-DY*off,A0[1]+DY*s+DX*off,0];
+const CE=P(13.2),VX=CE[0]+0.9,VBASE=0.8;
+const dest=builder({id:'dest',viewOpt:{target:[6.8,8,0],dist:36,yaw:-0.22,pitch:0.16},
+ stand:()=>[boxm(-3,0,-8,3,0.4,-4.6,[90,90,90],1),mv(cyl(0.3,0.4,20,8,[150,150,150],1),0,0,-6.3),boxm(-0.25,9.6,-6.3,0.25,10,-1.4,[150,150,150],1),boxm(4.5,0,-8,9.5,0.4,-4.6,[90,90,90],1),mv(cyl(0.3,0.4,14,8,[150,150,150],1),7,0,-6.3),boxm(6.75,8.4,-6.3,7.25,8.8,-1.6,[150,150,150],1)],
+ parts:[
+  {name:'Heizhaube',make:heizhaube,fn:'Heizquelle ohne Flamme.'},
+  {name:'Rundkolben (Heptan + Fett, Siedesteinchen)',make:()=>[...kolben(),...[0,1,2].map(i=>ball(-0.6+i*0.6,1.6,0.3,.2,[70,70,70],1))],fn:'Enthält die Lösung aus der Soxhlet-Extraktion. Die Siedesteinchen verhindern Siedeverzug.'},
+  {name:'Destillationsaufsatz',make:()=>[cyl(0.85,8.6,12.6,16,GL,GA,{glass:true}),tube([A0,P(1.8)],0.4,10,GL,.3,true)],fn:'Leitet den Dampf über den Seitenarm in den Kühler.'},
+  {name:'Thermometer',make:()=>[cyl(0.16,11.0,15.5,8,[230,230,235],.9),ball(0,11.0,0,.28,[180,40,40],1)],fn:'Die Kugel sitzt auf Höhe des Seitenarms und misst die Temperatur des Dampfes, der in den Kühler strömt.'},
+  {name:'Liebigkühler',make:()=>[tube([P(1.8),P(13.2)],0.45,12,GL,.25,true),tube([P(3),P(12)],1.1,16,[120,175,230],.22,true),tube([P(11,-0.9),P(11,-2.1)],0.26,8,[60,60,60],1),tube([P(4,0.9),P(4,2.1)],0.26,8,[60,60,60],1)],fn:'Schräg nach unten: Das kondensierte Heptan fließt vom Kolben weg. Kühlwasser unten (am tiefen Ende) hinein, oben hinaus.'},
+  {name:'Vorstoß',make:()=>[tube([CE,[VX,CE[1]-0.4,0],[VX,VBASE+4.6,0]],0.4,10,GL,.3,true)],fn:'Verbindet den Kühler mit der Vorlage und lenkt das Destillat nach unten.'},
+  {name:'Vorlage im Eisbad',make:()=>[mv(lathe([[0,VBASE],[2.0,VBASE],[0.7,VBASE+3.2],[0.7,VBASE+4.4]],18,GL,.3,true),VX,0,0),mv(cyl(2.9,0,3.4,20,[150,190,230],.25,{capB:true,glass:true}),VX,0,0)],fn:'Fängt das Heptan auf. Das Eiswasser kühlt das Destillat. Die Vorlage bleibt offen, damit kein Überdruck entsteht.'}],
+ distract:[{name:'Kugelkühler (senkrecht)',msg:'Ein senkrechter Kugelkühler ist ein Rückflusskühler – das Heptan liefe zurück in den Kolben. Jetzt soll es den Kolben verlassen!'},{name:'Gasbrenner',msg:'Heptan ist leicht entzündlich – offene Flammen sind verboten.'},{name:'Extraktionshülse',msg:'Die Extraktion ist schon erledigt. Jetzt geht es nur noch darum, Heptan und Fett zu trennen.'}],
+ hints:['Womit wird erhitzt?','Was enthält die Lösung?','Was führt den Dampf zur Seite?','Was gehört oben in den Aufsatz?','Welcher Kühler zeigt schräg nach unten?','Was lenkt das Destillat nach unten?','Wo wird das Heptan aufgefangen?'],
+ tick:(st,dt)=>{st.ph+=dt*st.speed;const ov=st.vw.wrap.querySelector('.overlay');ov.style.display='block';ov.textContent='Thermometer: '+Math.round(dTemp(st.ph))+' °C';if(st.ph>30)markDone('dest');if(st.ph>44)st.anim=false},
+ dyn:st=>{const L=[];if(st.built<2)return L;const ph=st.ph||0,prog=Math.max(0,Math.min(1,(ph-8)/30));
+   L.push(liquidCap(3.4-2.2*prog,[245,225,90].map((v,i)=>Math.round(v*(0.55+0.45*prog)+[150,190,240][i]*(0.45-0.45*prog))),.8));
+   if(st.built>=7&&prog>0)L.push(mv(lathe([[1.95,VBASE+0.05],[1.95-1.1*prog,VBASE+0.05+1.6*prog],[0,VBASE+0.05+1.6*prog]],16,[110,160,235],.7),VX,0,0));
+   if(st.anim&&ph>6&&ph<40){for(let i=0;i<4;i++){const s=(ph*0.8+i/4)%1;let p;if(s<0.4)p=[0,8.6+s/0.4*2.6,0];else{const q=P((s-0.4)/0.6*8);p=q}if(st.built<5&&s>0.45)continue;L.push(ball(p[0],p[1],p[2],.3,[150,160,180],.85))}
+     if(st.built>=7&&ph>8)for(let i=0;i<2;i++){const s=(ph*1.4+i*.5)%1;L.push(ball(VX,VBASE+4.4-2.5*s,0,.2,[90,150,230],.95))}}
+   return L},
+ onDone:(st,el)=>{st.ph=st.ph||0;st.speed=st.speed||1;
+   el.innerHTML=`<p><b>Fertig!</b> Starte die Destillation und beobachte das Thermometer.</p><button class="btn" id="dplay">▶ Heizhaube an</button><button class="btn2" id="dfast">Tempo ×${st.speed}</button><button class="btn2" id="dreset">Neu starten</button><p class="small">Freigeschaltet, wenn die Destillation gelaufen ist.</p>`;
+   $('#dplay').onclick=()=>{st.anim=!st.anim;$('#dplay').textContent=st.anim?'⏸ Pause':'▶ Heizhaube an'};$('#dfast').onclick=()=>{st.speed=st.speed===1?3:1;$('#dfast').textContent='Tempo ×'+st.speed};$('#dreset').onclick=()=>{st.ph=0;st.anim=false;st.vw.dirty=true;$('#dplay').textContent='▶ Heizhaube an'}}
+});
+function dTemp(ph){if(ph<8)return 21+77*Math.pow(ph/8,1.4);if(ph<36)return 98+((ph*7)%1)*0.4;if(ph<44)return 98-(ph-36)*6;return 50}
+
+/* ====================== Stationen ====================== */
+const done={};
+const ST=[
+ {id:'start',t:'Start'},{id:'vor',t:'1 Vorversuche'},{id:'ablauf',t:'2 Ablauf'},{id:'sox',t:'3 Soxhlet bauen'},{id:'dest',t:'4 Destillation bauen'},
+ {id:'rech',t:'5 Rechnen'},{id:'fehl',t:'6 Fehlerquellen'},{id:'text',t:'7 Erklärtexte'},{id:'luecke',t:'8 Lückentext'},{id:'ende',t:'Abschluss'}];
+let cur='start';
+function nav(){$('#nav').innerHTML=ST.map(s=>`<button class="${s.id===cur?'on':''} ${done[s.id]?'done':''}" data-id="${s.id}">${s.t}</button>`).join('');document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.id))}
+function markDone(id){if(!done[id]){done[id]=true;nav()}}
+function go(id){cur=id;nav();activeViewer=null;tickers=[];const m=$('#main');m.innerHTML='';const c=document.createElement('div');m.appendChild(c);R[id](c);scrollTo(0,0);const b=document.querySelector('#nav button.on');if(b)b.scrollIntoView({inline:'center',block:'nearest'})}
+const next=id=>`<button class="btn" onclick="go('${id}')">Weiter ›</button>`;
+function heft(task,muster,id){return`<div class="heft"><b class="t">✎ Ins Heft:</b> ${task}<div class="row"><label><input type="checkbox" id="hk_${id}" style="width:22px;height:22px;vertical-align:middle"> Ich habe es ins Heft geschrieben.</label></div><button class="btn2" id="hm_${id}" disabled>Musterlösung zum Vergleichen</button><div class="muster" id="ms_${id}">${muster}</div></div>`}
+function heftBind(id){const k=$('#hk_'+id),b=$('#hm_'+id);k.onchange=()=>{b.disabled=!k.checked};b.onclick=()=>{$('#ms_'+id).style.display='block';markDone('heft_'+id)}}
+function mc(el,q,opts,ai,expl,onRight){const ord=shuffle(opts.map((_,i)=>i));let tries=0;const box=document.createElement('div');box.innerHTML=`<p><b>${q}</b></p>${ord.map(i=>`<button class="chip" style="display:block;width:100%;margin:6px 0" data-i="${i}">${opts[i]}</button>`).join('')}<div class="fb info">Wähle eine Antwort.</div>`;el.appendChild(box);
+  const fb=box.querySelector('.fb');box.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===ai){b.classList.add('right');fb.className='fb ok';fb.innerHTML='Richtig! '+expl;box.querySelectorAll('.chip').forEach(x=>x.disabled=true);onRight&&onRight(tries===0)}
+   else{b.classList.add('wrong');b.disabled=true;tries++;fb.className='fb bad';if(tries>=2){fb.innerHTML='Richtig ist: „'+opts[ai]+'“. '+expl;box.querySelectorAll('.chip').forEach(x=>{x.disabled=true;if(+x.dataset.i===ai)x.classList.add('right')});onRight&&onRight(false)}else fb.textContent='Noch nicht – überlege noch einmal.'}})}
+const R={};
+
+R.start=el=>{el.innerHTML=`<div class="card"><h2>Fett-Detektive: Die Fettbestimmung von A bis Z</h2>
+ <p>Ihr habt in den letzten Wochen den Fettgehalt eurer Salami selbst bestimmt – mit Vorversuchen, Trocknen, Soxhlet-Extraktion, Destillation und Wiegen. Hier wiederholst du alles für die Kursarbeit.</p>
+ <table><tr><th>Station</th><th>Darum geht es</th></tr>
+ <tr><td>1 Vorversuche</td><td>Eigenschaften von Fett, Wahl des Lösungsmittels</td></tr><tr><td>2 Ablauf</td><td>Die Schritte der Fettbestimmung ordnen und begründen</td></tr>
+ <tr><td>3 / 4 Bauen</td><td>Soxhlet-Apparatur und Destillationsapparatur in 3D zusammensetzen und in Betrieb nehmen</td></tr><tr><td>5 Rechnen</td><td>Wasser- und Fettgehalt aus Messwerten berechnen</td></tr>
+ <tr><td>6 Fehlerquellen</td><td>Wird das Ergebnis zu hoch oder zu niedrig?</td></tr><tr><td>7 Erklärtexte</td><td>Fehler in Erklärungen finden, gute Erklärungen erkennen</td></tr><tr><td>8 Lückentext</td><td>Fachbegriffe sicher einsetzen</td></tr></table>
+ <p>An jeder Station gibt es eine <span class="badge" style="background:var(--hl)">✎ Ins Heft</span>-Aufgabe. Schreibe sie wirklich auf – erst dann darfst du die Musterlösung ansehen und deine Antwort damit vergleichen.</p>
+ <p class="small">Dauer: etwa 45–60 Minuten. Du kannst die Stationen in beliebiger Reihenfolge bearbeiten.</p>${next('vor')}</div>`};
+
+R.vor=el=>{el.innerHTML=`<div class="card"><h2>1 · Vorversuche: Was wissen wir über Fett?</h2><p class="lead">Wir haben Speiseöl mit verschiedenen Flüssigkeiten gemischt und kräftig geschüttelt. Ordne jeder Mischung die passende Beobachtung zu.</p><div id="sol"></div><button class="btn2" id="solchk">Prüfen</button><div class="fb info" id="solfb"></div></div><div class="card" id="vormc"></div>`;
+ const rows=[['Öl + Wasser','Zwei Schichten, das Öl schwimmt oben.'],['Öl + Heptan','Eine klare, einheitliche Flüssigkeit.'],['Öl + Ethanol','Trüb, nur wenig gelöst.'],['Öl + Wasser + Spülmittel','Trüb-milchig, entmischt sich nur sehr langsam.']];
+ const opts=shuffle(rows.map(r=>r[1]));$('#sol').innerHTML='<table>'+rows.map((r,i)=>`<tr><td><b>${r[0]}</b></td><td><select id="so${i}"><option value="">– wählen –</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select></td></tr>`).join('')+'</table>';
+ let att=0;$('#solchk').onclick=()=>{let ok=0;rows.forEach((r,i)=>{const s=$('#so'+i);const g=s.value===r[1];s.style.borderColor=g?'var(--ok)':'var(--bad)';if(g)ok++});att++;const f=$('#solfb');
+  if(ok===4){f.className='fb ok';f.innerHTML='Alles richtig! Nur in Heptan <b>löst</b> sich das Öl. Das Spülmittel löst es nicht, sondern verteilt es in feinen Tröpfchen (Emulsion).';showMC()}
+  else{f.className='fb bad';f.innerHTML=`${ok} von 4 richtig. `+(att>=2?'Tipp: „Lösen“ erkennt man daran, dass die Flüssigkeit klar und einheitlich wird. Trüb heißt: nicht gelöst.':'Versuche es noch einmal.');if(att>=3){rows.forEach((r,i)=>$('#so'+i).value=r[1]);showMC()}}};
+ let shown=false;function showMC(){if(shown)return;shown=true;const b=$('#vormc');b.innerHTML='<h2>Zwei Fragen</h2>';let n=0;const fin=()=>{if(++n===2){b.insertAdjacentHTML('beforeend',heft('Schreibe einen kurzen Steckbrief „Eigenschaften von Fett“ (mindestens drei Eigenschaften) und begründe in einem Satz, warum wir Heptan als Extraktionsmittel benutzen.','<ul><li>Fett hinterlässt auf Papier einen durchscheinenden Fleck, der nicht verschwindet (Fettfleckprobe).</li><li>Fett löst sich nicht in Wasser, aber in Heptan (fettliebend/lipophil, wasserabweisend/hydrophob).</li><li>Fett hat eine geringere Dichte als Wasser – Öl schwimmt oben.</li><li>Fett schmilzt in einem Temperaturbereich; Fett verdampft auch bei 98 °C nicht.</li></ul><p>Heptan löst Fett, aber kein Wasser und keine anderen Bestandteile der Wurst. Es siedet schon bei 98 °C und lässt sich deshalb später wieder vom Fett abtrennen.</p>','vor')+next('ablauf'));heftBind('vor');markDone('vor')}};
+  mc(b,'Bei der Fettfleckprobe tropft man auch reines Heptan auf ein Filterpapier. Wozu dient diese Blindprobe?',['Damit man sieht, dass der Fleck vom Fett stammt und nicht vom Lösungsmittel.','Damit das Filterpapier schneller trocknet.','Damit man die Menge des Fetts bestimmen kann.'],0,'Heptan verdunstet ohne Rückstand. Bleibt ein Fleck, muss er vom Fett kommen.',fin);
+  mc(b,'Warum wird die Salami vor der Extraktion getrocknet?',['Damit sie sich leichter schneiden lässt.','Wasser hält das Heptan vom Fett fern und würde die Wägung verfälschen; außerdem kennt man so den Wassergehalt.','Damit das Fett beim Trocknen schmilzt und herausläuft.'],1,'Heptan und Wasser mischen sich nicht – nasse Wurst wird schlecht extrahiert. Und aus der Massenabnahme beim Trocknen ergibt sich der Wassergehalt.',fin)}};
+
+R.ablauf=el=>{const S=[['Salami in dünne Streifen schneiden und wiegen','Große Oberfläche; Ausgangsmasse für alle Berechnungen.'],['Salami 48 h bei 70 °C trocknen und erneut wiegen','Wasser entweicht – aus der Massenabnahme ergibt sich der Wassergehalt.'],['Leeren Rundkolben mit Siedesteinchen wiegen','Das Fett bleibt später im Kolben – seine Masse ergibt sich nur aus der Differenz.'],['Getrocknete Salami in die Extraktionshülse füllen, Soxhlet-Extraktion durchführen','Immer wieder frisches, heißes Heptan löst das Fett fast vollständig heraus.'],['Heptan abdestillieren','Heptan (98 °C) verdampft und wird aufgefangen, das Fett bleibt im Kolben.'],['Kolben im Trockenschrank trocknen','Letzte Heptanreste verdunsten, sonst wäre die Fettmasse zu groß.'],['Kolben mit Fett wiegen und Fettgehalt berechnen','m(Fett) = m(Kolben mit Fett) − m(Kolben leer).']];
+ const pool=shuffle(S.map((_,i)=>i));let seq=[],err=0;
+ el.innerHTML=`<div class="card"><h2>2 · Der Ablauf der Fettbestimmung</h2><p class="lead">Tippe die Schritte in der richtigen Reihenfolge an.</p><div class="seq" id="seq"></div><div class="tray" id="pool" style="grid-template-columns:1fr"></div><div class="fb info" id="sfb">Womit fängt alles an?</div></div><div class="card" id="why" style="display:none"></div>`;
+ const draw=()=>{$('#seq').innerHTML=seq.map((i,k)=>`<div class="seqitem">${k+1}. ${S[i][0]}</div>`).join('');$('#pool').innerHTML=pool.filter(i=>!seq.includes(i)).map(i=>`<button class="chip" data-i="${i}">${S[i][0]}</button>`).join('');
+  document.querySelectorAll('#pool .chip').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,f=$('#sfb');if(i===seq.length){seq.push(i);f.className='fb ok';f.textContent='Richtig.';draw();if(seq.length===S.length)why()}else{err++;f.className='fb bad';f.textContent=err%3===0?`Tipp: Als Nächstes kommt „${S[seq.length][0]}“.`:'Das kommt später. Was muss vorher passieren?'}})};draw();
+ function why(){$('#sfb').innerHTML='<b>Reihenfolge komplett!</b>';const w=$('#why');w.style.display='block';const reasons=shuffle(S.map(s=>s[1]));
+  w.innerHTML='<h2>Warum?</h2><p class="lead">Ordne jedem Schritt seine Begründung zu.</p><table>'+S.map((s,i)=>`<tr><td>${i+1}. ${s[0]}</td><td><select id="wy${i}"><option value="">– Begründung –</option>${reasons.map(r=>`<option>${r}</option>`).join('')}</select></td></tr>`).join('')+'</table><button class="btn2" id="wychk">Prüfen</button><div class="fb info" id="wyfb"></div><div id="wyh"></div>';
+  let a=0;$('#wychk').onclick=()=>{let ok=0;S.forEach((s,i)=>{const e=$('#wy'+i),g=e.value===s[1];e.style.borderColor=g?'var(--ok)':'var(--bad)';if(g)ok++});a++;const f=$('#wyfb');
+   if(ok===S.length||a>=3){if(ok<S.length)S.forEach((s,i)=>$('#wy'+i).value=s[1]);f.className='fb ok';f.textContent=ok===S.length?'Alle Begründungen stimmen!':'Hier sind die richtigen Zuordnungen.';
+    $('#wyh').innerHTML=heft('Zeichne den Ablauf als Flussdiagramm mit sieben Kästchen und Pfeilen. Schreibe neben jedes Kästchen in Stichworten, wozu der Schritt dient.','<p>Schneiden/Wiegen → Trocknen/Wiegen (Wassergehalt) → Kolben leer wiegen → Soxhlet-Extraktion → Destillation → Kolben trocknen → Wiegen/Berechnen. Begründungen wie in der Tabelle oben.</p>','abl')+next('sox');heftBind('abl');markDone('ablauf')}else{f.className='fb bad';f.textContent=`${ok} von ${S.length} richtig – rot markierte noch einmal prüfen.`}}}};
+
+R.sox=el=>{el.innerHTML='<div class="card"><h2>3 · Die Soxhlet-Apparatur bauen</h2><p class="lead">Setze die Apparatur von unten nach oben zusammen. Zwei Teile gehören nicht dazu.</p><div id="sb"></div></div><div class="card" id="soxq"></div>';sox.mount($('#sb'));
+ const q=$('#soxq');q.innerHTML='<h2>Verstanden?</h2>';let n=0;const fin=()=>{if(++n===3){q.insertAdjacentHTML('beforeend',heft('Beschreibe einen Durchgang in der Soxhlet-Apparatur in 5–6 Sätzen. Verwende: Heizhaube, Rundkolben, Dampfrohr, Rückflusskühler, Extraktionshülse, Heberrohr.','<p>Die Heizhaube erhitzt das Heptan im Rundkolben, bis es siedet. Der Heptan-Dampf steigt durch das Dampfrohr nach oben in den Rückflusskühler und kondensiert dort. Das flüssige, heiße Heptan tropft auf die Salami in der Extraktionshülse und löst das Fett. Der Extraktionsraum füllt sich mit der Fett-Heptan-Lösung. Erreicht die Lösung die Biegung des Heberrohrs, läuft der Extraktionsraum auf einmal in den Rundkolben leer. Dort verdampft nur das Heptan erneut – das Fett bleibt zurück, und ein neuer Durchgang beginnt mit fettfreiem Heptan.</p>','sox')+next('dest'));heftBind('sox')}};
+ mc(q,'Warum wird die Flüssigkeit im Extraktionsraum von Durchgang zu Durchgang heller?',['Das Heptan kühlt mit der Zeit ab.','In der Salami steckt immer weniger Fett – das frische Heptan löst immer weniger.','Das Fett bleibt im Kühler hängen.'],1,'Ist die Flüssigkeit farblos, ist die Extraktion praktisch vollständig.',fin);
+ mc(q,'Was wäre, wenn der Rand der Extraktionshülse tiefer läge als die Biegung des Heberrohrs?',['Nichts – die Höhe ist egal.','Das Heptan liefe oben über die Hülse; der obere Teil der Probe würde nicht von der Lösung umspült.','Der Heber würde nie leerlaufen.'],1,'Die Hülse muss höher sein als der höchste Flüssigkeitsstand, damit die Lösung durch die Probe läuft.',fin);
+ mc(q,'Warum braucht man beim Soxhlet nur wenig Heptan, obwohl viele Durchgänge stattfinden?',['Das Heptan wird immer wieder verdampft, kondensiert und erneut verwendet.','Heptan löst Fett so gut, dass ein Tropfen reicht.','Das Fett ersetzt nach und nach das Heptan.'],0,'Es ist ein Kreislauf: Dieselbe Heptanportion durchläuft die Apparatur immer wieder.',fin)};
+
+R.dest=el=>{el.innerHTML='<div class="card"><h2>4 · Die Destillationsapparatur bauen</h2><p class="lead">Nach dem Soxhlet ist das Fett im Rundkolben gelöst in viel Heptan. Baue eine Apparatur, die das Heptan abtrennt und auffängt. Drei Teile gehören nicht dazu.</p><div id="db"></div></div><div class="card" id="destq"></div>';dest.mount($('#db'));
+ const q=$('#destq');q.innerHTML='<h2>Profi-Fragen zum Thermometer und zum Kühler</h2>';let n=0;const fin=()=>{if(++n===3){q.insertAdjacentHTML('beforeend',heft('a) Erkläre den Unterschied zwischen Rückflusskühler und Liebigkühler (Einbau und Aufgabe). b) Skizziere den Temperaturverlauf am Thermometer während der Destillation (Zeit nach rechts, Temperatur nach oben) und beschrifte die Abschnitte.','<p>a) Der Rückflusskühler steht senkrecht: Das kondensierte Lösungsmittel tropft zurück in den Kolben bzw. auf die Probe (Soxhlet, Erhitzen ohne Verlust). Der Liebigkühler zeigt schräg nach unten: Das Kondensat fließt vom Kolben weg in die Vorlage (Destillation, Trennen).</p><p>b) Anstieg (Lösung wird erhitzt) → waagerechtes Plateau bei ca. 98 °C (Heptan geht über) → Abfall gegen Ende (kaum noch Heptan, kein Dampf mehr am Thermometer).</p>','dst')+next('rech'));heftBind('dst')}};
+ mc(q,'Das Thermometer zeigt lange Zeit konstant etwa 98 °C. Was bedeutet das?',['Die Heizhaube ist zu schwach eingestellt.','Gerade verdampft Heptan – 98 °C ist seine Siedetemperatur.','Das Fett beginnt zu sieden.'],1,'Solange ein Stoff siedet und übergeht, bleibt die Dampftemperatur bei seiner Siedetemperatur.',fin);
+ mc(q,'Gegen Ende sinkt die Temperatur am Thermometer, obwohl weiter geheizt wird. Warum?',['Das Heptan ist fast vollständig überdestilliert – es kommt kaum noch Dampf am Thermometer an.','Das Eisbad kühlt das Thermometer.','Das Fett kühlt den Kolben ab.'],0,'Spätestens jetzt wird die Heizhaube ausgeschaltet – nie bis zur Trockne destillieren!',fin);
+ mc(q,'Warum muss die Vorlage offen bleiben?',['Damit das Heptan verdunsten kann.','Beim Erhitzen dehnen sich Dampf und Luft aus – eine geschlossene Apparatur könnte platzen.','Damit man das Destillat riechen kann.'],1,'Eine Destillationsapparatur ist nie ganz dicht verschlossen.',fin)};
+
+R.rech=el=>{const r2=x=>Math.round(x*100)/100;const mS=r2(18+Math.random()*6),wW=0.30+Math.random()*0.08,wF=0.28+Math.random()*0.08;const mT=r2(mS*(1-wW)),mK=r2(108+Math.random()*15),mKF=r2(mK+mS*wF),mR=r2(mT-(mKF-mK)-0.12-Math.random()*0.15);
+ const W_=r2(mS-mT),F_=r2(mKF-mK);const ans={mw:W_,ww:W_/mS*100,mf:F_,wf:F_/mS*100,wt:F_/mT*100,kc:r2(mT-mR)};
+ el.innerHTML=`<div class="card"><h2>5 · Rechnen wie im Labor</h2><p class="lead">Eine Gruppe hat folgende Werte notiert (Beispieldaten – bei jedem Aufruf andere Zahlen).</p>
+ <table><tr><th>Messung</th><th>Masse</th></tr><tr><td>Salami, frisch</td><td>${mS.toFixed(2)} g</td></tr><tr><td>Salami nach dem Trocknen</td><td>${mT.toFixed(2)} g</td></tr><tr><td>Rundkolben leer (mit Siedesteinchen)</td><td>${mK.toFixed(2)} g</td></tr><tr><td>Rundkolben mit Fett (nach Destillation und Trocknen)</td><td>${mKF.toFixed(2)} g</td></tr><tr><td>Extraktionshülsen-Inhalt nach der Extraktion (trocken)</td><td>${mR.toFixed(2)} g</td></tr></table>
+ <p class="small">Ergebnisse mit Komma oder Punkt eingeben. Massen auf 0,01 g, Prozent auf eine Nachkommastelle.</p><div id="calc"></div><div id="rh"></div></div>`;
+ const Q=[['mw','Masse des Wassers m(Wasser)','g',0.02,'m(Wasser) = m(frisch) − m(getrocknet)'],['ww','Massenanteil Wasser w(Wasser)','%',0.15,'w(Wasser) = m(Wasser) / m(frisch) · 100 %'],['mf','Masse des Fetts m(Fett)','g',0.02,'m(Fett) = m(Kolben mit Fett) − m(Kolben leer)'],['wf','Massenanteil Fett w(Fett) bezogen auf die frische Salami','%',0.15,'w(Fett) = m(Fett) / m(frisch) · 100 %'],['wt','Fettanteil in der Trockenmasse','%',0.2,'w = m(Fett) / m(getrocknet) · 100 %'],['kc','Kontrolle: Fettmasse aus getrockneter Salami minus Rückstand','g',0.02,'m(Fett) ≈ m(getrocknet) − m(Rückstand)']];
+ const tries={};$('#calc').innerHTML=Q.map(q=>`<div class="row" style="margin:10px 0"><label style="flex:1 1 260px">${q[1]}</label><input type="text" inputmode="decimal" id="in_${q[0]}"> <span>${q[2]}</span><button class="btn2" data-k="${q[0]}">Prüfen</button></div><div class="fb info" id="f_${q[0]}" style="display:none"></div>`).join('')+'<div class="card" id="rq" style="display:none;margin-top:10px"></div>';
+ document.querySelectorAll('#calc .btn2').forEach(b=>b.onclick=()=>{const k=b.dataset.k,q=Q.find(x=>x[0]===k),v=parseFloat(norm($('#in_'+k).value)),f=$('#f_'+k);f.style.display='block';tries[k]=(tries[k]||0)+1;
+  if(!isNaN(v)&&Math.abs(v-ans[k])<=q[3]+1e-9){f.className='fb ok';f.innerHTML=`Richtig: ${ans[k].toFixed(k[0]==='m'||k==='kc'?2:1).replace('.',',')} ${q[2]}`;done['r_'+k]=1;check()}
+  else{f.className='fb bad';let m='Noch nicht. ';if(!isNaN(v)&&k==='wf'&&Math.abs(v-ans.wt)<0.3)m+='Du hast auf die getrocknete Salami bezogen – das Etikett bezieht sich auf die frische Wurst! ';if(!isNaN(v)&&k==='mf'&&Math.abs(v-mKF)<0.5)m+='Das ist die Masse des Kolbens mit Fett, nicht die des Fetts. ';
+   m+=tries[k]>=2?'Formel: '+q[4]:'Prüfe deinen Rechenweg.';if(tries[k]>=3)m+=` → Lösung: ${ans[k].toFixed(k[0]==='m'||k==='kc'?2:1).replace('.',',')} ${q[2]}`;f.innerHTML=m;if(tries[k]>=3){done['r_'+k]=1;check()}}});
+ let fin=false;function check(){if(fin||!Q.every(q=>done['r_'+q[0]]))return;fin=true;const rq=$('#rq');rq.style.display='block';rq.innerHTML='<h2>Und jetzt deuten</h2>';
+  mc(rq,`Die Kontrollrechnung ergibt ${ans.kc.toFixed(2).replace('.',',')} g, gewogen wurden aber nur ${ans.mf.toFixed(2).replace('.',',')} g Fett. Was ist die wahrscheinlichste Erklärung?`,['Die Waage ist kaputt.','Etwas Fett ist an Geräten (Petrischale, Hülse, Trichter) hängen geblieben oder nicht ganz extrahiert worden – es fehlt im Kolben.','Im Kolben ist noch Heptan.'],1,'Heptanreste würden die gewogene Fettmasse erhöhen, nicht verringern. Fehlendes Fett im Kolben erklärt den Unterschied.',()=>{
+   $('#rh').innerHTML=heft('Schreibe die Berechnung des Fettgehalts vollständig auf: Formel – Werte einsetzen – Ergebnis mit Einheit – Antwortsatz.',`<p>m(Fett) = m(Kolben mit Fett) − m(Kolben leer) = ${mKF.toFixed(2).replace('.',',')} g − ${mK.toFixed(2).replace('.',',')} g = ${ans.mf.toFixed(2).replace('.',',')} g</p><p>w(Fett) = m(Fett) / m(Salami) · 100 % = ${ans.mf.toFixed(2).replace('.',',')} g / ${mS.toFixed(2).replace('.',',')} g · 100 % ≈ ${ans.wf.toFixed(1).replace('.',',')} %</p><p>Antwort: Die Salami enthält etwa ${ans.wf.toFixed(0)} % Fett.</p>`,'rech')+next('fehl');heftBind('rech');markDone('rech')})}};
+
+R.fehl=el=>{const C=[['Im Kolben sind nach dem Trocknen noch Heptanreste.','h','Heptan wird als „Fett“ mitgewogen.'],['Die Siedesteinchen wurden erst nach dem Leerwiegen in den Kolben gegeben.','h','Ihre Masse zählt dann zum Fett.'],['Es liefen nur zwei Durchgänge im Soxhlet.','n','Es ist noch Fett in der Wurst geblieben.'],['Fettreste auf der Petrischale wurden nicht mit in die Hülse gegeben.','n','Dieses Fett fehlt im Kolben.'],['Die Salami wurde in grobe Stücke geschnitten.','n','Das Heptan erreicht nicht alles Fett.'],['Die Hülse hatte ein Loch, Wurstkrümel gelangten in den Kolben.','h','Die Krümel werden mitgewogen.'],['Es wurden 200 mL statt 150 mL Heptan eingefüllt.','k','Das Heptan wird ohnehin vollständig abgetrennt.'],['Ein Teil des Destillats (Heptan) ist verdunstet.','k','Das Destillat wird gar nicht gewogen.'],['Die Salami war vor der Extraktion nicht vollständig getrocknet.','n','Wasser hält das Heptan vom Fett fern – es wird weniger Fett extrahiert.'],['Der leere Kolben wurde mit fettigen Fingern angefasst, nachdem er gewogen wurde.','h','Fett von den Fingern wird mitgewogen (sehr kleiner Effekt).']];
+ const order=shuffle(C.map((_,i)=>i));const place={};let sel=null,errs=0;
+ el.innerHTML=`<div class="card"><h2>6 · Fehlerquellen: zu hoch oder zu niedrig?</h2><p class="lead">Wie wirkt sich der Fehler auf den berechneten <b>Fettgehalt</b> aus? Tippe eine Karte an, dann die passende Spalte.</p><div class="tray" id="cards" style="grid-template-columns:1fr"></div>
+ <div class="cols"><div class="col" data-c="h"><h4>⬆ Fettgehalt zu hoch</h4><div></div></div><div class="col" data-c="n"><h4>⬇ Fettgehalt zu niedrig</h4><div></div></div><div class="col" data-c="k"><h4>○ kein Einfluss</h4><div></div></div></div><div class="fb info" id="ffb">Wähle zuerst eine Karte.</div><div id="fh"></div></div>`;
+ const draw=()=>{$('#cards').innerHTML=order.filter(i=>place[i]===undefined).map(i=>`<button class="chip ${sel===i?'sel':''}" data-i="${i}">${C[i][0]}</button>`).join('');
+  document.querySelectorAll('#cards .chip').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;draw()});
+  document.querySelectorAll('.col').forEach(c=>{c.querySelector('div').innerHTML=Object.keys(place).filter(i=>place[i]===c.dataset.c).map(i=>`<div class="placed">${C[i][0]}<br><span class="small">${C[i][2]}</span></div>`).join('')})};
+ document.querySelectorAll('.col').forEach(c=>c.onclick=()=>{if(sel===null)return;const f=$('#ffb');if(C[sel][1]===c.dataset.c){place[sel]=c.dataset.c;f.className='fb ok';f.innerHTML='Richtig. '+C[sel][2];sel=null;draw();
+   if(Object.keys(place).length===C.length){f.innerHTML=`<b>Alle Karten sortiert</b> (${errs} Fehlversuche).`;$('#fh').innerHTML=heft('Wähle zwei Fehlerquellen (eine „zu hoch“, eine „zu niedrig“). Beschreibe jeweils, wie sie das Ergebnis verfälscht, und schlage eine Verbesserung vor.','<p>Beispiel 1: Heptanreste im Kolben → das Heptan wird als Fett mitgewogen, der Fettgehalt ist zu hoch. Verbesserung: Kolben lange genug im Trockenschrank trocknen und bis zur Massenkonstanz wiegen.</p><p>Beispiel 2: nur zwei Durchgänge → Fett bleibt in der Wurst, Fettgehalt zu niedrig. Verbesserung: so lange extrahieren, bis die Flüssigkeit im Extraktionsraum farblos ist.</p>','fehl')+next('text');heftBind('fehl');markDone('fehl')}}
+  else{errs++;f.className='fb bad';f.textContent=C[sel][1]==='k'?'Überlege: Wird dieser Stoff überhaupt gewogen?':(c.dataset.c==='k'?'Doch, das hat einen Einfluss – was landet zusätzlich im Kolben oder fehlt dort?':'Andersherum: Wird die gewogene Fettmasse dadurch größer oder kleiner?')}});draw()};
+
+R.text=el=>{const T=[{titel:'Erklärung A: So funktioniert die Soxhlet-Apparatur',s:['Im Rundkolben wird das Heptan mit der Heizhaube zum Sieden gebracht.','Der Dampf steigt durch das Heberrohr nach oben.','Im Rückflusskühler kondensiert das Heptan und tropft auf die Salami.','Dabei löst das Heptan das Fett aus der Wurst.','Wenn der Extraktionsraum voll ist, läuft die Lösung über das Heberrohr zurück in den Kolben.','Im Kolben verdampft das Fett zusammen mit dem Heptan erneut.'],f:[1,5],k:{1:'Der Dampf steigt durch das Dampfrohr, nicht durch das Heberrohr.',5:'Nur das Heptan verdampft – das Fett siedet erst weit über 200 °C und bleibt im Kolben.'}},
+  {titel:'Erklärung B: Das Heptan abdestillieren',s:['Der Rundkolben mit der Fett-Heptan-Lösung wird mit einem Gasbrenner erhitzt.','Bei 98 °C siedet das Heptan.','Die Thermometerkugel befindet sich auf Höhe des Seitenarms.','Der Heptan-Dampf kondensiert im senkrecht stehenden Liebigkühler.','Das flüssige Heptan wird in der Vorlage aufgefangen.','Im Kolben bleibt das Fett zurück.'],f:[0,3],k:{0:'Heptan ist leicht entzündlich – erhitzt wird mit der Heizhaube.',3:'Der Liebigkühler zeigt schräg nach unten, sonst liefe das Heptan zurück.'}}];
+ el.innerHTML='<div class="card"><h2>7 · Erklärtexte unter der Lupe</h2><p class="lead">In jedem Text stecken genau zwei fachliche Fehler. Tippe die falschen Sätze an und prüfe dann.</p><div id="txts"></div></div><div class="card" id="best" style="display:none"></div>';
+ let solved=0;T.forEach((t,ti)=>{const d=document.createElement('div');d.className='text';const mk=new Set();let at=0;
+  d.innerHTML=`<h3>${t.titel}</h3><p>${t.s.map((s,i)=>`<span class="sent" data-i="${i}">${s}</span>`).join(' ')}</p><button class="btn2">Prüfen</button><div class="fb info">0 Sätze markiert.</div>`;$('#txts').appendChild(d);
+  const fb=d.querySelector('.fb');d.querySelectorAll('.sent').forEach(sp=>sp.onclick=()=>{if(d.dataset.done)return;const i=+sp.dataset.i;mk.has(i)?mk.delete(i):mk.add(i);sp.classList.toggle('mark');fb.className='fb info';fb.textContent=mk.size+' Sätze markiert.'});
+  d.querySelector('button').onclick=()=>{if(d.dataset.done)return;at++;const right=t.f.filter(i=>mk.has(i)).length,wrong=[...mk].filter(i=>!t.f.includes(i)).length;
+   if(right===2&&wrong===0||at>=3){d.dataset.done=1;d.querySelectorAll('.sent').forEach(sp=>{const i=+sp.dataset.i;sp.classList.remove('mark');if(t.f.includes(i))sp.classList.add(mk.has(i)?'found':'miss')});fb.className='fb ok';fb.innerHTML=(right===2&&wrong===0?'Beide Fehler gefunden! ':'Hier sind die Fehler: ')+'<ul>'+t.f.map(i=>`<li>„${t.s[i]}“ → ${t.k[i]}</li>`).join('')+'</ul>';if(++solved===2)best()}
+   else{fb.className='fb bad';fb.textContent=`${right} Fehler richtig erkannt`+(wrong?`, ${wrong} richtige${wrong>1?'':'n'} Satz/Sätze fälschlich markiert`:'')+'. '+(at===2?'Tipp: Prüfe die Namen der Bauteile und was beim Sieden mit dem Fett passiert.':'Versuche es noch einmal.')}}});
+ function best(){const b=$('#best');b.style.display='block';b.innerHTML='<h2>Welche Erklärung ist am gelungensten?</h2><p class="lead">Frage: „Warum bleibt das Fett beim Destillieren im Rundkolben zurück?“</p>';
+  mc(b,'Drei Schüler antworten. Welche Antwort ist fachlich richtig und vollständig?',['Mia: „Das Fett ist zu schwer, deshalb bleibt es unten im Kolben.“','Ben: „Weil es eben im Kolben bleibt, wenn man destilliert.“','Lea: „Heptan siedet schon bei 98 °C und verdampft. Fett siedet erst bei viel höheren Temperaturen und verdampft deshalb nicht – es bleibt im Kolben.“'],2,'Lea begründet mit den unterschiedlichen Siedetemperaturen. Mia verwechselt Dichte mit Siedetemperatur, Ben wiederholt nur die Frage (Zirkelschluss).',()=>{
+   b.insertAdjacentHTML('beforeend',heft('Schreibe Erklärung A oder B fehlerfrei ins Heft ab – mit den korrigierten Sätzen.','<p><b>A:</b> … Der Dampf steigt durch das <u>Dampfrohr</u> nach oben. … Im Kolben verdampft <u>nur das Heptan</u> erneut, das Fett bleibt zurück.</p><p><b>B:</b> Der Rundkolben wird mit einer <u>Heizhaube</u> erhitzt. … Der Heptan-Dampf kondensiert im <u>schräg nach unten zeigenden</u> Liebigkühler. …</p>','text')+next('luecke'));heftBind('text');markDone('text')})}};
+
+R.luecke=el=>{const txt='Nach der Soxhlet-Extraktion befindet sich im Rundkolben eine Lösung aus Fett und {Heptan}. Um das Fett zu wiegen, wird das Heptan durch {Destillation} abgetrennt. Die {Heizhaube} erhitzt die Lösung. Bei {98 °C} siedet das Heptan; diese Temperatur zeigt das {Thermometer} auf Höhe des Seitenarms an. Der Dampf strömt in den {Liebigkühler} und {kondensiert} dort an der kalten Wand. Das flüssige Heptan läuft in die {Vorlage}. Das Fett {verdampft} nicht und bleibt als Rückstand im Kolben. Ein {Rückflusskühler} wäre hier falsch, denn mit ihm würde das Heptan zurück in den Kolben tropfen.';
+ const gaps=[];const html=txt.replace(/\{([^}]+)\}/g,(_,w)=>{gaps.push(w);return`<span class="gap" data-g="${gaps.length-1}">&nbsp;</span>`});
+ const bank=shuffle([...gaps,'schmilzt','Gasbrenner','Extraktion','100 °C']);const fill={};let act=0;
+ el.innerHTML=`<div class="card"><h2>8 · Lückentext: Das Heptan abdestillieren</h2><p class="lead">Tippe eine Lücke an und dann das passende Wort. Vier Wörter bleiben übrig.</p><div class="text" id="lt">${html}</div><div class="tray" id="bank"></div><button class="btn" id="ltchk">Prüfen</button><button class="btn2" id="ltclr">Leeren</button><div class="fb info" id="ltfb"></div><div id="lth"></div></div>`;
+ const draw=()=>{document.querySelectorAll('#lt .gap').forEach(g=>{const i=+g.dataset.g;g.innerHTML=fill[i]?esc(fill[i]):'&nbsp;';g.classList.toggle('filled',!!fill[i]);g.classList.toggle('act',i===act);g.onclick=()=>{if(fill[i]){delete fill[i]}act=i;draw()}});
+  const used=Object.values(fill);$('#bank').innerHTML=bank.map((w,k)=>`<button class="chip" data-k="${k}" ${used.includes(w)&&used.filter(x=>x===w).length>=bank.filter(x=>x===w).length?'disabled':''}>${esc(w)}</button>`).join('');
+  document.querySelectorAll('#bank .chip').forEach(b=>b.onclick=()=>{fill[act]=bank[+b.dataset.k];for(let j=1;j<=gaps.length;j++){const n=(act+j)%gaps.length;if(!fill[n]){act=n;break}}draw()})};draw();
+ let at=0;$('#ltclr').onclick=()=>{Object.keys(fill).forEach(k=>delete fill[k]);act=0;document.querySelectorAll('#lt .gap').forEach(g=>g.classList.remove('ok','no'));draw()};
+ $('#ltchk').onclick=()=>{at++;let ok=0;document.querySelectorAll('#lt .gap').forEach(g=>{const i=+g.dataset.g,r=fill[i]===gaps[i];g.classList.toggle('ok',r);g.classList.toggle('no',!r);if(r)ok++});const f=$('#ltfb');
+  if(ok===gaps.length||at>=3){if(ok<gaps.length){gaps.forEach((w,i)=>fill[i]=w);draw();document.querySelectorAll('#lt .gap').forEach(g=>g.classList.add('ok'))}f.className='fb ok';f.textContent=ok===gaps.length?'Alle Lücken richtig!':'Hier ist die Lösung. Lies den Text noch einmal in Ruhe.';
+   $('#lth').innerHTML=heft('Schreibe einen ebenso kurzen Lückentext-Absatz selbst – aber über die <b>Soxhlet-Extraktion</b> – und lass deinen Nachbarn die Lücken füllen. (Mindestens 6 Fachbegriffe.)','<p>Beispiel: Die {Heizhaube} erhitzt das {Heptan} im Rundkolben. Der Dampf steigt durch das {Dampfrohr} in den {Rückflusskühler} und {kondensiert}. Das Heptan tropft auf die Salami in der {Extraktionshülse} und löst das {Fett}. Erreicht die Lösung die Biegung des {Heberrohrs}, läuft sie zurück in den Kolben.</p>','lue')+next('ende');heftBind('lue');markDone('luecke')}
+  else{f.className='fb bad';f.textContent=`${ok} von ${gaps.length} richtig. Rot markierte Lücken noch einmal prüfen (antippen leert sie).`}}};
+
+R.ende=el=>{const st=ST.filter(s=>!['start','ende'].includes(s.id));const n=st.filter(s=>done[s.id]).length;
+ el.innerHTML=`<div class="card"><h2>Abschluss</h2><p>Du hast <b>${n} von ${st.length}</b> Stationen abgeschlossen.</p><div class="bar"><div style="width:${n/st.length*100}%"></div></div>
+ <ul class="check">${st.map(s=>`<li>${done[s.id]?'✅':'⬜'} <a href="#" onclick="go('${s.id}');return false">${s.t}</a></li>`).join('')}</ul>
+ <h3>Selbsteinschätzung für die Kursarbeit</h3><p class="lead">Kreuze ehrlich an – was du nicht sicher kannst, wiederholst du gezielt.</p>
+ <ul class="check">${['Ich kann erklären, warum Heptan das Extraktionsmittel ist.','Ich kann die Schritte der Fettbestimmung in der richtigen Reihenfolge nennen und begründen.','Ich kann die Soxhlet-Apparatur zeichnen, beschriften und einen Durchgang erklären.','Ich kann Rückflusskühler und Liebigkühler unterscheiden.','Ich kann Wasser- und Fettgehalt berechnen (Formel, Einsetzen, Ergebnis).','Ich kann bei einer Fehlerquelle sagen, ob das Ergebnis zu hoch oder zu niedrig wird.'].map((t,i)=>`<li><label><input type="checkbox" style="width:20px;height:20px;vertical-align:middle"> ${t}</label></li>`).join('')}</ul>
+ ${heft('Abschlussaufgabe: Erkläre in einem zusammenhängenden Text (8–10 Sätze), wie man den Fettgehalt einer Salami bestimmt – vom Schneiden bis zur Berechnung. Begründe jeden Schritt.','<p>Die Salami wird in dünne Streifen geschnitten und gewogen. Anschließend wird sie bei 70 °C getrocknet; aus der Massenabnahme ergibt sich der Wassergehalt. Das Trocknen ist nötig, weil Wasser das Heptan vom Fett fernhält. Der leere Rundkolben wird mit Siedesteinchen gewogen. In der Soxhlet-Apparatur tropft immer wieder frisches, heißes Heptan auf die getrocknete Salami und löst das Fett; über das Heberrohr gelangt die Lösung in den Kolben. Danach wird das Heptan abdestilliert: Es siedet bei 98 °C, kondensiert im schräg stehenden Liebigkühler und wird aufgefangen. Das Fett bleibt im Kolben zurück. Nach dem Trocknen im Trockenschrank wird der Kolben gewogen. Die Masse des Fetts ist die Differenz zum leeren Kolben, der Fettgehalt ergibt sich aus m(Fett) geteilt durch m(frische Salami) mal 100 %.</p>','ende')}</div>`;heftBind('ende')};
+
+nav();go('start');requestAnimationFrame(loop);
+</script>
+</body>
+</html>
