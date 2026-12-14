@@ -292,7 +292,17 @@ block(-5.1,-2.65,-4.1,2.65);
 hot('notaus_platz',notaus(-4.53,1.28,-0.7,Math.PI/2));
 hot('notaus_platz',notaus(-4.53,1.28,2.0,Math.PI/2));
 const pse=tex(512,300,(g,w,h)=>{g.fillStyle='#fffdf6';g.fillRect(0,0,w,h);g.fillStyle='#c0392b';g.font='bold 22px sans-serif';g.fillText('Periodensystem der Elemente',110,28);for(let r=0;r<7;r++)for(let c=0;c<18;c++){if(r===0&&c>0&&c<17)continue;if(r<3&&c>1&&c<12)continue;g.fillStyle=c<2?'#b9d4ef':c>11?'#f3d58b':'#efe6c6';g.fillRect(10+c*27.5,40+r*30,25,27);}for(let r=0;r<2;r++)for(let c=0;c<14;c++){g.fillStyle='#efe6c6';g.fillRect(90+c*27.5,262+r*0,25,26);}});
-// Regal über der Laborzeile (statt Periodensystem, damit die Abzüge sichtbar bleiben)
+// Periodensystem: aufgerollt an der Decke, mit Zugschnur herunterziehen
+const pseG=new THREE.Group();scene.add(pseG);
+const pseBox=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.12,2.8),mat(0xf4f5f6));pseBox.position.set(-4.3,2.86,0);pseG.add(pseBox);
+const pseCord=new THREE.Mesh(new THREE.CylinderGeometry(0.006,0.006,0.9,6),mat(0xdddddd));pseCord.position.set(-4.24,2.36,0);pseG.add(pseCord);
+const pseGrip=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.09,0.06),mat(0xffffff));pseGrip.position.set(-4.24,1.88,0);pseG.add(pseGrip);
+const pseGeo=new THREE.PlaneGeometry(2.4,1.4);pseGeo.translate(0,-0.7,0);
+const pseMap=new THREE.Mesh(pseGeo,new THREE.MeshLambertMaterial({map:pse,side:THREE.DoubleSide}));pseMap.position.set(-4.21,2.8,0);pseMap.rotation.y=Math.PI/2;pseMap.scale.y=0.001;pseG.add(pseMap);
+pse.repeat.y=0.001;pse.offset.y=0.999;
+hot('pse',pseG);
+let pseS=0.001,pseT=0.001;
+// Regal über der Laborzeile
 box(0.42,0.03,5.2,0xdfe9ee,-4.6,2.05,0);
 cyl(0.11,0.09,0.22,0x6aa3c4,-4.6,1.66,-0.6);cyl(0.11,0.09,0.22,0x6aa3c4,-4.6,2.08,1.2);
 cyl(0.05,0.05,0.24,0x3fae5a,-4.6,1.66,-2.0);cyl(0.05,0.05,0.24,0xf2d24b,-4.6,2.08,2.0);cyl(0.05,0.05,0.24,0x3fae5a,-4.6,2.08,-1.8);
@@ -382,7 +392,7 @@ cv.addEventListener('pointerup',e=>{if(!drag)return;const moved=Math.hypot(e.cli
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 function hitAt(cx,cy){const r=cv.getBoundingClientRect();ndc.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);const hs=ray.intersectObjects(scene.children,true);for(const h of hs){if(h.object.userData.hid&&(h.object.userData.hid!=='prof'||prof.visible))return {id:h.object.userData.hid,d:h.distance,p:h.point};if(h.object.material&&h.object.material.visible!==false&&!(h.object.material.transparent&&h.object.material.opacity<0.6))return null;}return null;}
 const tip=document.getElementById('tip');
-function hover(e){if(mode!=='erkunden'||e.pointerType==='touch'){tip.style.display='none';return;}const h=hitAt(e.clientX,e.clientY);if(h&&h.id!=='prof'&&INFO[h.id]){tip.textContent=INFO[h.id].name;tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+10)+'px';tip.style.display='block';cv.style.cursor='pointer';}else{tip.style.display='none';cv.style.cursor='grab';}}
+function hover(e){if(mode!=='erkunden'||e.pointerType==='touch'){tip.style.display='none';return;}const h=hitAt(e.clientX,e.clientY);if(h&&h.id==='pse'){tip.textContent=pseT>0.5?'Periodensystem hochrollen':'Periodensystem herunterziehen';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+10)+'px';tip.style.display='block';cv.style.cursor='pointer';}else if(h&&h.id!=='prof'&&INFO[h.id]){tip.textContent=INFO[h.id].name;tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+10)+'px';tip.style.display='block';cv.style.cursor='pointer';}else{tip.style.display='none';cv.style.cursor='grab';}}
 
 /* Hervorheben */
 let glowIds=[];
@@ -422,6 +432,7 @@ function renderHelp(){panel.innerHTML=`<h2>So funktioniert’s</h2><p><b>Bewegen
 
 function pick(cx,cy){const h=hitAt(cx,cy);if(!h)return;const id=h.id;
   if(id==='prof'){meetProf();return;}
+  if(id==='pse'){pseT=pseT>0.5?0.001:1;return;}
   if(mode==='erkunden'){if(id==='fenster')return;if(!near(h.p,4.5)){toast('Geh etwas näher heran.');return;}const first=!found.has(id);found.add(id);openCard(infoHtml(id,first?`<div class="fb ok">Gefunden! ${found.size}/${EXPLORE.length}</div>`:''));renderExplore();return;}
   if(mode==='suche'&&S&&S.i<S.list.length){const want=S.list[S.i];if(id===want){if(!near(h.p,3.5)){renderSearch('<div class="fb no">Richtig – aber geh näher heran und klicke nochmal.</div>');return;}S.i++;S.tries=0;glow([]);renderSearch('<div class="fb ok">✓ Gefunden!</div>');}else{S.err++;S.tries++;let m=`<div class="fb no">Das ist: ${INFO[id]?INFO[id].name:'etwas anderes'}. ${QUIPS[S.err%QUIPS.length]}</div>`;if(S.tries>=2){glow([want]);m+='<p class="mut">Tipp: Das Gesuchte blinkt jetzt gelb.</p>';}renderSearch(m);}return;}
   if(mode==='notfall'&&N&&N.phase==='click'){const sc=SCEN[N.i];if(!sc)return;
@@ -470,6 +481,7 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
   if(prof.visible){prof.position.y=0.02*Math.sin(t*2);steam.forEach((s,i)=>{const ph=(t*0.6+i/6)%1;s.position.set(0.3+0.03*Math.sin(t*3+i),1.3+ph*0.4,0.47);s.material.opacity=0.6*(1-ph);s.scale.setScalar(0.6+ph*1.4);});
     if(!profFound&&!profDone&&Math.hypot(prof.position.x-pos.x,prof.position.z-pos.z)<1.7&&modal.style.display!=='flex')meetProf();}
   if(puffT>0){puffT-=dt*1.5;prof.scale.setScalar(1+Math.max(0,puffT)*0.15);}
+  if(Math.abs(pseT-pseS)>0.001){pseS+=(pseT-pseS)*0.08;pseMap.scale.y=pseS;pse.repeat.y=pseS;pse.offset.y=1-pseS;pseCord.position.y=2.36-1.25*pseS;pseGrip.position.y=1.88-1.25*pseS;}
   renderer.render(scene,camera);drawMap();requestAnimationFrame(loop);}
 setMode('erkunden');
 openCard(`<h3>Willkommen im Chemieraum!</h3><p>Bevor hier experimentiert wird, musst du wissen, wo die Sicherheitseinrichtungen sind und was man im Notfall tut.</p><ul><li><b>Bewegen:</b> Pfeiltasten / W A S D oder die Knöpfe unten rechts</li><li><b>Umschauen:</b> ziehen mit Maus oder Finger</li><li><b>Anklicken:</b> kurz klicken oder tippen</li></ul><p>Oben wählst du: <b>Erkunden</b>, <b>Suchauftrag</b> oder <b>Notfall!</b></p><p class="mut">Gerüchten zufolge treibt sich hier auch ein gewisser Prof. Jaschkenstein herum …</p><p><button class="btn" onclick="closeCard()">Los geht’s</button></p>`);
