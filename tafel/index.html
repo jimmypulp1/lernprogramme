@@ -52,7 +52,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 
 .amp i.y.on{background:#ffcc00;box-shadow:0 0 30px #ffcc00}
 .amp i.g.on{background:#34c759;box-shadow:0 0 30px #34c759}
 #aBody{flex-direction:row;gap:5cqw}
-.actl{display:flex;flex-direction:column;gap:8px;align-items:stretch;font-size:13px;max-width:55%}
+.actl{display:flex;flex-direction:column;gap:6px;align-items:stretch;font-size:13px;max-width:42%;overflow:auto;max-height:100%}
 .actl input{width:100%;accent-color:#2e7d4f;height:28px}
 #alev{height:8px;background:#e5d8c2;border-radius:4px;overflow:hidden;position:relative}
 #alev i{display:block;height:100%;width:0;background:#2e7d4f}
@@ -143,14 +143,63 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 
   <label>Lautstärke <input type="range" id="sndVol" min="0" max="100" value="80"></label>
  </div>
 </div>
-<div class="pan" id="pAmp" style="left:24px;top:220px;width:360px;height:300px">
+<style>
+#pAmp .pb{gap:3cqw}
+.vol{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;height:100%;justify-content:center}
+.vol svg{width:100%;max-width:220px;flex:1;min-height:0}
+.vol .vc{font:700 15px system-ui,sans-serif}
+#vGreen{width:90%;max-width:200px;height:8px;background:#e5d8c2;border-radius:4px;overflow:hidden}
+#vGreen i{display:block;height:100%;width:0;background:#34c759}
+#vInfo{font-size:12px;color:#6b5a45;text-align:center}
+#vLava{transform-box:fill-box;transform-origin:50% 100%;transition:transform 1s ease}
+.smoke{opacity:0}
+.lv2 .smoke,.lv3 .smoke{animation:smk 3s infinite}
+.smoke:nth-of-type(2){animation-delay:1s!important}.smoke:nth-of-type(3){animation-delay:2s!important}
+@keyframes smk{0%{opacity:0;transform:translate(0,0) scale(.6)}30%{opacity:.7}100%{opacity:0;transform:translate(10px,-40px) scale(1.5)}}
+.blob{opacity:0}
+.lv3 .blob{animation:blob 1.4s infinite ease-out}
+.lv3 .blob:nth-of-type(2){animation-delay:.3s}.lv3 .blob:nth-of-type(3){animation-delay:.6s}.lv3 .blob:nth-of-type(4){animation-delay:.9s}
+@keyframes blob{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),-60px)}}
+.flow{opacity:0;transition:opacity 1s}.lv3 .flow{opacity:1}
+.ampPause{position:relative}
+.ampPause::after{content:"Pause";position:absolute;inset:auto 0 -22px;text-align:center;font:700 13px system-ui,sans-serif;color:#c77c00}
+.ampPause i{opacity:.35}
+.vrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.actl .vrow input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:#2e7d4f}
+.vrow input[type=number]{width:52px;height:32px;font-size:15px;border-radius:6px;border:1px solid #cbb89a;text-align:center}
+.actl .vrow button{height:36px;min-width:40px;background:#efe3cf}
+.actl button.on{background:#ffd23f!important}
+</style>
+<div class="pan" id="pAmp" style="left:24px;top:220px;width:680px;height:400px">
  <header><span>Lautstärke-Ampel</span><button data-close aria-label="Schließen">×</button></header>
  <div class="pb" id="aBody">
   <div class="amp"><i class="r"></i><i class="y"></i><i class="g on"></i></div>
+  <div class="vol" id="vWrap">
+   <svg viewBox="0 0 160 160" aria-label="Vulkan">
+    <defs><clipPath id="vClip"><path d="M14 152 L64 46 L96 46 L146 152Z"/></clipPath>
+     <linearGradient id="vLg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a00"/><stop offset="1" stop-color="#ffd23f"/></linearGradient></defs>
+    <circle class="smoke" cx="80" cy="36" r="10" fill="#9e9e9e"/><circle class="smoke" cx="72" cy="38" r="8" fill="#bdbdbd"/><circle class="smoke" cx="88" cy="38" r="9" fill="#a8a8a8"/>
+    <circle class="blob" cx="80" cy="44" r="5" fill="#ff5722" style="--dx:-26px"/><circle class="blob" cx="80" cy="44" r="4" fill="#ffb300" style="--dx:22px"/><circle class="blob" cx="80" cy="44" r="5" fill="#ff7a00" style="--dx:-8px"/><circle class="blob" cx="80" cy="44" r="3" fill="#ffd23f" style="--dx:34px"/>
+    <path d="M14 152 L64 46 L96 46 L146 152Z" fill="#6d4c41"/>
+    <g clip-path="url(#vClip)"><rect id="vLava" x="0" y="46" width="160" height="106" fill="url(#vLg)" transform="scale(1 0)"/></g>
+    <path d="M14 152 L64 46 L96 46 L146 152Z" fill="none" stroke="#4e342e" stroke-width="3"/>
+    <path class="flow" d="M66 46 Q58 80 50 110 Q46 130 40 150" stroke="#ff5722" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path class="flow" d="M94 46 Q104 85 112 115 Q118 135 124 150" stroke="#ff7a00" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M20 152 L140 152" stroke="#4e342e" stroke-width="3"/>
+   </svg>
+   <div class="vc" id="vCount">0 / 3</div>
+   <div id="vGreen"><i></i></div>
+   <div id="vInfo">Mikrofon starten, dann wird gezählt.</div>
+  </div>
   <div class="actl">
    <button id="aGo" class="go" style="background:#2e7d4f;color:#fff;height:40px;border-radius:9px">Mikrofon starten</button>
    <label>Empfindlichkeit<input type="range" id="aSens" min="1" max="100" value="50"></label>
    <div id="alev"><i></i><b></b><b></b></div>
+   <button id="vPause" title="Zählen anhalten, z. B. in der Pause">Pause: darf laut sein</button>
+   <div class="vrow"><button id="vMinus" aria-label="Stufe weniger">−1</button><button id="vPlus" aria-label="Stufe mehr">+1</button><button id="vReset">Zurücksetzen</button></div>
+   <div class="vrow">Rot <input type="number" id="vRed" min="1" max="30" value="3"> s → +1</div>
+   <div class="vrow">Grün <input type="number" id="vGrn" min="1" max="60" value="5"> min → −1</div>
+   <label class="vrow"><input type="checkbox" id="vSnd"> Ton bei +1</label>
    <div id="amsg">Der Ton wird nur im Browser ausgewertet, nicht aufgenommen oder verschickt.</div>
   </div>
  </div>
@@ -568,6 +617,7 @@ function ampLoop(){
  const rank={g:0,y:1,r:2};
  if(rank[want]>=rank[aState]){if(want!==aState)setLamp(want);aHold=now+(want==='r'?2500:1200)}
  else if(now>aHold)setLamp(want);
+ vTick(now,want);
  aRaf=requestAnimationFrame(ampLoop);
 }
 async function startMic(){
@@ -587,6 +637,7 @@ function stopMic(){
  cancelAnimationFrame(aRaf);if(mic)mic.getTracks().forEach(t=>t.stop());mic=null;
  $('aGo').textContent='Mikrofon starten';$('aGo').style.background='#2e7d4f';
  document.querySelector('#alev i').style.width='0';setLamp('g');
+ $('amsg').textContent='Der Ton wird nur im Browser ausgewertet, nicht aufgenommen oder verschickt.';if($('vInfo'))$('vInfo').textContent='Mikrofon aus: Es wird nicht gezählt.';
 }
 $('aGo').onclick=()=>mic?stopMic():startMic();
 $('aSens').addEventListener('input',()=>{if(!mic){const [ty,tr]=thresholds();const bs=document.querySelectorAll('#alev b');bs[0].style.left=ty+'%';bs[1].style.left=tr+'%'}});
@@ -788,6 +839,34 @@ const _tpS=togglePanel;togglePanel=function(id,force){
   sb.innerHTML=shapes.find(b=>b.dataset.t===lastShape).innerHTML;sb.classList.toggle('on',isShape);
   wb.innerHTML=widths[wi].innerHTML;};
 }
+/* ===== Vulkan zur Lautstärke-Ampel ===== */
+const VMAX=3;let vLevel=0,vRedAcc=0,vRedGap=0,vLock=false,vGreenAcc=0,vPaused=false,vLast=0;
+function vShow(){
+ $('vLava').setAttribute('transform',`scale(1 ${vLevel/VMAX})`);
+ $('vWrap').className='vol lv'+vLevel;
+ $('vCount').textContent=vLevel>=VMAX?'Ausbruch! 3 / 3':`${vLevel} / ${VMAX}`;
+}
+function vSet(n,snd){const old=vLevel;vLevel=Math.max(0,Math.min(VMAX,n));vShow();
+ if(snd&&vLevel>old&&$('vSnd').checked&&typeof SND!=='undefined'){const a=sndCtx();if(a)SND[vLevel>=VMAX?'zonk':'falsch'](a,a.currentTime+.02)}}
+function vTick(now,raw){
+ const dt=vLast?Math.min(200,now-vLast):0;vLast=now;
+ const redMs=Math.max(1,+$('vRed').value||3)*1000,grnMs=Math.max(1,+$('vGrn').value||5)*60000;
+ if(vPaused){$('vInfo').textContent='Pause: Es wird nicht gezählt.';return}
+ // Rot: zählt, wenn der Pegel insgesamt so lange im roten Bereich ist (kurze Lücken < 0,7 s erlaubt)
+ if(raw==='r'){vRedAcc+=dt;vRedGap=0}else{vRedGap+=dt;if(vRedGap>700){vRedAcc=0;if(aState!=='r')vLock=false}}
+ if(!vLock&&vRedAcc>=redMs){vLock=true;vRedAcc=0;vGreenAcc=0;vSet(vLevel+1,true)}
+ // Grün: läuft bei Grün, hält bei Gelb an, startet bei Rot neu
+ if(aState==='g'&&vLevel>0)vGreenAcc+=dt;else if(aState==='r')vGreenAcc=0;
+ if(vLevel>0&&vGreenAcc>=grnMs){vGreenAcc=0;vSet(vLevel-1)}
+ const left=Math.max(0,grnMs-vGreenAcc),m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
+ document.querySelector('#vGreen i').style.width=(vLevel?100*vGreenAcc/grnMs:0)+'%';
+ $('vInfo').textContent=vLevel?`Noch ${m}:${String(s).padStart(2,'0')} min Grün, dann −1`:'Alles ruhig.';
+}
+$('vPause').onclick=()=>{vPaused=!vPaused;$('vPause').classList.toggle('on',vPaused);$('vPause').textContent=vPaused?'Pause beenden':'Pause: darf laut sein';
+ document.querySelector('.amp').classList.toggle('ampPause',vPaused);vRedAcc=0;vLock=false;if(!vPaused)vLast=0};
+$('vPlus').onclick=()=>vSet(vLevel+1,true);$('vMinus').onclick=()=>{vSet(vLevel-1);vGreenAcc=0};
+$('vReset').onclick=()=>{vSet(0);vGreenAcc=0;vRedAcc=0};
+vShow();
 /* ===== Aufgeräumte Leiste ===== */
 {
  const bar=$('bar'),more=$('more');
