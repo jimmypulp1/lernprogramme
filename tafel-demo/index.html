@@ -120,13 +120,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 
 <div id="spot"></div>
 <div id="rollo"><div class="grip">↕ Rollo</div></div>
 
-<div class="pan open" id="pIntro" style="left:24px;top:24px;width:420px;height:470px">
+<div class="pan open" id="pIntro" style="left:24px;top:24px;width:420px;height:650px">
  <header><span>Demo-Tafel</span><button data-close aria-label="Schließen">×</button></header>
  <div class="pb col">
   <h2>Was eine HTML-Tafel alles kann</h2>
   <p>Alles läuft direkt im Browser, ohne Konto, ohne Datenspeicherung. Antippen zum Ausprobieren:</p>
   <button class="feat" data-demo="pMol"><em>⚛</em><span><b>3D-Molekül</b>Mit dem Finger drehen, Kugel-Stab oder Kalotte</span></button>
   <button class="feat" data-demo="pTeil"><em>🌡</em><span><b>Teilchenmodell</b>Temperatur hoch: fest → flüssig → gasförmig</span></button>
+  <button class="feat" data-demo="pReak"><em>⇄</em><span><b>Reaktionsablauf</b>Elektrophile Addition Schritt für Schritt animiert</span></button>
+  <button class="feat" data-demo="pSnd"><em>♪</em><span><b>Sounds</b>Applaus, Tusch, Zonk, Peitsche …</span></button>
   <button class="feat" data-demo="laser"><em>✦</em><span><b>Laserstift</b>Zeigt kurz auf etwas und verblasst von selbst</span></button>
   <button class="feat" data-demo="spot"><em>◉</em><span><b>Spotlight</b>Alles dunkel, nur ein Lichtkegel folgt dem Stift</span></button>
   <button class="feat" data-demo="rollo"><em>▤</em><span><b>Tafel-Rollo</b>Tafelbild Schritt für Schritt aufdecken</span></button>
@@ -145,12 +147,79 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 
  </div>
 </div>
 
+<style>
+#reakSvg{flex:1;min-height:0;width:100%;background:#fff;border-radius:8px}
+#reakCap{font-size:15px;min-height:3.2em;text-align:center;max-width:95%}
+#reakCap b{display:block;font-size:17px}
+#reakDots{display:flex;gap:6px;justify-content:center}
+#reakDots i{width:10px;height:10px;border-radius:50%;background:#d8c8ad}
+#reakDots i.on{background:#2e7d4f}
+.arw{fill:none;stroke:#d62828;stroke-width:2.6;stroke-dasharray:400;stroke-dashoffset:400;animation:arw .9s .3s forwards}
+@keyframes arw{to{stroke-dashoffset:0}}
+</style>
+<div class="pan" id="pReak" style="left:470px;top:24px;width:620px;height:520px">
+ <header><span>Reaktionsablauf: Elektrophile Addition</span><button data-close aria-label="Schließen">×</button></header>
+ <div class="pb col">
+  <svg id="reakSvg" viewBox="0 0 640 380" aria-label="Animation der elektrophilen Addition von Brom an Ethen">
+   <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#d62828"/></marker></defs>
+   <g id="rBonds"></g><g id="rArrows"></g><g id="rAtoms"></g><g id="rLabels"></g>
+  </svg>
+  <div id="reakDots"></div>
+  <div id="reakCap"></div>
+  <div class="row"><button id="rPrev">◀ Zurück</button><button id="rPlay" class="go">▶ Abspielen</button><button id="rNext">Weiter ▶</button></div>
+ </div>
+</div>
 <div class="pan" id="pTeil" style="left:470px;top:24px;width:440px;height:420px">
  <header><span>Teilchenmodell</span><button data-close aria-label="Schließen">×</button></header>
  <div class="pb col">
   <div class="state" id="tState">fest</div>
   <div class="cv"><canvas id="teilCv"></canvas></div>
   <label style="font-size:13px">Temperatur<input type="range" id="tTemp" min="0" max="100" value="8" style="width:100%"></label>
+ </div>
+</div>
+<style>
+#pPSE .pb{gap:6px;padding:6px 8px 8px}
+#pseGrid{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:repeat(18,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr)) .35fr repeat(2,minmax(0,1fr));gap:2px}
+.el{border:0;border-radius:3px;padding:0;height:auto;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-family:system-ui,sans-serif;color:#1d1d1d;cursor:pointer;transition:opacity .2s,transform .1s}
+.el b{font-size:min(2.1cqw,4.2cqh);font-weight:700}
+.el small{font-size:min(1.05cqw,2.1cqh);opacity:.75}
+.el.sel{outline:3px solid #1d1d1d;transform:scale(1.15);z-index:2;position:relative}
+.el.dim{opacity:.18}
+.el.ph{background:#eee!important;font-size:min(1cqw,2cqh);cursor:default}
+#pseLeg{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+#pseLeg button{height:28px;min-width:0;padding:0 8px;font:600 12px system-ui,sans-serif;border-radius:14px;color:#1d1d1d}
+#pseLeg button.off{opacity:.35}
+#pseInfo{display:flex;gap:14px;align-items:center;width:100%;min-height:118px;font-size:14px;text-align:left}
+#pseBig{flex:none;width:96px;height:106px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;color:#1d1d1d}
+#pseBig b{font-size:40px}#pseBig small{font-size:13px}
+#pseFacts{flex:1;display:grid;grid-template-columns:auto 1fr;gap:1px 10px;font-size:13.5px}
+#pseFacts dt{color:#6b5a45}#pseFacts dd{margin:0;font-weight:600}
+#pseBohr{flex:none;width:118px;height:118px}
+#pSnd .pb{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));align-content:start;gap:8px;padding:10px}
+#pSnd .pb button{height:min(64px,22cqh);font:700 16px system-ui,sans-serif;border-radius:12px;background:var(--c);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+#pSnd .pb button:active{transform:scale(.95)}
+#pSnd label{grid-column:1/-1;font-size:13px;display:flex;align-items:center;gap:8px}
+#pSnd input{flex:1;accent-color:#2e7d4f;height:28px}
+</style>
+<div class="pan" id="pPSE" style="left:24px;top:24px;width:860px;height:600px">
+ <header><span>Periodensystem</span><button data-close aria-label="Schließen">×</button></header>
+ <div class="pb">
+  <div id="pseLeg"></div>
+  <div id="pseGrid"></div>
+  <div id="pseInfo"><div style="color:#6b5a45">Element antippen für Details und Schalenmodell.</div></div>
+ </div>
+</div>
+<div class="pan" id="pSnd" style="left:24px;top:24px;width:420px;height:290px">
+ <header><span>Sounds</span><button data-close aria-label="Schließen">×</button></header>
+ <div class="pb">
+  <button data-snd="applaus" style="--c:#2e7d4f">Applaus</button>
+  <button data-snd="richtig" style="--c:#1e88e5">Richtig</button>
+  <button data-snd="tusch" style="--c:#c77c00">Tusch</button>
+  <button data-snd="trommel" style="--c:#6d4c41">Trommelwirbel</button>
+  <button data-snd="zonk" style="--c:#8e24aa">Zonk</button>
+  <button data-snd="falsch" style="--c:#d62828">Falsch</button>
+  <button data-snd="peitsche" style="--c:#37474f">Peitsche</button>
+  <label>Lautstärke <input type="range" id="sndVol" min="0" max="100" value="80"></label>
  </div>
 </div>
 <div class="pan" id="pAmp" style="left:24px;top:220px;width:360px;height:300px">
@@ -216,6 +285,8 @@ select{font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;height:44px;b
     <button id="konfBtn" title="Konfetti" aria-label="Konfetti"><svg viewBox="0 0 24 24"><path d="M3 21 8 8l8 8z"/><path d="M14 4l1 2M19 3l-1 3M20 9l-3 1M12 8l2-2"/></svg></button>
   </div>
   <div class="grp" id="gextra">
+    <button data-p="pPSE" title="Periodensystem" aria-label="Periodensystem"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="4" height="4"/><rect x="18" y="4" width="4" height="4"/><rect x="2" y="9" width="4" height="4"/><rect x="7" y="9" width="4" height="4"/><rect x="13" y="9" width="4" height="4"/><rect x="18" y="9" width="4" height="4"/><rect x="6" y="16" width="12" height="4"/></svg></button>
+    <button data-p="pSnd" title="Sounds" aria-label="Sounds"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button>
     <button data-p="pClock" title="Uhr" aria-label="Uhr"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
     <button data-p="pTimer" title="Timer" aria-label="Timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4M12 2v3"/></svg></button>
     <button data-p="pRand" title="Zufallszahl" aria-label="Zufallszahl"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></svg></button>
@@ -714,7 +785,7 @@ $('pIntro').addEventListener('click',e=>{
  else if(d==='spot')$('spotBtn').click();
  else if(d==='rollo')$('rolloBtn').click();
  else if(d==='konfetti')konfetti();
- else{const other=d==='pMol'?'pTeil':'pMol';if($(other).classList.contains('open'))togglePanel(other,false);togglePanel(d,true)}
+ else{['pMol','pTeil','pReak'].forEach(o=>{if(o!==d&&d!=='pSnd'&&$(o).classList.contains('open'))togglePanel(o,false)});togglePanel(d,true)}
 });
 
 /* ---- Teilchenmodell ---- */
@@ -819,6 +890,71 @@ $('molSel').onchange=()=>molBuild();
 $('molMode').onclick=()=>{space=!space;$('molMode').textContent=space?'Kugel-Stab-Modell':'Kalottenmodell';molBuild()};
 $('molSpin').onclick=()=>{spin=!spin;$('molSpin').classList.toggle('on',spin);$('molSpin').textContent=spin?'Dreht':'Steht'};
 
+
+/* ---- Reaktionsablauf: Brom + Ethen ---- */
+const AT={C1:['C',16,'#333','#fff'],C2:['C',16,'#333','#fff'],H1:['H',11,'#f4f4f4','#333'],H2:['H',11,'#f4f4f4','#333'],H3:['H',11,'#f4f4f4','#333'],H4:['H',11,'#f4f4f4','#333'],Ba:['Br',20,'#8d3b1f','#fff'],Bb:['Br',20,'#8d3b1f','#fff']};
+const S0={C1:[280,250],C2:[360,250],H1:[238,212],H2:[238,288],H3:[402,212],H4:[402,288]};
+const RS=[
+ {t:'Ausgangsstoffe',d:'Ethen hat eine C=C-Doppelbindung mit hoher Elektronendichte. Ein Brom-Molekül nähert sich.',
+  p:{...S0,Ba:[320,110],Bb:[320,48]},b:[['C1','C2',2],['C1','H1'],['C1','H2'],['C2','H3'],['C2','H4'],['Ba','Bb']]},
+ {t:'1. Polarisierung',d:'Die Elektronenwolke der Doppelbindung stößt die Elektronen im Br₂ ab: Das Brom-Molekül wird polarisiert.',
+  p:{...S0,Ba:[320,150],Bb:[320,82]},b:[['C1','C2',2],['C1','H1'],['C1','H2'],['C2','H3'],['C2','H4'],['Ba','Bb']],q:{Ba:'δ+',Bb:'δ−'}},
+ {t:'2. π-Komplex',d:'Das positiv polarisierte Brom-Atom lagert sich an die Doppelbindung an. Die Br–Br-Bindung wird heterolytisch gespalten.',
+  p:{...S0,Ba:[320,182],Bb:[320,90]},b:[['C1','C2',2],['C1','H1'],['C1','H2'],['C2','H3'],['C2','H4'],['Ba','Bb'],['Ba','M',0]],q:{Ba:'δ+',Bb:'δ−'},
+  a:[['M',[316,238],'Ba',[298,196],-38],['BaBb',[325,138],'Bb',[343,96],-30]]},
+ {t:'3. Bromonium-Ion',d:'Es entsteht ein ringförmiges Bromonium-Ion als Zwischenstufe. Ein Bromid-Ion Br⁻ bleibt zurück.',
+  p:{C1:[280,250],C2:[360,250],H1:[236,218],H2:[244,292],H3:[404,218],H4:[396,292],Ba:[320,186],Bb:[540,80]},b:[['C1','C2'],['C1','H1'],['C1','H2'],['C2','H3'],['C2','H4'],['Ba','C1'],['Ba','C2']],q:{Ba:'+',Bb:'−'}},
+ {t:'4. Rückseitenangriff',d:'Das Bromid-Ion greift von der Rückseite an, also von der dem Brom abgewandten Seite.',
+  p:{C1:[280,250],C2:[360,250],H1:[236,218],H2:[244,292],H3:[404,218],H4:[396,292],Ba:[320,186],Bb:[352,352]},b:[['C1','C2'],['C1','H1'],['C1','H2'],['C2','H3'],['C2','H4'],['Ba','C1'],['Ba','C2']],q:{Ba:'+',Bb:'−'},
+  a:[['Bb',[356,330],'C2',[362,274],-26],['BaC2',[348,220],'Ba',[343,170],34]]},
+ {t:'5. Produkt: 1,2-Dibromethan',d:'Die beiden Brom-Atome stehen auf entgegengesetzten Seiten: eine anti-Addition. Aus der Doppelbindung ist eine Einfachbindung geworden.',
+  p:{C1:[280,250],C2:[360,250],H1:[226,232],H2:[262,300],H3:[414,268],H4:[378,200],Ba:[276,168],Bb:[364,332]},b:[['C1','C2'],['C1','H1'],['C1','H2'],['C2','H3'],['C2','H4'],['Ba','C1'],['Bb','C2']]}
+];
+let rStep=0,rFrom=null,rT=1,rAnim=0,rPlayT=0;
+const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
+function rPos(step,t){const out={};for(const k in AT){const b=RS[step].p[k],a=rFrom?rFrom[k]:b;out[k]=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}out.M=[(out.C1[0]+out.C2[0])/2,(out.C1[1]+out.C2[1])/2];return out}
+function bondSvg(P,[a,b,o=1],op){
+ const A=P[a],B=P[b];if(o===0)return `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#888" stroke-width="3" stroke-dasharray="6 6" opacity="${op}"/>`;
+ if(o===2){const dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy),nx=-dy/L*5,ny=dx/L*5;
+  return [1,-1].map(sg=>`<line x1="${A[0]+nx*sg}" y1="${A[1]+ny*sg}" x2="${B[0]+nx*sg}" y2="${B[1]+ny*sg}" stroke="#444" stroke-width="4" opacity="${op}"/>`).join('')}
+ return `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#444" stroke-width="4.5" opacity="${op}"/>`;
+}
+function rDraw(){
+ const t=ease(rT),P=rPos(rStep,t),cur=RS[rStep],prev=rFrom?RS[rPrevStep]:null;
+ const key=b=>b[0]+b[1]+(b[2]??1);const curK=new Set(cur.b.map(key)),prevK=new Set(prev?prev.b.map(key):[]);
+ let h='';
+ cur.b.forEach(b=>h+=bondSvg(P,b,prev&&!prevK.has(key(b))?t:1));
+ if(prev)prev.b.forEach(b=>{if(!curK.has(key(b)))h+=bondSvg(P,b,1-t)});
+ $('rBonds').innerHTML=h;
+ $('rAtoms').innerHTML=Object.entries(AT).map(([k,[l,r,f,c]])=>`<g transform="translate(${P[k][0].toFixed(1)},${P[k][1].toFixed(1)})"><circle r="${r}" fill="${f}" stroke="#222" stroke-width="1.5"/><text y="${l==='H'?4:5}" text-anchor="middle" font-size="${l==='H'?12:14}" font-weight="700" fill="${c}" font-family="system-ui,sans-serif">${l}</text></g>`).join('');
+ $('rLabels').innerHTML=rT>=1&&cur.q?Object.entries(cur.q).map(([k,v])=>`<text x="${P[k][0]+24}" y="${P[k][1]-14}" font-size="${v.length>1?18:24}" font-weight="700" fill="#1e5bd8" font-family="system-ui,sans-serif">${v}</text>`).join(''):'';
+}
+function rArrows(){
+ const cur=RS[rStep];
+ $('rArrows').innerHTML=(cur.a||[]).map(([,[x1,y1],,[x2,y2],bend])=>{const mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1;
+  const cx=mx-dy/L*bend,cy=my+dx/L*bend;return `<path class="arw" d="M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}" marker-end="url(#ah)"/>`}).join('');
+}
+let rPrevStep=0;
+function rGo(n){
+ if(n<0||n>=RS.length)return;
+ cancelAnimationFrame(rAnim);rFrom=rPos(rStep,ease(rT));rPrevStep=rStep;rStep=n;rT=0;$('rArrows').innerHTML='';
+ const t0=performance.now();
+ const fr=t=>{rT=Math.min(1,(t-t0)/900);rDraw();if(rT<1)rAnim=requestAnimationFrame(fr);else{rFrom=null;rDraw();rArrows()}};
+ rAnim=requestAnimationFrame(fr);
+ $('reakCap').innerHTML=`<b>${RS[n].t}</b>${RS[n].d}`;
+ $('reakDots').innerHTML=RS.map((_,i)=>`<i class="${i===n?'on':''}"></i>`).join('');
+ $('rPrev').disabled=n===0;$('rNext').disabled=n===RS.length-1;
+}
+function rStop(){clearInterval(rPlayT);rPlayT=0;$('rPlay').textContent='▶ Abspielen';$('rPlay').classList.remove('p')}
+$('rNext').onclick=()=>{rStop();rGo(rStep+1)};$('rPrev').onclick=()=>{rStop();rGo(rStep-1)};
+$('rPlay').onclick=()=>{
+ if(rPlayT){rStop();return}
+ if(rStep===RS.length-1)rGo(0);
+ $('rPlay').textContent='❚❚ Pause';$('rPlay').classList.add('p');
+ rPlayT=setInterval(()=>{if(rStep>=RS.length-1){rStop();return}rGo(rStep+1)},3800);
+};
+rStep=0;rT=1;rDraw();rGo(0);
+
 // Panels starten/stoppen ihre Animationen
 const _tp=togglePanel;togglePanel=function(id,force){
  _tp(id,force);const on=$(id).classList.contains('open');
@@ -826,6 +962,93 @@ const _tp=togglePanel;togglePanel=function(id,force){
  if(id==='pMol'){cancelAnimationFrame(molRaf);if(on)molInit().then(ok=>{if(ok){molBuild();molRaf=requestAnimationFrame(molLoop)}})}
 };
 $('tTemp').addEventListener('input',()=>{});
+
+/* ===== Periodensystem ===== */
+const PSE_D='H,Wasserstoff,1.008,2.20;He,Helium,4.003,;Li,Lithium,6.94,0.98;Be,Beryllium,9.012,1.57;B,Bor,10.81,2.04;C,Kohlenstoff,12.011,2.55;N,Stickstoff,14.007,3.04;O,Sauerstoff,15.999,3.44;F,Fluor,18.998,3.98;Ne,Neon,20.180,;Na,Natrium,22.990,0.93;Mg,Magnesium,24.305,1.31;Al,Aluminium,26.982,1.61;Si,Silicium,28.085,1.90;P,Phosphor,30.974,2.19;S,Schwefel,32.06,2.58;Cl,Chlor,35.45,3.16;Ar,Argon,39.948,;K,Kalium,39.098,0.82;Ca,Calcium,40.078,1.00;Sc,Scandium,44.956,1.36;Ti,Titan,47.867,1.54;V,Vanadium,50.942,1.63;Cr,Chrom,51.996,1.66;Mn,Mangan,54.938,1.55;Fe,Eisen,55.845,1.83;Co,Cobalt,58.933,1.88;Ni,Nickel,58.693,1.91;Cu,Kupfer,63.546,1.90;Zn,Zink,65.38,1.65;Ga,Gallium,69.723,1.81;Ge,Germanium,72.630,2.01;As,Arsen,74.922,2.18;Se,Selen,78.971,2.55;Br,Brom,79.904,2.96;Kr,Krypton,83.798,3.00;Rb,Rubidium,85.468,0.82;Sr,Strontium,87.62,0.95;Y,Yttrium,88.906,1.22;Zr,Zirconium,91.224,1.33;Nb,Niob,92.906,1.6;Mo,Molybdän,95.95,2.16;Tc,Technetium,[98],1.9;Ru,Ruthenium,101.07,2.2;Rh,Rhodium,102.91,2.28;Pd,Palladium,106.42,2.20;Ag,Silber,107.87,1.93;Cd,Cadmium,112.41,1.69;In,Indium,114.82,1.78;Sn,Zinn,118.71,1.96;Sb,Antimon,121.76,2.05;Te,Tellur,127.60,2.1;I,Iod,126.90,2.66;Xe,Xenon,131.29,2.6;Cs,Caesium,132.91,0.79;Ba,Barium,137.33,0.89;La,Lanthan,138.91,1.10;Ce,Cer,140.12,1.12;Pr,Praseodym,140.91,1.13;Nd,Neodym,144.24,1.14;Pm,Promethium,[145],1.13;Sm,Samarium,150.36,1.17;Eu,Europium,151.96,1.2;Gd,Gadolinium,157.25,1.2;Tb,Terbium,158.93,1.1;Dy,Dysprosium,162.50,1.22;Ho,Holmium,164.93,1.23;Er,Erbium,167.26,1.24;Tm,Thulium,168.93,1.25;Yb,Ytterbium,173.05,1.1;Lu,Lutetium,174.97,1.27;Hf,Hafnium,178.49,1.3;Ta,Tantal,180.95,1.5;W,Wolfram,183.84,2.36;Re,Rhenium,186.21,1.9;Os,Osmium,190.23,2.2;Ir,Iridium,192.22,2.20;Pt,Platin,195.08,2.28;Au,Gold,196.97,2.54;Hg,Quecksilber,200.59,2.00;Tl,Thallium,204.38,1.62;Pb,Blei,207.2,2.33;Bi,Bismut,208.98,2.02;Po,Polonium,[209],2.0;At,Astat,[210],2.2;Rn,Radon,[222],2.2;Fr,Francium,[223],0.7;Ra,Radium,[226],0.9;Ac,Actinium,[227],1.1;Th,Thorium,232.04,1.3;Pa,Protactinium,231.04,1.5;U,Uran,238.03,1.38;Np,Neptunium,[237],1.36;Pu,Plutonium,[244],1.28;Am,Americium,[243],1.13;Cm,Curium,[247],1.28;Bk,Berkelium,[247],1.3;Cf,Californium,[251],1.3;Es,Einsteinium,[252],1.3;Fm,Fermium,[257],1.3;Md,Mendelevium,[258],1.3;No,Nobelium,[259],1.3;Lr,Lawrencium,[266],;Rf,Rutherfordium,[267],;Db,Dubnium,[268],;Sg,Seaborgium,[269],;Bh,Bohrium,[270],;Hs,Hassium,[277],;Mt,Meitnerium,[278],;Ds,Darmstadtium,[281],;Rg,Roentgenium,[282],;Cn,Copernicium,[285],;Nh,Nihonium,[286],;Fl,Flerovium,[289],;Mc,Moscovium,[290],;Lv,Livermorium,[293],;Ts,Tenness,[294],;Og,Oganesson,[294],';
+const PSE=PSE_D.split(';').map((r,i)=>{const [s,n,m,en]=r.split(',');return{z:i+1,s,n,m,en}});
+const CATS={am:['Alkalimetalle','#ff8a80'],ae:['Erdalkalimetalle','#ffbd6e'],ue:['Übergangsmetalle','#f6d9a0'],me:['Metalle','#c9c9d6'],hm:['Halbmetalle','#b9d98c'],nm:['Nichtmetalle','#8fd3f4'],ha:['Halogene','#b8a6f0'],eg:['Edelgase','#f5a6d0'],la:['Lanthanoide','#f0c8a8'],ac:['Actinoide','#e3b0b0']};
+const CL={am:[3,11,19,37,55,87],ae:[4,12,20,38,56,88],hm:[5,14,32,33,51,52],nm:[1,6,7,8,15,16,34],ha:[9,17,35,53,85,117],eg:[2,10,18,36,54,86,118],me:[13,31,49,50,81,82,83,84,113,114,115,116]};
+const GAS=[1,2,7,8,9,10,17,18,36,54,86],LIQ=[35,80];
+function pseCat(z){if(z>=57&&z<=71)return'la';if(z>=89&&z<=103)return'ac';for(const k in CL)if(CL[k].includes(z))return k;return'ue'}
+function psePos(z){ // [Zeile, Spalte] im Raster; Periode und Gruppe
+ const ends=[2,10,18,36,54,86,118];let per=ends.findIndex(e=>z<=e)+1;const st=per===1?1:ends[per-2]+1,i=z-st;let g=null,row=per,col;
+ if(per===1)g=z===1?1:18;
+ else if(per<=3)g=i<2?i+1:i+11;
+ else if(per<=5)g=i+1;
+ else{if(i<2)g=i+1;else if(i<=16){row=per===6?9:10;col=i+1}else g=i-13}
+ if(row>7)return{row,col,per,g:3};
+ return{row,col:g,per,g};
+}
+const ORD=['1s','2s','2p','3s','3p','4s','3d','4p','5s','4d','5p','6s','4f','5d','6p','7s','5f','6d','7p'],CAP={s:2,p:6,d:10,f:14};
+const EXC={24:{'4s':1,'3d':5},29:{'4s':1,'3d':10},41:{'5s':1,'4d':4},42:{'5s':1,'4d':5},44:{'5s':1,'4d':7},45:{'5s':1,'4d':8},46:{'5s':0,'4d':10},47:{'5s':1,'4d':10},57:{'4f':0,'5d':1},58:{'4f':1,'5d':1},64:{'4f':7,'5d':1},78:{'6s':1,'5d':9},79:{'6s':1,'5d':10},89:{'5f':0,'6d':1},90:{'5f':0,'6d':2},91:{'5f':2,'6d':1},92:{'5f':3,'6d':1},93:{'5f':4,'6d':1},96:{'5f':7,'6d':1},103:{'6d':0,'7p':1}};
+function config(z){let r=z;const c={};for(const o of ORD){if(r<=0)break;const k=Math.min(r,CAP[o[1]]);c[o]=k;r-=k}Object.assign(c,EXC[z]||{});for(const k in c)if(!c[k])delete c[k];return c}
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹',sup=n=>String(n).split('').map(d=>SUP[d]).join('');
+const sortSub=(a,b)=>a[0]-b[0]||'spdf'.indexOf(a[1])-'spdf'.indexOf(b[1]);
+function configStr(z){
+ const c=config(z),ng=[86,54,36,18,10,2].find(n=>n<z);let core={},pre='';
+ if(ng){core=config(ng);pre='['+PSE[ng-1].s+'] '}
+ return pre+Object.keys(c).filter(k=>c[k]!==(core[k]||0)).sort(sortSub).map(k=>k+sup(c[k])).join(' ');
+}
+function shells(z){const c=config(z),sh=[];for(const k in c){const n=+k[0];sh[n-1]=(sh[n-1]||0)+c[k]}return Array.from(sh,v=>v||0)}
+let pseFilter=null,pseSel=0;
+function pseRender(){
+ const cells=PSE.map(e=>{const p=psePos(e.z),k=pseCat(e.z);
+  return `<button class="el${e.z===pseSel?' sel':''}${pseFilter&&pseFilter!==k?' dim':''}" data-z="${e.z}" style="grid-row:${p.row};grid-column:${p.col};background:${CATS[k][1]}" aria-label="${e.n}"><small>${e.z}</small><b>${e.s}</b></button>`}).join('');
+ $('pseGrid').innerHTML=cells+`<div class="el ph" style="grid-row:6;grid-column:3">57–71</div><div class="el ph" style="grid-row:7;grid-column:3">89–103</div>`;
+ $('pseLeg').innerHTML=Object.entries(CATS).map(([k,[n,c]])=>`<button data-cat="${k}" class="${pseFilter&&pseFilter!==k?'off':''}" style="background:${c}">${n}</button>`).join('');
+}
+function bohr(z){
+ const sh=shells(z),n=sh.length,R=56,cx=59,cy=59,r0=13;let o=`<svg id="pseBohr" viewBox="0 0 118 118" aria-label="Schalenmodell"><circle cx="${cx}" cy="${cy}" r="${r0-2}" fill="#d62828"/><text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${z}+</text>`;
+ sh.forEach((e,i)=>{const r=r0+(R-r0)*(i+1)/n;o+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#9a8a74" stroke-width="1"/>`;
+  const dr=Math.max(1.2,Math.min(3,(2*Math.PI*r)/e/3));
+  for(let j=0;j<e;j++){const a=-Math.PI/2+j*2*Math.PI/e;o+=`<circle cx="${(cx+r*Math.cos(a)).toFixed(1)}" cy="${(cy+r*Math.sin(a)).toFixed(1)}" r="${dr.toFixed(1)}" fill="#1e5bd8"/>`}});
+ return o+'</svg>';
+}
+function pseShow(z){
+ pseSel=z;pseRender();const e=PSE[z-1],p=psePos(z),k=pseCat(z);
+ const ve=p.row<=7&&(p.g<=2||p.g>=13)?(z===2?2:p.g<=2?p.g:p.g-10):null;
+ const st=z>100?'unbekannt (künstlich)':GAS.includes(z)?'gasförmig':LIQ.includes(z)?'flüssig':'fest';
+ $('pseInfo').innerHTML=`<div id="pseBig" style="background:${CATS[k][1]}"><small>${z}</small><b>${e.s}</b><small>${e.m.replace('.',',')}</small></div>
+ <dl id="pseFacts"><dt>Name</dt><dd>${e.n}</dd><dt>Gruppe · Periode</dt><dd>${p.row>7?(k==='la'?'Lanthanoide':'Actinoide'):p.g+'. Gruppe'} · ${p.per}. Periode</dd>
+ <dt>Atommasse</dt><dd>${e.m.replace('.',',')} u</dd><dt>Elektronegativität</dt><dd>${e.en?e.en.replace('.',','):'–'}</dd>
+ <dt>bei 20 °C</dt><dd>${st}</dd><dt>Konfiguration</dt><dd>${configStr(z)}</dd>${ve?`<dt>Valenzelektronen</dt><dd>${ve}</dd>`:''}</dl>${bohr(z)}`;
+}
+$('pseGrid').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b)pseShow(+b.dataset.z)});
+$('pseLeg').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;pseFilter=pseFilter===b.dataset.cat?null:b.dataset.cat;pseRender()});
+pseRender();
+
+/* ===== Sounds (alle im Browser erzeugt) ===== */
+let sndOut=null;
+function sndCtx(){const a=audio();if(!a)return null;if(!sndOut){sndOut=a.createGain();sndOut.connect(a.destination)}sndOut.gain.value=(+$('sndVol').value/100)**1.5;return a}
+let noiseBuf=null;
+function noise(a){if(!noiseBuf){noiseBuf=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return noiseBuf}
+function burst(a,t,dur,vol,ftype,freq,q=1,dest=sndOut){const s=a.createBufferSource();s.buffer=noise(a);const f=a.createBiquadFilter();f.type=ftype;f.frequency.value=freq;f.Q.value=q;const g=a.createGain();
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f).connect(g).connect(dest);s.start(t,Math.random()*1.5);s.stop(t+dur+.02);return f}
+function tone(a,t,f,dur,type,vol,dest=sndOut){const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.setValueAtTime(vol,t+Math.max(.02,dur-.08));g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(dest);o.start(t);o.stop(t+dur+.02);return o}
+const SND={
+ applaus(a,t){for(let i=0;i<260;i++){const x=Math.random()*3.2,env=Math.sin(Math.PI*Math.min(1,x/3.2))**.6;burst(a,t+x,.03+Math.random()*.03,.35*env+.03,'bandpass',900+Math.random()*1800,1.2)}},
+ richtig(a,t){tone(a,t,1046.5,.35,'triangle',.5);tone(a,t+.13,1568,.6,'triangle',.5)},
+ falsch(a,t){tone(a,t,110,.75,'square',.22);tone(a,t,116.5,.75,'sawtooth',.18)},
+ zonk(a,t){const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1100;lp.connect(sndOut);
+  [[196,0,.38],[185,.42,.38],[174.6,.84,.38],[164.8,1.26,1.3]].forEach(([f,d,l],i)=>{const o=tone(a,t+d,f,l,'sawtooth',.32,lp);
+   if(i===3){const lfo=a.createOscillator(),lg=a.createGain();lfo.frequency.value=6;lg.gain.value=4;lfo.connect(lg).connect(o.frequency);lfo.start(t+d+.2);lfo.stop(t+d+l)}})},
+ peitsche(a,t){const f=burst(a,t,.22,.25,'bandpass',600,2);f.frequency.exponentialRampToValueAtTime(5000,t+.2);
+  burst(a,t+.2,.06,1.2,'highpass',1800,.7);burst(a,t+.2,.02,1,'bandpass',4000,1)},
+ trommel(a,t){const L=2.2;for(let x=0;x<L;x+=1/28){const v=.08+.4*(x/L)**1.5;burst(a,t+x,.06,v,'bandpass',2200,.8)}
+  burst(a,t+L,1.8,.7,'highpass',5000,.5);tone(a,t+L,60,.4,'sine',.9)},
+ tusch(a,t){const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;lp.connect(sndOut);
+  [[392,0,.14],[392,.16,.14],[392,.32,.14]].forEach(([f,d,l])=>tone(a,t+d,f,l,'sawtooth',.18,lp));
+  [523.25,659.25,783.99,1046.5].forEach(f=>tone(a,t+.5,f,1.3,'sawtooth',.12,lp));burst(a,t+.5,1.2,.25,'highpass',6000,.5)}
+};
+$('pSnd').addEventListener('click',e=>{const b=e.target.closest('[data-snd]');if(!b)return;const a=sndCtx();if(a)SND[b.dataset.snd](a,a.currentTime+.02)});
+const _tpS=togglePanel;togglePanel=function(id,force){
+ const el=$(id),first=!el.dataset.sized&&!el.classList.contains('open');
+ if(first&&(id==='pPSE'||id==='pSnd')){el.dataset.sized=1;
+  const w=Math.min(id==='pPSE'?900:420,board.clientWidth-24),h=Math.min(id==='pPSE'?620:300,board.clientHeight-24);
+  Object.assign(el.style,{width:w+'px',height:h+'px',left:Math.max(0,(board.clientWidth-w)/2)+'px',top:Math.max(0,(board.clientHeight-h)/2)+'px'})}
+ _tpS(id,force);
+};
 
 syncUI();resize();
 document.fonts&&document.fonts.ready.then(redraw);
