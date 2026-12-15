@@ -5,11 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Digitale Tafel</title>
+<style>
+@font-face{font-family:'Patrick Hand';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/patrick-hand-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Patrick Hand';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/patrick-hand-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(../fonts/inter-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(../fonts/inter-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+</style>
 <meta name="claude:search" content="Eine digitale Tafel für den Unterricht im Browser. Man schreibt und zeichnet mit Stift, Kreidefarben, Formen, Text und Radierer auf grüner Tafel, weißem Whiteboard, Karo- oder Linienpapier, blättert durch mehrere Seiten und kann alles rückgängig machen. Sieht aus wie eine Schultafel mit Holzleiste, ähnlich einem interaktiven Whiteboard oder Smartboard.">
 <style>
 :root{--wood:#7a4a24;--wood2:#5e3818;--btn:#f3e7d3;--ink:#2a1a0c;--acc:#ffd23f}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -19,8 +25,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 
 #board{position:relative;flex:1;border:14px solid var(--wood);border-bottom:0;box-shadow:inset 0 0 40px rgba(0,0,0,.45);overflow:hidden}
 #board canvas{position:absolute;inset:0;width:100%;height:100%}
 #ink{cursor:crosshair}
-#txt{position:absolute;display:none;background:rgba(255,255,255,.08);border:2px dashed rgba(255,255,255,.6);outline:0;resize:both;font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive;line-height:1.15;padding:2px 4px;min-width:120px;min-height:1.6em;overflow:hidden}
-#pageinfo{position:absolute;right:14px;top:10px;color:rgba(255,255,255,.55);font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;pointer-events:none}
+#txt{position:absolute;display:none;background:rgba(255,255,255,.08);border:2px dashed rgba(255,255,255,.6);outline:0;resize:both;font-family:'Patrick Hand','Segoe Print','Comic Sans MS',cursive;line-height:1.15;padding:2px 4px;min-width:120px;min-height:1.6em;overflow:hidden}
+#pageinfo{position:absolute;right:14px;top:10px;color:rgba(255,255,255,.55);font:600 13px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;pointer-events:none}
 </style>
 <div id="app">
 <div id="board">
@@ -32,11 +38,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 
 <style>
 .pan{position:absolute;display:none;flex-direction:column;background:#fdf8ef;color:#2a1a0c;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.45);resize:both;overflow:hidden;min-width:180px;min-height:140px;z-index:5;touch-action:none}
 .pan.open{display:flex}
-.pan header{display:flex;align-items:center;gap:6px;background:#e9dcc6;padding:4px 4px 4px 12px;cursor:move;font:700 14px system-ui,sans-serif;user-select:none}
+.pan header{display:flex;align-items:center;gap:6px;background:#e9dcc6;padding:4px 4px 4px 12px;cursor:move;font:700 14px Inter,system-ui,sans-serif;user-select:none}
 .pan header span{flex:1}
 .pan header button{min-width:36px;height:36px;background:transparent;font-size:20px}
 .pb{flex:1;min-height:0;overflow:hidden;container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;padding:8px;text-align:center}
-.big{font:700 min(26cqw,48cqh) system-ui,sans-serif;font-variant-numeric:tabular-nums;line-height:1}
+.big{font:700 min(26cqw,48cqh) Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;line-height:1}
 .sub{font-size:min(7cqw,11cqh)}
 .row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .row button{min-width:44px;height:40px;background:#efe3cf;font-size:14px}
@@ -102,14 +108,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 
 <style>
 #pPSE .pb{gap:6px;padding:6px 8px 8px}
 #pseGrid{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:repeat(18,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr)) .35fr repeat(2,minmax(0,1fr));gap:2px}
-.el{border:0;border-radius:3px;padding:0;height:auto;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-family:system-ui,sans-serif;color:#1d1d1d;cursor:pointer;transition:opacity .2s,transform .1s}
+.el{border:0;border-radius:3px;padding:0;height:auto;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-family:Inter,system-ui,sans-serif;color:#1d1d1d;cursor:pointer;transition:opacity .2s,transform .1s}
 .el b{font-size:min(2.1cqw,4.2cqh);font-weight:700}
 .el small{font-size:min(1.05cqw,2.1cqh);opacity:.75}
 .el.sel{outline:3px solid #1d1d1d;transform:scale(1.15);z-index:2;position:relative}
 .el.dim{opacity:.18}
 .el.ph{background:#eee!important;font-size:min(1cqw,2cqh);cursor:default}
 #pseLeg{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
-#pseLeg button{height:28px;min-width:0;padding:0 8px;font:600 12px system-ui,sans-serif;border-radius:14px;color:#1d1d1d}
+#pseLeg button{height:28px;min-width:0;padding:0 8px;font:600 12px Inter,system-ui,sans-serif;border-radius:14px;color:#1d1d1d}
 #pseLeg button.off{opacity:.35}
 #pseInfo{display:flex;gap:14px;align-items:center;width:100%;min-height:118px;font-size:14px;text-align:left}
 #pseBig{flex:none;width:96px;height:106px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;color:#1d1d1d}
@@ -118,7 +124,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 
 #pseFacts dt{color:#6b5a45}#pseFacts dd{margin:0;font-weight:600}
 #pseBohr{flex:none;width:118px;height:118px}
 #pSnd .pb{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));align-content:start;gap:8px;padding:10px}
-#pSnd .pb button{height:min(64px,22cqh);font:700 16px system-ui,sans-serif;border-radius:12px;background:var(--c);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+#pSnd .pb button{height:min(64px,22cqh);font:700 16px Inter,system-ui,sans-serif;border-radius:12px;background:var(--c);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3)}
 #pSnd .pb button:active{transform:scale(.95)}
 #pSnd label{grid-column:1/-1;font-size:13px;display:flex;align-items:center;gap:8px}
 #pSnd input{flex:1;accent-color:#2e7d4f;height:28px}
@@ -148,7 +154,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 
 #pAmp .pb{gap:3cqw}
 .vol{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;height:100%;justify-content:center}
 .vol svg{width:100%;max-width:240px;flex:1;min-height:0;overflow:visible}
-.vol .vc{font:700 15px system-ui,sans-serif}
+.vol .vc{font:700 15px Inter,system-ui,sans-serif}
 .vdots{display:flex;gap:8px}
 .vdots i{width:16px;height:16px;border-radius:50%;background:#e5d8c2;box-shadow:inset 0 0 0 2px #d2c1a3;transition:background .4s,box-shadow .4s}
 .vdots i.on{background:radial-gradient(circle at 40% 35%,#ffe082,#ff6d00 70%);box-shadow:0 0 8px #ff6d00}
@@ -176,7 +182,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 
 #vSvg .blob,#vSvg .spark,#vSvg .mtn{transform-box:view-box;transform-origin:0 0}
 .vhide #vWrap{display:none}
 .ampPause{position:relative}
-.ampPause::after{content:"Pause";position:absolute;inset:auto 0 -22px;text-align:center;font:700 13px system-ui,sans-serif;color:#c77c00}
+.ampPause::after{content:"Pause";position:absolute;inset:auto 0 -22px;text-align:center;font:700 13px Inter,system-ui,sans-serif;color:#c77c00}
 .ampPause i{opacity:.35}
 .vrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .actl .vrow input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:#2e7d4f}
@@ -192,7 +198,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 
 .note .nh i{width:18px;height:18px;border-radius:50%;border:2px solid rgba(0,0,0,.25);cursor:pointer;flex:none}
 .note .nh span{flex:1}
 .note .nh button{min-width:28px;height:28px;background:transparent;font-size:18px;padding:0}
-.note .nt{white-space:pre-wrap;flex:1;padding:8px 10px;font:22px/1.2 'Segoe Print','Bradley Hand','Comic Sans MS',cursive;color:#222;outline:0;overflow:auto;touch-action:auto;-webkit-user-select:text;user-select:text}
+.note .nt{white-space:pre-wrap;flex:1;padding:8px 10px;font:22px/1.2 'Patrick Hand','Segoe Print','Comic Sans MS',cursive;color:#222;outline:0;overflow:auto;touch-action:auto;-webkit-user-select:text;user-select:text}
 .note .nt:empty::before{content:"Text …";opacity:.4}
 /* Gruppen */
 #pGrp .pb{align-items:stretch;justify-content:flex-start;gap:8px;text-align:left;overflow:auto}
@@ -208,14 +214,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 
 /* Instrumente */
 .inst{position:absolute;left:0;top:0;z-index:4;touch-action:none;cursor:move;user-select:none}
 .inst svg{display:block;overflow:visible}
-.inst .rot{position:absolute;width:40px;height:40px;border-radius:50%;background:#1e5bd8;color:#fff;display:flex;align-items:center;justify-content:center;font:700 18px system-ui;cursor:grab;box-shadow:0 2px 6px rgba(0,0,0,.4)}
-.inst .xx{position:absolute;width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid #555;display:flex;align-items:center;justify-content:center;font:700 16px system-ui;cursor:pointer}
-.inst .ang{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;border-radius:8px;padding:2px 8px;font:700 15px system-ui;display:none;pointer-events:none}
+.inst .rot{position:absolute;width:40px;height:40px;border-radius:50%;background:#1e5bd8;color:#fff;display:flex;align-items:center;justify-content:center;font:700 18px Inter,system-ui;cursor:grab;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.inst .xx{position:absolute;width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid #555;display:flex;align-items:center;justify-content:center;font:700 16px Inter,system-ui;cursor:pointer}
+.inst .ang{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;border-radius:8px;padding:2px 8px;font:700 15px Inter,system-ui;display:none;pointer-events:none}
 /* Gleichung */
 #pEq .pb{align-items:stretch;justify-content:flex-start;gap:10px;overflow:auto}
 #pEq .erow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 #pEq select,#pEq input[type=text]{height:38px;border-radius:8px;border:1px solid #cbb89a;background:#fff;font-size:14px;padding:0 6px;flex:1;min-width:140px}
-#eqView{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 4px;font:600 min(30px,6.5cqw) system-ui,sans-serif;padding:8px 0}
+#eqView{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 4px;font:600 min(30px,6.5cqw) Inter,system-ui,sans-serif;padding:8px 0}
 .sp{display:inline-flex;flex-direction:column;align-items:center;background:#efe3cf;border-radius:10px;padding:2px 6px}
 .sp .cf{display:flex;align-items:center;gap:2px}
 .sp .cf button{min-width:30px;height:30px;padding:0;font-size:18px;background:#fff}
@@ -225,12 +231,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 
 #eqTab{width:100%;border-collapse:collapse;font-size:15px;text-align:center}
 #eqTab td,#eqTab th{padding:4px;border-bottom:1px solid #e5d8c2}
 #eqTab .ok{color:#2e7d32;font-weight:700}#eqTab .no{color:#d62828;font-weight:700}
-#eqMsg{text-align:center;font:700 17px system-ui;min-height:1.3em}
+#eqMsg{text-align:center;font:700 17px Inter,system-ui;min-height:1.3em}
 /* Lupe */
 #lens{position:absolute;z-index:14;width:260px;height:260px;border-radius:50%;border:6px solid #5e3818;box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.4);overflow:visible;display:none;touch-action:none;cursor:move}
 #lens canvas{width:100%;height:100%;border-radius:50%;display:block}
 #lens .lb{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);display:flex;gap:4px}
-#lens .lb button{min-width:36px;height:36px;border-radius:50%;padding:0;font:700 18px system-ui;background:#f3e7d3;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+#lens .lb button{min-width:36px;height:36px;border-radius:50%;padding:0;font:700 18px Inter,system-ui;background:#f3e7d3;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 </style>
 <div id="notes"></div>
 <div id="lens"><canvas id="lensCv"></canvas><div class="lb"><button id="lMinus" aria-label="Weniger vergrößern">−</button><button id="lPlus" aria-label="Stärker vergrößern">+</button><button id="lClose" aria-label="Lupe schließen">×</button></div></div>
@@ -315,7 +321,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 
 <style>
 #bar{background:linear-gradient(var(--wood),var(--wood2));padding:8px 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;border-top:3px solid #9b6330}
 .grp{display:flex;gap:4px;align-items:center;background:rgba(0,0,0,.18);border-radius:12px;padding:4px}
-button{font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;min-width:44px;height:44px;border:0;border-radius:9px;background:var(--btn);color:var(--ink);cursor:pointer;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px}
+button{font:600 13px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-width:44px;height:44px;border:0;border-radius:9px;background:var(--btn);color:var(--ink);cursor:pointer;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px}
 button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 button.on{background:var(--acc);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
@@ -323,7 +329,7 @@ button.sw{min-width:34px;width:34px;height:34px;border-radius:50%;padding:0;bord
 button.sw.on{border-color:var(--acc);transform:scale(1.12)}
 button.wd span{display:block;background:var(--ink);border-radius:9px}
 button:disabled{opacity:.4;cursor:default}
-select{font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;height:44px;border-radius:9px;border:0;background:var(--btn);color:var(--ink);padding:0 8px}
+select{font:600 13px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;height:44px;border-radius:9px;border:0;background:var(--btn);color:var(--ink);padding:0 8px}
 #bar.hide .grp:not(#gtoggle){display:none}
 #confirm{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:9}
 #confirm div{background:#fff;border-radius:14px;padding:20px;max-width:320px;text-align:center;font-size:16px}
@@ -397,14 +403,14 @@ select{font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;height:44px;b
 #app.nobar~#showbar{display:flex}
 #more{position:fixed;right:10px;bottom:66px;z-index:45;display:none;flex-direction:column;gap:10px;background:#5e3818;padding:12px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-height:calc(100vh - 90px);overflow:auto;max-width:calc(100vw - 20px)}
 #more.open{display:flex}
-#more h4{margin:0;color:#f3e7d3;font:700 12px system-ui,sans-serif;opacity:.8}
+#more h4{margin:0;color:#f3e7d3;font:700 12px Inter,system-ui,sans-serif;opacity:.8}
 #more .grp{flex-wrap:wrap}
-.swl{display:flex;align-items:center;gap:10px;color:#f3e7d3;font:600 14px system-ui,sans-serif;cursor:pointer;padding:4px 2px}
+.swl{display:flex;align-items:center;gap:10px;color:#f3e7d3;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;padding:4px 2px}
 .swl input{appearance:none;width:46px;height:26px;border-radius:13px;background:#a58a6c;position:relative;cursor:pointer;flex:none;margin:0}
 .swl input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
 .swl input:checked{background:#ffd23f}.swl input:checked::after{left:23px}
 .swl input:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
-#hud{position:absolute;right:14px;top:8px;text-align:right;pointer-events:none;z-index:4;font-family:system-ui,sans-serif;line-height:1.15}
+#hud{position:absolute;right:14px;top:8px;text-align:right;pointer-events:none;z-index:4;font-family:Inter,system-ui,sans-serif;line-height:1.15}
 #hud .t{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
 #hud .d{font-size:12px;font-weight:600;opacity:.8}
 #hud #pageinfo{position:static;margin-top:3px;font-size:11px}
@@ -533,7 +539,7 @@ function drawItem(g,it){
   if(p.length>1)g.lineTo(p[p.length-1][0],p[p.length-1][1]);
   g.stroke();
  }else if(it.t==='text'){
-  g.font=`${it.s}px 'Segoe Print','Bradley Hand','Comic Sans MS',cursive`;g.textBaseline='top';
+  g.font=`${it.s}px 'Patrick Hand','Segoe Print','Comic Sans MS',cursive`;g.textBaseline='top';
   it.str.split('\n').forEach((l,i)=>g.fillText(l,it.x,it.y+i*it.s*1.15));
  }else{
   const [a,b]=[p[0],p[1]];g.beginPath();
@@ -1029,7 +1035,7 @@ function drawNotesTo(g){
  g.save();g.setTransform(dpr,0,0,dpr,0,0);
  for(const n of pages[pi].notes||[]){const x=n.offsetLeft,y=n.offsetTop,w=n.offsetWidth,h=n.offsetHeight;
   g.shadowColor='rgba(0,0,0,.3)';g.shadowBlur=12;g.shadowOffsetY=4;g.fillStyle=getComputedStyle(n).getPropertyValue('--nc')||'#fff59d';g.fillRect(x,y,w,h);g.shadowColor='transparent';
-  g.fillStyle='#222';g.font="22px 'Segoe Print','Bradley Hand','Comic Sans MS',cursive";g.textBaseline='top';
+  g.fillStyle='#222';g.font="22px 'Patrick Hand','Segoe Print','Comic Sans MS',cursive";g.textBaseline='top';
   wrapLines(g,n.querySelector('.nt').innerText.trim(),w-20).forEach((l,i)=>{const yy=y+36+i*26;if(yy<y+h-20)g.fillText(l,x+10,yy)})}
  g.restore();
 }
@@ -1051,19 +1057,19 @@ $('gGo').onclick=()=>{
 /* --- Lineal und Geodreieck --- */
 const insts={};
 function rulerSvg(){
- let t='';for(let i=0;i<=60;i++){const x=20+i*10,l=i%2?10:18;t+=`<line x1="${x}" y1="0" x2="${x}" y2="${l}" stroke="#1d1d1d" stroke-width="1.2"/>`;if(!(i%2))t+=`<text x="${x}" y="32" font-size="12" text-anchor="middle" fill="#1d1d1d" font-family="system-ui">${i/2}</text>`}
- return `<svg width="640" height="72" viewBox="0 0 640 72"><rect x="0" y="0" width="640" height="72" rx="6" fill="rgba(255,255,255,.62)" stroke="#555" stroke-width="1.5"/>${t}<text x="320" y="60" font-size="11" text-anchor="middle" fill="#555" font-family="system-ui">cm</text></svg>`;
+ let t='';for(let i=0;i<=60;i++){const x=20+i*10,l=i%2?10:18;t+=`<line x1="${x}" y1="0" x2="${x}" y2="${l}" stroke="#1d1d1d" stroke-width="1.2"/>`;if(!(i%2))t+=`<text x="${x}" y="32" font-size="12" text-anchor="middle" fill="#1d1d1d" font-family="Inter,system-ui">${i/2}</text>`}
+ return `<svg width="640" height="72" viewBox="0 0 640 72"><rect x="0" y="0" width="640" height="72" rx="6" fill="rgba(255,255,255,.62)" stroke="#555" stroke-width="1.5"/>${t}<text x="320" y="60" font-size="11" text-anchor="middle" fill="#555" font-family="Inter,system-ui">cm</text></svg>`;
 }
 function geoSvg(){
  const cx=220;let t='';
- for(let i=-20;i<=20;i++){const x=cx+i*10,l=i%2?8:15;t+=`<line x1="${x}" y1="0" x2="${x}" y2="${l}" stroke="#1d1d1d" stroke-width="1.1"/>`;if(!(i%2)&&i)t+=`<text x="${x}" y="26" font-size="11" text-anchor="middle" font-family="system-ui">${Math.abs(i/2)}</text>`}
+ for(let i=-20;i<=20;i++){const x=cx+i*10,l=i%2?8:15;t+=`<line x1="${x}" y1="0" x2="${x}" y2="${l}" stroke="#1d1d1d" stroke-width="1.1"/>`;if(!(i%2)&&i)t+=`<text x="${x}" y="26" font-size="11" text-anchor="middle" font-family="Inter,system-ui">${Math.abs(i/2)}</text>`}
  for(let a=10;a<=170;a+=5){const r=a%10?122:116,rad=a*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad);
   t+=`<line x1="${(cx+r*c).toFixed(1)}" y1="${(r*s).toFixed(1)}" x2="${(cx+128*c).toFixed(1)}" y2="${(128*s).toFixed(1)}" stroke="#1d1d1d" stroke-width="1"/>`;
-  if(!(a%10)&&a>=30&&a<=150){t+=`<text x="${(cx+104*c).toFixed(1)}" y="${(104*s+4).toFixed(1)}" font-size="10" text-anchor="middle" font-family="system-ui">${a}</text><text x="${(cx+86*c).toFixed(1)}" y="${(86*s+4).toFixed(1)}" font-size="9" fill="#d62828" text-anchor="middle" font-family="system-ui">${180-a}</text>`}}
+  if(!(a%10)&&a>=30&&a<=150){t+=`<text x="${(cx+104*c).toFixed(1)}" y="${(104*s+4).toFixed(1)}" font-size="10" text-anchor="middle" font-family="Inter,system-ui">${a}</text><text x="${(cx+86*c).toFixed(1)}" y="${(86*s+4).toFixed(1)}" font-size="9" fill="#d62828" text-anchor="middle" font-family="Inter,system-ui">${180-a}</text>`}}
  return `<svg width="440" height="220" viewBox="0 0 440 220"><path d="M0 0H440L220 220Z" fill="rgba(255,255,255,.62)" stroke="#555" stroke-width="1.5" stroke-linejoin="round"/>
  <path d="M${cx+128*Math.cos(Math.PI/18)} ${128*Math.sin(Math.PI/18)}A128 128 0 0 1 ${cx-128*Math.cos(Math.PI/18)} ${128*Math.sin(Math.PI/18)}" fill="none" stroke="#1d1d1d" stroke-width="1"/>${t}
  <line x1="${cx}" y1="0" x2="${cx}" y2="200" stroke="#1d1d1d" stroke-width="1"/><circle cx="${cx}" cy="0" r="3" fill="#d62828"/>
- <text x="${cx}" y="150" font-size="12" text-anchor="middle" fill="#555" font-family="system-ui">0</text></svg>`;
+ <text x="${cx}" y="150" font-size="12" text-anchor="middle" fill="#555" font-family="Inter,system-ui">0</text></svg>`;
 }
 function toggleInst(kind){
  if(insts[kind]){insts[kind].el.remove();delete insts[kind];$(kind+'Btn').classList.remove('on');return}
@@ -1194,6 +1200,7 @@ const _sN=syncUI;syncUI=function(){_sN();showNotes()};
 
 syncUI();resize();
 document.fonts&&document.fonts.ready.then(redraw);
+try{document.fonts.load("36px 'Patrick Hand'").then(redraw)}catch(_){}
 
 /* ===== Stunden-Dateien laden: tafel/?s=klasse/stunde ===== */
 (async()=>{
