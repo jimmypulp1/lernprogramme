@@ -319,11 +319,11 @@ function simParticles(box){
   ctx.fillStyle=css('--card');ctx.strokeStyle=css('--muted');ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(470,20,26,200,13);ctx.stroke();ctx.beginPath();ctx.arc(483,228,18,0,7);ctx.fillStyle='#d9534f';ctx.fill();
   const h=(T+30)/90*190;ctx.fillStyle='#d9534f';ctx.fillRect(476,215-h,14,h+5);ctx.lineWidth=1;ctx.fillStyle=css('--ink');ctx.font='14px system-ui';[-30,0,30,60].forEach(v=>{const y=215-(v+30)/90*190;ctx.fillRect(496,y,8,1);ctx.fillText(v+' °C',508,y+4);});
   ctx.font='bold 16px system-ui';ctx.fillText(fmt(T,1)+' °C',40,40);ctx.font='14px system-ui';ctx.fillText(f===0?'Eis':(f<1?`Eis + Wasser (${Math.round(f*100)} % geschmolzen)`:'flüssiges Wasser'),20,64);
-  const ek=(TK-200)/140,ep=0.25+0.55*f,u=ek+ep;bK.style.height=(ek/1.4*100)+'%';bP.style.height=(ep/1.4*100)+'%';bU.style.height=(u/1.4*100)+'%';
+  const ek=E<20?10+E:(E<=60?30:E-30),ep=E<20?10:(E<=60?E-10:50),u=ek+ep;bK.style.height=(ek/120*100)+'%';bP.style.height=(ep/120*100)+'%';bU.style.height=(u/120*100)+'%';
   info.innerHTML=`<div>Temperatur: <b>${fmt(T,1)} °C</b></div><div>Phase: <b>${f===0?'fest':f<1?'Schmelzen':'flüssig'}</b></div>`;
   requestAnimationFrame(frame);}
  requestAnimationFrame(frame);
- box.appendChild(el('div',{class:'small'},'Modell, nicht maßstabsgetreu: Die Balken zeigen nur Tendenzen.'));}
+ box.appendChild(el('div',{class:'small'},'Modell, nicht maßstabsgetreu. Achtet auf den lila Balken: Die innere Energie steigt mit jeder zugeführten Portion Energie – egal, ob gerade die Bewegung (Temperatur) oder die Energie in den Anziehungskräften zunimmt.'));}
 function simKonto(box){box.appendChild(el('div',{class:'small'},'<b>Energiekonto des Systems:</b> Stellt Wärme Q und Arbeit W ein. Positiv = dem System zugeführt.'));
  const svgw=el('div');box.appendChild(svgw);let Q=0,W=0;
  const cQ=ctrl('Wärme Q',-10,10,0.1,0,x=>fmt(x,1)+' kJ',x=>{Q=x;draw();}),cW=ctrl('Arbeit W',-10,10,0.1,0,x=>fmt(x,1)+' kJ',x=>{W=x;draw();});box.append(cQ,cW);
