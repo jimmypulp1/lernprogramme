@@ -262,6 +262,79 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 
 .actl .vrow button{height:36px;min-width:40px;background:#efe3cf}
 .actl button.on{background:#ffd23f!important}
 </style>
+<style>
+/* Haftnotizen */
+#notes{position:absolute;inset:0;pointer-events:none;z-index:3}
+.note{position:absolute;pointer-events:auto;width:200px;min-height:150px;background:var(--nc,#fff59d);box-shadow:0 6px 16px rgba(0,0,0,.35);border-radius:3px;display:flex;flex-direction:column;resize:both;overflow:hidden;touch-action:none}
+.note .nh{height:30px;flex:none;display:flex;align-items:center;gap:4px;padding:0 4px;background:rgba(0,0,0,.07);cursor:move}
+.note .nh i{width:18px;height:18px;border-radius:50%;border:2px solid rgba(0,0,0,.25);cursor:pointer;flex:none}
+.note .nh span{flex:1}
+.note .nh button{min-width:28px;height:28px;background:transparent;font-size:18px;padding:0}
+.note .nt{flex:1;padding:8px 10px;font:22px/1.2 'Segoe Print','Bradley Hand','Comic Sans MS',cursive;color:#222;outline:0;overflow:auto;touch-action:auto;-webkit-user-select:text;user-select:text}
+.note .nt:empty::before{content:"Text …";opacity:.4}
+/* Gruppen */
+#pGrp .pb{align-items:stretch;justify-content:flex-start;gap:8px;text-align:left;overflow:auto}
+#pGrp .gctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+#pGrp input[type=number]{width:62px;height:38px;font-size:16px;border-radius:8px;border:1px solid #cbb89a;text-align:center}
+#pGrp select{height:38px;border-radius:8px;border:1px solid #cbb89a;background:#fff;font-size:14px}
+#pGrp textarea{width:100%;height:90px;font-size:15px;border-radius:8px;border:1px solid #cbb89a;padding:6px;resize:vertical}
+#gOut{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#gOut div{background:#efe3cf;border-radius:10px;padding:8px 10px;animation:gin .4s both}
+#gOut b{display:block;font-size:15px;margin-bottom:4px;color:#2e7d4f}
+#gOut span{font-size:min(20px,5cqw);font-weight:600;line-height:1.3}
+@keyframes gin{from{opacity:0;transform:translateY(8px) scale(.96)}}
+/* Instrumente */
+.inst{position:absolute;left:0;top:0;z-index:4;touch-action:none;cursor:move;user-select:none}
+.inst svg{display:block;overflow:visible}
+.inst .rot{position:absolute;width:40px;height:40px;border-radius:50%;background:#1e5bd8;color:#fff;display:flex;align-items:center;justify-content:center;font:700 18px system-ui;cursor:grab;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.inst .xx{position:absolute;width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid #555;display:flex;align-items:center;justify-content:center;font:700 16px system-ui;cursor:pointer}
+.inst .ang{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;border-radius:8px;padding:2px 8px;font:700 15px system-ui;display:none;pointer-events:none}
+/* Gleichung */
+#pEq .pb{align-items:stretch;justify-content:flex-start;gap:10px;overflow:auto}
+#pEq .erow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#pEq select,#pEq input[type=text]{height:38px;border-radius:8px;border:1px solid #cbb89a;background:#fff;font-size:14px;padding:0 6px;flex:1;min-width:140px}
+#eqView{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 4px;font:600 min(30px,6.5cqw) system-ui,sans-serif;padding:8px 0}
+.sp{display:inline-flex;flex-direction:column;align-items:center;background:#efe3cf;border-radius:10px;padding:2px 6px}
+.sp .cf{display:flex;align-items:center;gap:2px}
+.sp .cf button{min-width:30px;height:30px;padding:0;font-size:18px;background:#fff}
+.sp .cf b{min-width:1.2em;text-align:center;color:#1e5bd8}
+.sp .fm{white-space:nowrap}
+.op{color:#6b5a45;padding:0 2px}
+#eqTab{width:100%;border-collapse:collapse;font-size:15px;text-align:center}
+#eqTab td,#eqTab th{padding:4px;border-bottom:1px solid #e5d8c2}
+#eqTab .ok{color:#2e7d32;font-weight:700}#eqTab .no{color:#d62828;font-weight:700}
+#eqMsg{text-align:center;font:700 17px system-ui;min-height:1.3em}
+/* Lupe */
+#lens{position:absolute;z-index:14;width:260px;height:260px;border-radius:50%;border:6px solid #5e3818;box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,255,255,.4);overflow:visible;display:none;touch-action:none;cursor:move}
+#lens canvas{width:100%;height:100%;border-radius:50%;display:block}
+#lens .lb{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);display:flex;gap:4px}
+#lens .lb button{min-width:36px;height:36px;border-radius:50%;padding:0;font:700 18px system-ui;background:#f3e7d3;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+</style>
+<div id="notes"></div>
+<div id="lens"><canvas id="lensCv"></canvas><div class="lb"><button id="lMinus" aria-label="Weniger vergrößern">−</button><button id="lPlus" aria-label="Stärker vergrößern">+</button><button id="lClose" aria-label="Lupe schließen">×</button></div></div>
+<div class="pan" id="pGrp" style="left:24px;top:24px;width:520px;height:470px">
+ <header><span>Gruppen-Generator</span><button data-close aria-label="Schließen">×</button></header>
+ <div class="pb">
+  <div class="gctl"><select id="gSrc"><option value="num">Nummern</option><option value="names">Namen</option></select>
+   <span id="gNumWrap">1 bis <input type="number" id="gN" min="2" max="200" value="28"></span></div>
+  <textarea id="gNames" placeholder="Ein Name pro Zeile. Die Namen bleiben nur in diesem Fenster und werden nirgends gespeichert." style="display:none"></textarea>
+  <div class="gctl"><select id="gMode"><option value="size">Gruppen mit je</option><option value="count">Anzahl Gruppen:</option></select>
+   <input type="number" id="gK" min="1" max="50" value="4"> <span id="gKl">Personen</span>
+   <button class="go" id="gGo" style="background:#2e7d4f;color:#fff;height:40px;border-radius:9px;padding:0 16px">Einteilen</button></div>
+  <div id="gOut"></div>
+ </div>
+</div>
+<div class="pan" id="pEq" style="left:24px;top:24px;width:620px;height:480px">
+ <header><span>Reaktionsgleichung ausgleichen</span><button data-close aria-label="Schließen">×</button></header>
+ <div class="pb">
+  <div class="erow"><select id="eqSel"></select></div>
+  <div class="erow"><input type="text" id="eqIn" placeholder="Eigene Gleichung, z. B. Ca(OH)2 + HCl -> CaCl2 + H2O" autocomplete="off" spellcheck="false"><button id="eqLoad">Laden</button></div>
+  <div id="eqView"></div>
+  <div id="eqMsg"></div>
+  <table id="eqTab"></table>
+  <div class="erow" style="justify-content:center"><button id="eqReset">Alle auf 1</button><button id="eqSolve">Lösung zeigen</button></div>
+ </div>
+</div>
 <div class="pan" id="pAmp" style="left:24px;top:220px;width:680px;height:400px">
  <header><span>Lautstärke-Ampel</span><button data-close aria-label="Schließen">×</button></header>
  <div class="pb" id="aBody">
@@ -364,6 +437,14 @@ select{font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;height:44px;b
     <button id="spotBtn" title="Spotlight" aria-label="Spotlight"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg></button>
     <button id="rolloBtn" title="Tafel-Rollo" aria-label="Tafel-Rollo"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="4"/><path d="M5 7v8h14V7M10 15v3M14 15v3"/></svg></button>
     <button id="konfBtn" title="Konfetti" aria-label="Konfetti"><svg viewBox="0 0 24 24"><path d="M3 21 8 8l8 8z"/><path d="M14 4l1 2M19 3l-1 3M20 9l-3 1M12 8l2-2"/></svg></button>
+  </div>
+  <div class="grp" id="gextra2">
+    <button id="noteBtn" title="Haftnotiz" aria-label="Haftnotiz"><svg viewBox="0 0 24 24"><path d="M4 4h16v11l-5 5H4z"/><path d="M15 20v-5h5"/></svg></button>
+    <button data-p="pGrp" title="Gruppen-Generator" aria-label="Gruppen-Generator"><svg viewBox="0 0 24 24"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M2 20c0-3 2-5 5-5s5 2 5 5M12 20c0-3 2-5 5-5s5 2 5 5"/></svg></button>
+    <button id="rulerBtn" title="Lineal" aria-label="Lineal"><svg viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="1"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg></button>
+    <button id="geoBtn" title="Geodreieck" aria-label="Geodreieck"><svg viewBox="0 0 24 24"><path d="M2 6h20L12 18z"/><path d="M8 6a4 4 0 0 0 8 0"/></svg></button>
+    <button data-p="pEq" title="Reaktionsgleichung ausgleichen" aria-label="Reaktionsgleichung ausgleichen"><svg viewBox="0 0 24 24"><path d="M3 12h7M14 12h7M17 9l3 3-3 3"/><path d="M4 7h4M6 5v4M15 6h5"/></svg></button>
+    <button id="lensBtn" title="Lupe" aria-label="Lupe"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg></button>
   </div>
   <div class="grp" id="gextra">
     <button data-p="pPSE" title="Periodensystem" aria-label="Periodensystem"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="4" height="4"/><rect x="18" y="4" width="4" height="4"/><rect x="2" y="9" width="4" height="4"/><rect x="7" y="9" width="4" height="4"/><rect x="13" y="9" width="4" height="4"/><rect x="18" y="9" width="4" height="4"/><rect x="6" y="16" width="12" height="4"/></svg></button>
@@ -580,6 +661,7 @@ ink.addEventListener('pointerdown',e=>{
  const usePr=e.pointerType==='pen'&&tool==='pen';
  if(usePr)p.push(e.pressure||.5);
  cur={t:tool,c:color(),w,p:[p],id:e.pointerId,pr:usePr};
+ if(['pen','marker'].includes(tool)){cur.snap=findSnap(p);if(cur.snap)cur.p[0]=snapProj(cur.snap,cur.p[0])}
  if(!['pen','eraser','marker'].includes(tool))cur.p=[p,p];
  redraw();
 });
@@ -587,7 +669,7 @@ ink.addEventListener('pointermove',e=>{
  if(curL&&e.pointerId===curL.id){const q=pos(e);curL.pts.push([q[0],q[1],performance.now()]);return}
  if(!cur||e.pointerId!==cur.id)return;
  let evs=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!evs.length)evs=[e];
- if(['pen','eraser','marker'].includes(cur.t))evs.forEach(ev=>{const q=pos(ev);if(cur.pr)q.push(ev.pressure||.5);cur.p.push(q)});
+ if(['pen','eraser','marker'].includes(cur.t))evs.forEach(ev=>{let q=pos(ev);if(cur.snap)q=snapProj(cur.snap,q);if(cur.pr)q.push(ev.pressure||.5);cur.p.push(q)});
  else{let b=pos(e);
   if(e.shiftKey&&(cur.t==='rect'||cur.t==='ellipse')){const a=cur.p[0],d=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]));b=[a[0]+Math.sign(b[0]-a[0])*d,a[1]+Math.sign(b[1]-a[1])*d]}
   cur.p[1]=b}
@@ -631,7 +713,7 @@ $('full').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen
 $('hidebar').onclick=()=>{$('bar').classList.toggle('hide');$('hidebar').style.transform=$('bar').classList.contains('hide')?'rotate(180deg)':''};
 
 document.addEventListener('keydown',e=>{
- if(e.target===txt||e.target.matches('input'))return;
+ if(e.target===txt||e.target.matches('input,textarea,select,[contenteditable],[contenteditable] *'))return;
  const k=e.key.toLowerCase();
  if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?redoF():undo();return}
  if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();redoF();return}
@@ -831,7 +913,7 @@ board.addEventListener('drop',e=>{e.preventDefault();loadImageFile(e.dataTransfe
 $('saveBtn').onclick=()=>{
  commitText();
  const c=document.createElement('canvas');c.width=bg.width;c.height=bg.height;
- const g=c.getContext('2d');g.drawImage(bg,0,0);g.drawImage(ink,0,0);
+ const g=c.getContext('2d');g.drawImage(bg,0,0);g.drawImage(ink,0,0);drawNotesTo(g);
  const d=new Date(),dd=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
  const name=`Tafel_${dd}_Seite${pi+1}.png`;
  const bin=atob(c.toDataURL('image/png').split(',')[1]),arr=new Uint8Array(bin.length);
@@ -1233,6 +1315,173 @@ function vSetOn(on){vOn=on;$('vOnSw').checked=on;$('pAmp').classList.toggle('vhi
 $('vOnSw').onchange=e=>vSetOn(e.target.checked);
 try{if(localStorage.getItem('tafel-vulkan')==='0')vSetOn(false)}catch(_){}
 vShow();
+/* ===== Neue Werkzeuge ===== */
+const closeMore=()=>{$('more').classList.remove('open');$('moreBtn')?.classList.remove('on')};
+$('mWerk').appendChild($('gextra2'));
+$('gextra2').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){togglePanel(b.dataset.p);closeMore()}});
+function dragEl(handle,el,onMove,onEnd){
+ handle.addEventListener('pointerdown',e=>{
+  if(e.target.closest('button,i,.nt,.rot,.xx'))return;e.preventDefault();
+  const sx=e.clientX,sy=e.clientY,ox=el.offsetLeft,oy=el.offsetTop;try{handle.setPointerCapture(e.pointerId)}catch(_){}
+  const mv=ev=>onMove?onMove(ev.clientX-sx,ev.clientY-sy):(el.style.left=(ox+ev.clientX-sx)+'px',el.style.top=(oy+ev.clientY-sy)+'px');
+  const up=()=>{handle.removeEventListener('pointermove',mv);handle.removeEventListener('pointerup',up);handle.removeEventListener('pointercancel',up);onEnd&&onEnd()};
+  handle.addEventListener('pointermove',mv);handle.addEventListener('pointerup',up);handle.addEventListener('pointercancel',up);
+ });
+}
+
+/* --- Haftnotizen (pro Seite) --- */
+let nz=1;
+const NCOL=['#fff59d','#ffcc80','#f8bbd0','#b3e5fc','#c5e1a5'];
+function addNote(){
+ const pg=pages[pi];pg.notes=pg.notes||[];
+ const n=document.createElement('div');n.className='note';
+ const k=pg.notes.length%5;n.style.setProperty('--nc',NCOL[k]);
+ n.style.left=(W/2-100+pg.notes.length*24%120)+'px';n.style.top=(H/2-120+pg.notes.length*24%120)+'px';
+ n.innerHTML=`<div class="nh">${NCOL.map(c=>`<i style="background:${c}" title="Farbe"></i>`).join('')}<span></span><button aria-label="Notiz löschen">×</button></div><div class="nt" contenteditable="true"></div>`;
+ $('notes').appendChild(n);pg.notes.push(n);
+ dragEl(n.querySelector('.nh'),n);
+ n.querySelectorAll('.nh i').forEach(i=>i.onclick=()=>n.style.setProperty('--nc',i.style.background));
+ n.querySelector('.nh button').onclick=()=>{n.remove();pg.notes=pg.notes.filter(x=>x!==n)};
+ n.addEventListener('pointerdown',()=>{n.style.zIndex=++nz});
+ setTimeout(()=>n.querySelector('.nt').focus(),0);
+}
+$('noteBtn').onclick=()=>{addNote();closeMore()};
+function showNotes(){pages.forEach((p,i)=>(p.notes||[]).forEach(n=>n.style.display=i===pi?'':'none'))}
+$('cyes').addEventListener('click',()=>{(pages[pi].notes||[]).forEach(n=>n.remove());pages[pi].notes=[]});
+function wrapLines(g,text,maxW){const out=[];for(const para of text.split('\n')){let line='';for(const w of para.split(' ')){const t=line?line+' '+w:w;if(g.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t}out.push(line)}return out}
+function drawNotesTo(g){
+ g.save();g.setTransform(dpr,0,0,dpr,0,0);
+ for(const n of pages[pi].notes||[]){const x=n.offsetLeft,y=n.offsetTop,w=n.offsetWidth,h=n.offsetHeight;
+  g.shadowColor='rgba(0,0,0,.3)';g.shadowBlur=12;g.shadowOffsetY=4;g.fillStyle=getComputedStyle(n).getPropertyValue('--nc')||'#fff59d';g.fillRect(x,y,w,h);g.shadowColor='transparent';
+  g.fillStyle='#222';g.font="22px 'Segoe Print','Bradley Hand','Comic Sans MS',cursive";g.textBaseline='top';
+  wrapLines(g,n.querySelector('.nt').innerText.trim(),w-20).forEach((l,i)=>{const yy=y+36+i*26;if(yy<y+h-20)g.fillText(l,x+10,yy)})}
+ g.restore();
+}
+
+/* --- Gruppen-Generator --- */
+$('gSrc').onchange=()=>{const nm=$('gSrc').value==='names';$('gNames').style.display=nm?'':'none';$('gNumWrap').style.display=nm?'none':''};
+$('gMode').onchange=()=>{$('gKl').textContent=$('gMode').value==='size'?'Personen':''};
+$('gGo').onclick=()=>{
+ let list=$('gSrc').value==='names'?$('gNames').value.split('\n').map(s=>s.trim()).filter(Boolean):Array.from({length:Math.max(2,Math.min(200,+$('gN').value||2))},(_,i)=>String(i+1));
+ if(list.length<2){$('gOut').innerHTML='<div>Bitte mindestens zwei Namen eingeben.</div>';return}
+ for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+ const k=Math.max(1,+$('gK').value||1);
+ const g=Math.max(1,Math.min(list.length,$('gMode').value==='size'?Math.round(list.length/k):k));
+ const groups=Array.from({length:g},()=>[]);list.forEach((x,i)=>groups[i%g].push(x));
+ const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ $('gOut').innerHTML=groups.map((gr,i)=>`<div style="animation-delay:${i*.06}s"><b>Gruppe ${i+1}</b><span>${gr.map(esc).join(', ')}</span></div>`).join('');
+};
+
+/* --- Lineal und Geodreieck --- */
+const insts={};
+function rulerSvg(){
+ let t='';for(let i=0;i<=60;i++){const x=20+i*10,l=i%2?10:18;t+=`<line x1="${x}" y1="0" x2="${x}" y2="${l}" stroke="#1d1d1d" stroke-width="1.2"/>`;if(!(i%2))t+=`<text x="${x}" y="32" font-size="12" text-anchor="middle" fill="#1d1d1d" font-family="system-ui">${i/2}</text>`}
+ return `<svg width="640" height="72" viewBox="0 0 640 72"><rect x="0" y="0" width="640" height="72" rx="6" fill="rgba(255,255,255,.62)" stroke="#555" stroke-width="1.5"/>${t}<text x="320" y="60" font-size="11" text-anchor="middle" fill="#555" font-family="system-ui">cm</text></svg>`;
+}
+function geoSvg(){
+ const cx=220;let t='';
+ for(let i=-20;i<=20;i++){const x=cx+i*10,l=i%2?8:15;t+=`<line x1="${x}" y1="0" x2="${x}" y2="${l}" stroke="#1d1d1d" stroke-width="1.1"/>`;if(!(i%2)&&i)t+=`<text x="${x}" y="26" font-size="11" text-anchor="middle" font-family="system-ui">${Math.abs(i/2)}</text>`}
+ for(let a=10;a<=170;a+=5){const r=a%10?122:116,rad=a*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad);
+  t+=`<line x1="${(cx+r*c).toFixed(1)}" y1="${(r*s).toFixed(1)}" x2="${(cx+128*c).toFixed(1)}" y2="${(128*s).toFixed(1)}" stroke="#1d1d1d" stroke-width="1"/>`;
+  if(!(a%10)&&a>=30&&a<=150){t+=`<text x="${(cx+104*c).toFixed(1)}" y="${(104*s+4).toFixed(1)}" font-size="10" text-anchor="middle" font-family="system-ui">${a}</text><text x="${(cx+86*c).toFixed(1)}" y="${(86*s+4).toFixed(1)}" font-size="9" fill="#d62828" text-anchor="middle" font-family="system-ui">${180-a}</text>`}}
+ return `<svg width="440" height="220" viewBox="0 0 440 220"><path d="M0 0H440L220 220Z" fill="rgba(255,255,255,.62)" stroke="#555" stroke-width="1.5" stroke-linejoin="round"/>
+ <path d="M${cx+128*Math.cos(Math.PI/18)} ${128*Math.sin(Math.PI/18)}A128 128 0 0 1 ${cx-128*Math.cos(Math.PI/18)} ${128*Math.sin(Math.PI/18)}" fill="none" stroke="#1d1d1d" stroke-width="1"/>${t}
+ <line x1="${cx}" y1="0" x2="${cx}" y2="200" stroke="#1d1d1d" stroke-width="1"/><circle cx="${cx}" cy="0" r="3" fill="#d62828"/>
+ <text x="${cx}" y="150" font-size="12" text-anchor="middle" fill="#555" font-family="system-ui">0</text></svg>`;
+}
+function toggleInst(kind){
+ if(insts[kind]){insts[kind].el.remove();delete insts[kind];$(kind+'Btn').classList.remove('on');return}
+ const isR=kind==='ruler',w=isR?640:440,h=isR?72:220;
+ const el=document.createElement('div');el.className='inst';el.style.width=w+'px';el.style.height=h+'px';
+ el.innerHTML=(isR?rulerSvg():geoSvg())+`<div class="rot" title="Drehen" style="${isR?'right:-48px;top:16px':'left:200px;top:226px'}">⟳</div><div class="xx" title="Schließen" style="${isR?'left:-40px;top:20px':'left:-12px;top:-40px'}">×</div><div class="ang"></div>`;
+ board.appendChild(el);
+ const o={el,w,h,cx:W/2,cy:isR?H*.62:H/2,ang:0,segs:isR?[[-w/2,-h/2,w/2,-h/2],[-w/2,h/2,w/2,h/2]]:[[-w/2,-h/2,w/2,-h/2],[-w/2,-h/2,0,h/2],[w/2,-h/2,0,h/2]]};
+ insts[kind]=o;$(kind+'Btn').classList.add('on');
+ const place=()=>{el.style.transform=`translate(${o.cx-w/2}px,${o.cy-h/2}px) rotate(${o.ang}deg)`};place();
+ let s0;
+ dragEl(el,el,(dx,dy)=>{if(!s0)s0=[o.cx,o.cy];o.cx=s0[0]+dx;o.cy=s0[1]+dy;place()},()=>s0=null);
+ const rot=el.querySelector('.rot'),lab=el.querySelector('.ang');
+ rot.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{rot.setPointerCapture(e.pointerId)}catch(_){}
+  const r=board.getBoundingClientRect();const a0=Math.atan2(e.clientY-r.top-o.cy,e.clientX-r.left-o.cx)*180/Math.PI,g0=o.ang;lab.style.display='block';
+  const mv=ev=>{const a=Math.atan2(ev.clientY-r.top-o.cy,ev.clientX-r.left-o.cx)*180/Math.PI;let g=g0+a-a0;g=Math.round(g);
+   for(const s of [0,45,90,135,180,-45,-90,-135,-180,30,60,120,150,-30,-60,-120,-150])if(Math.abs(g-s)<2)g=s;o.ang=g;place();lab.textContent=(((g%360)+360)%360)+'°'};
+  const up=()=>{rot.removeEventListener('pointermove',mv);rot.removeEventListener('pointerup',up);lab.style.display='none'};
+  rot.addEventListener('pointermove',mv);rot.addEventListener('pointerup',up)});
+ el.querySelector('.xx').onclick=()=>toggleInst(kind);
+}
+$('rulerBtn').onclick=()=>{toggleInst('ruler');closeMore()};$('geoBtn').onclick=()=>{toggleInst('geo');closeMore()};
+function findSnap(p){
+ let best=null,bd=26;
+ for(const k in insts){const o=insts[k],a=o.ang*Math.PI/180,c=Math.cos(a),s=Math.sin(a),T=(x,y)=>[o.cx+x*c-y*s,o.cy+x*s+y*c];
+  for(const sg of o.segs){const A=T(sg[0],sg[1]),B=T(sg[2],sg[3]),dx=B[0]-A[0],dy=B[1]-A[1],L2=dx*dx+dy*dy,t=((p[0]-A[0])*dx+(p[1]-A[1])*dy)/L2;
+   if(t<-.02||t>1.02)continue;const d=Math.abs((p[0]-A[0])*dy-(p[1]-A[1])*dx)/Math.sqrt(L2);if(d<bd){bd=d;best={A,B}}}}
+ return best;
+}
+function snapProj(sn,q){const [A,B]=[sn.A,sn.B],dx=B[0]-A[0],dy=B[1]-A[1],t=Math.max(0,Math.min(1,((q[0]-A[0])*dx+(q[1]-A[1])*dy)/(dx*dx+dy*dy)));const r=[A[0]+dx*t,A[1]+dy*t];if(q.length>2)r.push(q[2]);return r}
+
+/* --- Reaktionsgleichung --- */
+const EQS=['H2 + O2 -> H2O','Na + Cl2 -> NaCl','Mg + O2 -> MgO','Fe + O2 -> Fe2O3','Al + O2 -> Al2O3','N2 + H2 -> NH3','CH4 + O2 -> CO2 + H2O','C3H8 + O2 -> CO2 + H2O','C2H5OH + O2 -> CO2 + H2O','Mg + HCl -> MgCl2 + H2','Fe2O3 + C -> Fe + CO2','NaOH + H2SO4 -> Na2SO4 + H2O','Ca(OH)2 + HCl -> CaCl2 + H2O','C6H12O6 + O2 -> CO2 + H2O','KMnO4 + HCl -> KCl + MnCl2 + Cl2 + H2O'];
+$('eqSel').innerHTML=EQS.map((q,i)=>`<option value="${i}">${q.replace(/(\d+)/g,m=>m.split('').map(d=>'₀₁₂₃₄₅₆₇₈₉'[d]).join('')).replace('->','→')}</option>`).join('');
+function parseF(f){let i=0;const rd=()=>{const o={};while(i<f.length&&f[i]!==')'){let part;if(f[i]==='('){i++;part=rd();i++}else{const m=/^[A-Z][a-z]?/.exec(f.slice(i));if(!m)throw new Error('Formel');part={[m[0]]:1};i+=m[0].length}
+  const n=/^\d+/.exec(f.slice(i));const k=n?+n[0]:1;if(n)i+=n[0].length;for(const e in part)o[e]=(o[e]||0)+part[e]*k}return o};const r=rd();if(i!==f.length)throw new Error('Formel');return r}
+let EQ=null;
+function loadEq(str){
+ const [l,r]=str.replace(/=+>|→|=/g,'->').split('->');if(!r)throw new Error('Pfeil fehlt');
+ const side=(s,sg)=>s.split('+').map(x=>x.trim()).filter(Boolean).map(f=>{const m=/^(\d*)\s*(.+)$/.exec(f);return{f:m[2],a:parseF(m[2]),c:1,sg}});
+ EQ=[...side(l,1),...side(r,-1)];eqRender();
+}
+const subs=f=>f.replace(/\d+/g,m=>`<sub>${m}</sub>`);
+function eqRender(){
+ const ri=EQ.findIndex(s=>s.sg<0);
+ $('eqView').innerHTML=EQ.map((s,i)=>`${i&&i!==ri?'<span class="op">+</span>':''}${i===ri?'<span class="op">→</span>':''}<span class="sp"><span class="cf"><button data-d="-1" data-i="${i}" aria-label="weniger">−</button><b>${s.c}</b><button data-d="1" data-i="${i}" aria-label="mehr">+</button></span><span class="fm">${subs(s.f)}</span></span>`).join('');
+ const els=[...new Set(EQ.flatMap(s=>Object.keys(s.a)))];let ok=true;
+ $('eqTab').innerHTML='<tr><th>Element</th><th>links</th><th>rechts</th><th></th></tr>'+els.map(e=>{const L=EQ.filter(s=>s.sg>0).reduce((t,s)=>t+s.c*(s.a[e]||0),0),R=EQ.filter(s=>s.sg<0).reduce((t,s)=>t+s.c*(s.a[e]||0),0);if(L!==R)ok=false;
+  return `<tr><td>${e}</td><td>${L}</td><td>${R}</td><td class="${L===R?'ok':'no'}">${L===R?'✓':'✗'}</td></tr>`}).join('');
+ $('eqMsg').innerHTML=ok?'<span style="color:#2e7d32">Ausgeglichen!</span>':'<span style="color:#6b5a45">Noch nicht ausgeglichen</span>';
+ return ok;
+}
+$('eqView').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const s=EQ[+b.dataset.i];s.c=Math.max(1,Math.min(30,s.c+ +b.dataset.d));
+ if(eqRender()&&typeof SND!=='undefined'){const a=sndCtx();if(a)SND.richtig(a,a.currentTime+.02)}});
+$('eqSel').onchange=()=>loadEq(EQS[+$('eqSel').value]);
+$('eqLoad').onclick=()=>{try{loadEq($('eqIn').value)}catch(err){$('eqMsg').textContent='Die Gleichung konnte nicht gelesen werden. Beispiel: Fe + O2 -> Fe2O3'}};
+$('eqIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('eqLoad').click()});
+$('eqReset').onclick=()=>{EQ.forEach(s=>s.c=1);eqRender()};
+function solveEq(){ // ganzzahligen Nullraum per Bruchrechnung bestimmen
+ const els=[...new Set(EQ.flatMap(s=>Object.keys(s.a)))],n=EQ.length;
+ const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a||1};
+ const fr=(p,q=1)=>{if(q<0){p=-p;q=-q}const g=gcd(p,q);return[p/g,q/g]};
+ const sub=(x,y)=>fr(x[0]*y[1]-y[0]*x[1],x[1]*y[1]),mul=(x,y)=>fr(x[0]*y[0],x[1]*y[1]),div=(x,y)=>fr(x[0]*y[1],x[1]*y[0]);
+ const M=els.map(e=>EQ.map(s=>fr(s.sg*(s.a[e]||0))));let row=0;const piv=[];
+ for(let c=0;c<n&&row<M.length;c++){let r=M.findIndex((R,i)=>i>=row&&R[c][0]!==0);if(r<0)continue;[M[row],M[r]]=[M[r],M[row]];
+  const pv=M[row][c];M[row]=M[row].map(x=>div(x,pv));
+  for(let i=0;i<M.length;i++)if(i!==row&&M[i][c][0]!==0){const f=M[i][c];M[i]=M[i].map((x,j)=>sub(x,mul(f,M[row][j])))}
+  piv.push(c);row++}
+ const free=[...Array(n).keys()].filter(c=>!piv.includes(c));if(free.length!==1)return null;
+ const v=Array(n).fill(null);v[free[0]]=fr(1);piv.forEach((c,i)=>v[c]=fr(-M[i][free[0]][0],M[i][free[0]][1]));
+ const L=v.reduce((l,x)=>l*x[1]/gcd(l,x[1]),1);let ints=v.map(x=>x[0]*L/x[1]);if(ints.every(x=>x<0))ints=ints.map(x=>-x);
+ if(ints.some(x=>x<=0))return null;const g=ints.reduce((a,b)=>gcd(a,b));return ints.map(x=>x/g);
+}
+$('eqSolve').onclick=()=>{const s=solveEq();if(!s){$('eqMsg').textContent='Keine eindeutige Lösung gefunden.';return}EQ.forEach((x,i)=>x.c=s[i]);eqRender()};
+loadEq(EQS[0]);
+
+/* --- Lupe --- */
+const lens=$('lens'),lcv=$('lensCv'),lg=lcv.getContext('2d');let lensOn=false,lz=2,lRaf=0,lx=0,ly=0;
+function lensPlace(){lens.style.left=(lx-130)+'px';lens.style.top=(ly-130)+'px'}
+function lensDraw(){
+ const S=260*dpr;if(lcv.width!==S){lcv.width=S;lcv.height=S}
+ const sw=260/lz,sx=(lx-sw/2)*dpr,sy=(ly-sw/2)*dpr;
+ lg.fillStyle='#000';lg.fillRect(0,0,S,S);lg.drawImage(bg,sx,sy,sw*dpr,sw*dpr,0,0,S,S);lg.drawImage(ink,sx,sy,sw*dpr,sw*dpr,0,0,S,S);
+ lRaf=requestAnimationFrame(lensDraw);
+}
+function setLens(on){lensOn=on;lens.style.display=on?'block':'none';$('lensBtn').classList.toggle('on',on);cancelAnimationFrame(lRaf);
+ if(on){if(!lx){lx=W/2;ly=H/2}lensPlace();lensDraw()}}
+$('lensBtn').onclick=()=>{setLens(!lensOn);closeMore()};
+$('lClose').onclick=()=>setLens(false);
+$('lPlus').onclick=()=>lz=Math.min(6,lz+.5);$('lMinus').onclick=()=>lz=Math.max(1.5,lz-.5);
+let l0;dragEl(lens,lens,(dx,dy)=>{if(!l0)l0=[lx,ly];lx=l0[0]+dx;ly=l0[1]+dy;lensPlace()},()=>l0=null);
+lens.addEventListener('wheel',e=>{e.preventDefault();lz=Math.max(1.5,Math.min(6,lz-e.deltaY*.003))},{passive:false});
+
+const _sN=syncUI;syncUI=function(){_sN();showNotes()};
 /* ===== Aufgeräumte Leiste ===== */
 {
  const bar=$('bar'),more=$('more');
