@@ -220,6 +220,46 @@ select{font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;height:44px;b
   </div>
 </div>
 </div>
+<style>
+#bar{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:6px 8px;gap:6px;scrollbar-width:none}
+#bar::-webkit-scrollbar{display:none}
+#bar .grp{flex:none}
+#bar>.grp:first-child{margin-left:auto}#bar>.grp:last-child{margin-right:auto}
+@media (max-width:1000px) and (orientation:portrait){#bar{flex-wrap:wrap;justify-content:center}#bar>.grp:first-child,#bar>.grp:last-child{margin:0}}
+#bar button{min-width:40px;height:40px}
+#bar button.sw{min-width:30px;width:30px;height:30px}
+#app.nobar #bar{display:none}
+#app.nobar #board{border-bottom:14px solid var(--wood)}
+#showbar{position:fixed;right:22px;bottom:22px;z-index:40;display:none;width:48px;height:48px;border-radius:50%;background:rgba(122,74,36,.85);color:#f3e7d3;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+#app.nobar~#showbar{display:flex}
+#more{position:fixed;right:10px;bottom:66px;z-index:45;display:none;flex-direction:column;gap:10px;background:#5e3818;padding:12px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-height:calc(100vh - 90px);overflow:auto;max-width:calc(100vw - 20px)}
+#more.open{display:flex}
+#more h4{margin:0;color:#f3e7d3;font:700 12px system-ui,sans-serif;opacity:.8}
+#more .grp{flex-wrap:wrap}
+.swl{display:flex;align-items:center;gap:10px;color:#f3e7d3;font:600 14px system-ui,sans-serif;cursor:pointer;padding:4px 2px}
+.swl input{appearance:none;width:46px;height:26px;border-radius:13px;background:#a58a6c;position:relative;cursor:pointer;flex:none;margin:0}
+.swl input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.swl input:checked{background:#ffd23f}.swl input:checked::after{left:23px}
+.swl input:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+#hud{position:absolute;right:14px;top:8px;text-align:right;pointer-events:none;z-index:4;font-family:system-ui,sans-serif;line-height:1.15}
+#hud .t{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+#hud .d{font-size:12px;font-weight:600;opacity:.8}
+#hud #pageinfo{position:static;margin-top:3px;font-size:11px}
+#hud.off .t,#hud.off .d{display:none}
+</style>
+<div id="more" role="dialog" aria-label="Weitere Funktionen">
+ <div id="mWerk"><h4>Werkzeuge</h4></div>
+ <div id="mTafel"><h4>Tafel</h4></div>
+ <label class="swl"><input type="checkbox" id="hudSw" checked> Uhrzeit und Datum oben rechts</label>
+</div>
+<button id="showbar" title="Leiste einblenden" aria-label="Leiste einblenden"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+<style>
+.fly{position:fixed;z-index:46;display:none;gap:4px;background:#5e3818;padding:6px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.fly.open{display:flex}
+.fly button{min-width:44px;height:44px}
+#shapeBtn,#widthBtn{position:relative}
+#shapeBtn::after,#widthBtn::after{content:"";position:absolute;right:3px;top:3px;border:4px solid transparent;border-bottom-color:currentColor;border-left-color:currentColor;opacity:.5;transform:rotate(135deg)}
+</style>
 <div id="confirm"><div><p>Diese Seite wirklich komplett löschen?</p><div class="row"><button id="cno">Abbrechen</button><button id="cyes" class="on">Löschen</button></div></div></div>
 
 <script>
@@ -722,6 +762,65 @@ const _tpS=togglePanel;togglePanel=function(id,force){
   Object.assign(el.style,{width:w+'px',height:h+'px',left:Math.max(0,(board.clientWidth-w)/2)+'px',top:Math.max(0,(board.clientHeight-h)/2)+'px'})}
  _tpS(id,force);
 };
+
+/* ===== Formen und Strichstärken als Ausklappmenüs ===== */
+{
+ const mkFly=(id,btns)=>{const f=document.createElement('div');f.className='fly';f.id=id;btns.forEach(b=>f.appendChild(b));document.body.appendChild(f);return f};
+ const shapes=['line','arrow','rect','ellipse'].map(k=>document.querySelector(`#gtools [data-t="${k}"]`));
+ const sb=document.createElement('button');sb.id='shapeBtn';sb.title='Formen';sb.setAttribute('aria-label','Formen');
+ shapes[0].before(sb);const fS=mkFly('flyShape',shapes);
+ const widths=[...document.querySelectorAll('#gwidth [data-w]')];
+ const wb=document.createElement('button');wb.id='widthBtn';wb.className='wd';wb.title='Strichstärke';wb.setAttribute('aria-label','Strichstärke');
+ $('gwidth').appendChild(wb);const fW=mkFly('flyWidth',widths);
+ let lastShape='rect';
+ const close=()=>{fS.classList.remove('open');fW.classList.remove('open')};
+ const open=(f,b)=>{const on=!f.classList.contains('open');close();if(!on)return;f.classList.add('open');
+  const r=b.getBoundingClientRect(),fr=f.getBoundingClientRect();
+  f.style.left=Math.max(6,Math.min(innerWidth-fr.width-6,r.left+r.width/2-fr.width/2))+'px';f.style.top=(r.top-fr.height-8)+'px'};
+ sb.onclick=e=>{e.stopPropagation();if(!shapes.some(b=>b.dataset.t===tool)){commitText();tool=lastShape;syncUI()}open(fS,sb)};
+ wb.onclick=e=>{e.stopPropagation();open(fW,wb)};
+ fS.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;commitText();tool=lastShape=b.dataset.t;syncUI();close()};
+ fW.onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;wi=+b.dataset.w;syncUI();close()};
+ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.fly,#shapeBtn,#widthBtn'))close()});
+ $('bar').addEventListener('scroll',close);
+ const _s=syncUI;syncUI=function(){_s();
+  const isShape=shapes.some(b=>b.dataset.t===tool);if(isShape)lastShape=tool;
+  sb.innerHTML=shapes.find(b=>b.dataset.t===lastShape).innerHTML;sb.classList.toggle('on',isShape);
+  wb.innerHTML=widths[wi].innerHTML;};
+}
+/* ===== Aufgeräumte Leiste ===== */
+{
+ const bar=$('bar'),more=$('more');
+ // Selten gebrauchte Gruppen ins Mehr-Menü verschieben
+ const mv=(el,to)=>{if(el)$(to).appendChild(el)};
+ if($('gdemo')){const h=document.createElement('div');h.id='mDemo';h.innerHTML='<h4>Demo</h4>';more.prepend(h);mv($('gdemo'),'mDemo')}
+ mv($('gextra'),'mWerk');mv($('imgBtn').parentElement,'mWerk');
+ mv($('bgsel').parentElement,'mTafel');mv($('penonly').parentElement,'mTafel');
+ // Mehr-Button vor Vollbild/Einklappen
+ const mb=document.createElement('button');mb.id='moreBtn';mb.title='Mehr Funktionen';mb.setAttribute('aria-label','Mehr Funktionen');mb.setAttribute('aria-expanded','false');
+ mb.innerHTML='<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Mehr';
+ $('gtoggle').prepend(mb);
+ const setMore=on=>{more.classList.toggle('open',on);mb.classList.toggle('on',on);mb.setAttribute('aria-expanded',on)};
+ mb.onclick=e=>{e.stopPropagation();setMore(!more.classList.contains('open'))};
+ document.addEventListener('pointerdown',e=>{if(more.classList.contains('open')&&!more.contains(e.target)&&!mb.contains(e.target))setMore(false)});
+ more.addEventListener('click',e=>{if(e.target.closest('[data-p],#imgBtn,#saveBtn,[data-demo]'))setMore(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')setMore(false)});
+ // Einstellungen nur im eigenen Browser merken (keine persönlichen Daten)
+ const ls={get:k=>{try{return localStorage.getItem('tafel-'+k)}catch(_){return null}},set:(k,v)=>{try{localStorage.setItem('tafel-'+k,v)}catch(_){}}};
+ // Leiste ein-/ausklappen
+ const app=$('app');
+ const setBar=show=>{app.classList.toggle('nobar',!show);setMore(false);ls.set('bar',show?'1':'0')};
+ $('hidebar').onclick=()=>setBar(false);$('showbar').onclick=()=>setBar(true);
+ if(ls.get('bar')==='0')setBar(false);
+ // Uhrzeit oben rechts
+ const hud=document.createElement('div');hud.id='hud';hud.innerHTML='<div class="t"></div><div class="d"></div>';board.appendChild(hud);hud.appendChild($('pageinfo'));
+ const fT=new Intl.DateTimeFormat('de-DE',{hour:'2-digit',minute:'2-digit'}),fD=new Intl.DateTimeFormat('de-DE',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+ const tick=()=>{const d=new Date();hud.querySelector('.t').textContent=fT.format(d);hud.querySelector('.d').textContent=fD.format(d)};tick();setInterval(tick,5000);
+ const setHud=on=>{hud.classList.toggle('off',!on);$('hudSw').checked=on;ls.set('hud',on?'1':'0')};
+ $('hudSw').onchange=e=>setHud(e.target.checked);
+ if(ls.get('hud')==='0')setHud(false);
+ const _s=syncUI;syncUI=function(){_s();hud.style.color=isDark()?'rgba(255,255,255,.8)':'rgba(0,0,0,.6)';$('pageinfo').style.color=''};
+}
 
 syncUI();resize();
 document.fonts&&document.fonts.ready.then(redraw);
