@@ -58,8 +58,8 @@ textarea{width:100%;min-height:9rem}
 input[type=range]{width:100%;height:44px}
 .val{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
 .bars{display:flex;gap:.6rem;align-items:flex-end;height:140px;padding:.3rem;border-bottom:1px solid var(--line)}
-.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:.8rem;height:100%}
-.bar i{display:block;width:70%;border-radius:6px 6px 0 0;transition:height .25s}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:.8rem;height:100%;white-space:nowrap}
+.bar i{flex-shrink:0;display:block;width:70%;border-radius:6px 6px 0 0;transition:height .25s}
 .note{background:var(--paper);border:1px solid #d8c69a;border-radius:4px;padding:.8rem 1rem;font-family:"Segoe Print","Comic Sans MS","Bradley Hand",cursive;transform:rotate(-.6deg);margin:.8rem 0}
 .locked{filter:blur(4px);user-select:none}
 .warnbox{background:var(--warnbg);border-radius:10px;padding:.5rem .75rem;margin:.4rem 0}
@@ -73,13 +73,14 @@ input[type=range]{width:100%;height:44px}
 .gl-item h4{margin:0;font-size:1.02rem}
 .gl-item .rel{font-size:.9rem;color:var(--muted)}
 .gl-item.lock h4{color:var(--muted)}
-#net{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+#net{overflow-x:auto;width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .small{font-size:.88rem;color:var(--muted)}
 .kpi{display:flex;flex-wrap:wrap;gap:.5rem}
 .kpi div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.35rem .6rem;font-variant-numeric:tabular-nums}
 .done-badge{display:inline-block;background:var(--okbg);color:var(--ok);border-radius:12px;padding:.1rem .6rem;font-size:.85rem;margin-left:.4rem}
 @media (max-width:520px){.ctrl{grid-template-columns:1fr minmax(64px,auto)}.ctrl label{grid-column:1/3}.tf{grid-template-columns:1fr}.tf .opt{width:100%}}
 @media print{header,nav,section.st,.noprint{display:none!important}#st-glossar{display:block!important}#st-glossar .noprint{display:none}body{background:#fff;color:#000}.gl-item.lock{display:none}}
+@media(max-width:600px){#net svg{min-width:640px}}
 </style>
 </head>
 <body>
@@ -109,8 +110,8 @@ const ST=[
   items:[['Offenes Becherglas mit heißem Tee',0],['Erlenmeyerkolben mit Stopfen',1],['Verschlossene Thermoskanne',2],['Euer Isoliergefäß mit Deckel',2],['Ein Mensch',0],['Verschlossene Getränkedose im Kühlschrank',1],['Brennende Kerze',0]],
   hint:'Fragt bei jedem Beispiel zwei Dinge: Kann Stoff hinein oder hinaus? Kann Energie (z. B. Wärme) hinein oder hinaus?',ref:'1.2'},
  {type:'mc',multi:true,q:'Bei der Neutralisation im Isoliergefäß wird Energie frei. Wer nimmt sie auf? (Mehrere Antworten richtig.)',
-  opts:['das Wasser der Lösung','das Gefäß','das Thermometer','mit der Zeit auch die Luft'],correct:[0,1,2,3],
-  hint:'Alles, was zur Umgebung gehört und wärmer wird, nimmt Energie auf.',ref:'1.3',explain:'Alle vier nehmen Energie auf – aber nicht gleich viel und nicht gleich schnell.'},
+  opts:['das Wasser der Lösung','das Gefäß','die reagierenden Ionen selbst','das Thermometer','mit der Zeit auch die Luft'],correct:[0,1,3,4],
+  hint:'Alles, was zur Umgebung gehört und wärmer wird, nimmt Energie auf. Das System ist der Teil, der die Energie abgibt.',ref:'1.3',explain:'Alle vier nehmen Energie auf – aber nicht gleich viel und nicht gleich schnell.'},
  {type:'mc',q:'Welcher Teil davon steckt in eurer Rechnung Q = c · m · ΔT mit m = 100 g Lösung?',
   opts:['nur die Wärme, die die Lösung aufnimmt','die gesamte frei werdende Energie','die Wärme von Lösung und Gefäß'],correct:0,
   hint:'Welche Masse und welche spezifische Wärmekapazität setzt ihr ein?',ref:'1.3',explain:'Darum fällt der Betrag eures Messwerts etwas zu klein aus. Eure Frage nach der Wärmeaufnahme des Gefäßes kommt in Station 5 dran.'}],
@@ -120,7 +121,7 @@ const ST=[
  ['2.1','Die <b>innere Energie U</b> ist die Summe aller Energien der Teilchen eines Systems: die <b>Bewegungsenergie</b> (die Teilchen fliegen, drehen sich, schwingen) und die Energie, die in <b>Anziehungskräften und chemischen Bindungen</b> steckt. Den Absolutwert von U kann niemand messen – messbar sind nur <b>Änderungen ΔU</b>.'],
  ['2.2','Die <b>Temperatur</b> ist ein Maß für die <b>mittlere Bewegungsenergie</b> der Teilchen. Sie sagt nichts darüber, wie viel Energie insgesamt in einem Stoff steckt: Eine Badewanne mit 40 °C enthält viel mehr innere Energie als eine Tasse mit 40 °C.'],
  ['2.3','<b>Wärme Q</b> ist Energie, die wegen eines <b>Temperaturunterschieds übertragen</b> wird. Ein Stoff „hat“ deshalb keine Wärme – er hat innere Energie. Wärme ist Energie <i>unterwegs</i>.'],
- ['2.4','Im Modell unten wird Eis Energie zugeführt. Beim Schmelzen bleibt die Temperatur bei 0 °C stehen, obwohl weiter Energie hineinfließt: Diese Energie löst Wasserstoffbrücken im Kristall. Die <b>innere Energie steigt</b>, die <b>Temperatur nicht</b>.']],
+ ['2.4','Im Modell unten wird Eis Energie zugeführt. Beim Schmelzen bleibt die Temperatur bei 0 °C stehen, obwohl weiter Energie hineinfließt: Diese Energie bricht das Kristallgitter auf und löst einen Teil der Wasserstoffbrücken – sie steckt danach in den Anziehungskräften. Die mittlere Bewegungsenergie der Teilchen bleibt dabei gleich, sonst würde ja die Temperatur steigen. Also: Die <b>innere Energie steigt</b>, die <b>Temperatur nicht</b>.']],
  sim:'particles',
  tasks:[
  {type:'mc',q:'Stellt den Regler so ein, dass das Eis zur Hälfte geschmolzen ist. Was zeigt das Thermometer, und was passiert mit der inneren Energie, wenn ihr weiter Energie zuführt?',
@@ -131,14 +132,14 @@ const ST=[
   ['Auch Eis bei −20 °C hat innere Energie.',true,'Die Teilchen schwingen, und es gibt Anziehungskräfte – also ist U nicht null.'],
   ['Wasser bei 0 °C hat mehr innere Energie als gleich viel Eis bei 0 °C.',true,'Beim Schmelzen wurde Energie zugeführt, die Temperatur blieb gleich.'],
   ['Die Temperatur gibt an, wie viel Energie in einem Stoff steckt.',false,'Sie ist nur ein Maß für die mittlere Bewegungsenergie der Teilchen.']],
-  hint:'Unterscheidet genau: innere Energie (steckt drin), Temperatur (mittlere Bewegung), Wärme (wird übertragen).',ref:'2.3'}],
+  hint:'Unterscheidet genau: innere Energie (steckt drin, 2.1), Temperatur (mittlere Bewegung, 2.2), Wärme (wird übertragen, 2.3). Die Abschnitte 2.1 bis 2.4 helfen.',ref:'2.1'}],
  gl:['U','T','Q']},
 {id:'s3',nav:'3 Hauptsatz',title:'Station 3: Der erste Hauptsatz',book:'Buch Kap. 4.20',
  paras:[
- ['3.1','<b>Energie kann weder erzeugt noch vernichtet werden</b>, sie wird nur umgewandelt oder übertragen. Für ein System heißt das: <b>ΔU = Q + W</b>. Die innere Energie ändert sich nur, wenn Wärme Q oder Arbeit W ausgetauscht wird.'],
+ ['3.1','<b>Energie kann weder erzeugt noch vernichtet werden</b>, sie wird nur umgewandelt oder übertragen. Für ein <b>geschlossenes System</b> heißt das: <b>ΔU = Q + W</b>. Seine innere Energie ändert sich nur, wenn Wärme Q oder Arbeit W ausgetauscht wird.'],
  ['3.2','<b>Vorzeichen:</b> Man rechnet aus Sicht des Systems. Was dem System <b>zugeführt</b> wird, zählt <b>positiv</b>, was es <b>abgibt</b>, zählt <b>negativ</b>.'],
- ['3.3','Im <b>isolierten System</b> wird nichts ausgetauscht, also gilt <b>ΔU = 0</b>. Betrachtet man Lösung und Gefäß zusammen, wird bei der Neutralisation <b>chemische Energie in thermische Energie</b> (stärkere Teilchenbewegung) umgewandelt: Die Temperatur steigt, die gesamte innere Energie bleibt gleich.'],
- ['3.4','Gibt das reagierende System Energie an die Umgebung ab, ist die Reaktion <b>exotherm</b> – die Umgebung wird wärmer. Nimmt es Energie aus der Umgebung auf, ist sie <b>endotherm</b> – die Umgebung kühlt ab.']],
+ ['3.3','Im <b>isolierten System</b> wird nichts ausgetauscht, also gilt <b>ΔU = 0</b>. Verschiebt man die Systemgrenze und betrachtet Lösung und Gefäß zusammen als (näherungsweise) isoliertes System, wird bei der Neutralisation <b>chemische Energie in thermische Energie</b> (stärkere Teilchenbewegung) umgewandelt: Die Temperatur steigt, die gesamte innere Energie bleibt gleich.'],
+ ['3.4','Gibt das reagierende System Wärme an die Umgebung ab, ist die Reaktion <b>exotherm</b> – die Umgebung wird wärmer. Nimmt es Wärme aus der Umgebung auf, ist sie <b>endotherm</b> – die Umgebung kühlt ab.']],
  sim:'konto',
  tasks:[
  {type:'num',q:'Bei eurer Neutralisation gibt das reagierende System 2,9 kJ Wärme an die Umgebung ab, Arbeit wird nicht verrichtet. Wie groß ist ΔU des Systems (in kJ)? Probiert es im Energiekonto aus.',answer:-2.9,tol:0.05,unit:'kJ',signcheck:true,
@@ -147,14 +148,14 @@ const ST=[
   opts:['ΔU = 0; chemische Energie nimmt ab, thermische Energie nimmt zu','ΔU > 0, weil es warm wird','ΔU < 0, weil Energie verbraucht wird','Es entsteht neue Energie, deshalb steigt die Temperatur'],correct:0,
   hint:'Was wird in einem isolierten System ausgetauscht?',ref:'3.3'},
  {type:'mc',q:'Ein Kältepack wird geknickt und fühlt sich kalt an. Was passiert?',
-  opts:['endotherm: das System nimmt Energie aus der Umgebung (deiner Hand) auf','exotherm: das System gibt Kälte ab','Die Energie wird vernichtet'],correct:0,
+  opts:['endotherm: das System nimmt Wärme aus der Umgebung (eurer Hand) auf','exotherm: das System gibt Kälte ab','Die Energie wird vernichtet'],correct:0,
   hint:'Kälte ist keine Energieform. In welche Richtung fließt die Energie?',ref:'3.4'}],
  gl:['HS1','exo']},
 {id:'s4',nav:'4 Enthalpie',title:'Station 4: Enthalpie und Volumenarbeit',book:'Buch Kap. 4.21 und 4.22',
  paras:[
  ['4.1','Entsteht bei einer Reaktion ein <b>Gas</b>, schiebt es die Luft oder einen Kolben weg und verrichtet dabei <b>Volumenarbeit</b>: <b>W = −p · ΔV</b>. Diese Energie geht als Arbeit, nicht als Wärme, an die Umgebung.'],
- ['4.2','In der Chemie arbeitet man meist im offenen Gefäß, also bei <b>konstantem Druck</b>. Die dabei ausgetauschte Wärme heißt <b>Reaktionsenthalpie Δ<sub>r</sub>H</b>. Dahinter steckt die Größe <b>Enthalpie H = U + p · V</b>. Bei konstantem Volumen würde man stattdessen Δ<sub>r</sub>U messen.'],
- ['4.3','Entstehen oder verschwinden <b>keine Gase</b>, ändert sich das Volumen kaum, und es gilt <b>Δ<sub>r</sub>H ≈ Δ<sub>r</sub>U</b> – so bei der Neutralisation. Selbst mit Gasen ist der Unterschied klein: Δ<sub>r</sub>H = Δ<sub>r</sub>U + Δn(Gas) · R · T, bei 25 °C rund 2,5 kJ pro Mol Gas.'],
+ ['4.2','In der Chemie arbeitet man meist im offenen Gefäß, also bei <b>konstantem Druck</b>. Dafür nutzt man die Zustandsgröße <b>Enthalpie H = U + p · V</b>. Ihre Änderung bei einer Reaktion heißt <b>Reaktionsenthalpie Δ<sub>r</sub>H</b>. Bei konstantem Druck ist sie gleich der vom System aufgenommenen Wärme – negativ, wenn das System Wärme abgibt. Bei konstantem Volumen würde man stattdessen Δ<sub>r</sub>U messen.'],
+ ['4.3','Ändert sich die <b>Gasstoffmenge</b> nicht (Δn(Gas) = 0), ändert sich das Volumen kaum, und es gilt <b>Δ<sub>r</sub>H ≈ Δ<sub>r</sub>U</b> – so bei der Neutralisation. Selbst mit Gasen ist der Unterschied klein: Δ<sub>r</sub>H = Δ<sub>r</sub>U + Δn(Gas) · R · T, bei 25 °C rund 2,5 kJ pro Mol Gas.'],
  ['4.4','<b>Formeldokument:</b> Δ<sub>r</sub>H = −Q (Q ist die Wärme, die die Kalorimeterflüssigkeit aufnimmt). Bezogen auf ein Mol: <b>molare Reaktionsenthalpie Δ<sub>r</sub>H<sub>m</sub> = −Q / n(X)</b> in kJ/mol. Exotherm heißt <b>Δ<sub>r</sub>H &lt; 0</b>.'],
  ['4.5','<b>Zustandsgrößen</b> wie U, H, T, p und V hängen nur vom Zustand ab, nicht davon, wie man ihn erreicht hat. <b>Prozessgrößen</b> wie Wärme Q und Arbeit W beschreiben, was auf dem Weg ausgetauscht wird.']],
  sim:'kolben',
@@ -169,14 +170,14 @@ const ST=[
  gl:['W','H','dH','dHm','zust']},
 {id:'s5',nav:'5 Kalorimeter',title:'Station 5: Kalorimeter-Labor',book:'Buch Kap. 4.21 und 4.23',
  paras:[
- ['5.1','Aus der Erwärmung berechnet man die aufgenommene Wärme: <b>Q = c · m · ΔT</b>. Für verdünnte Lösungen nimmt man näherungsweise die Werte von Wasser: c<sub>W</sub> = 4,18 J/(g·K) und eine Dichte von 1 g/mL.'],
+ ['5.1','Aus der Erwärmung berechnet man die aufgenommene Wärme: <b>Q = c<sub>W</sub> · m · ΔT</b>. Für verdünnte Lösungen nimmt man näherungsweise die Werte von Wasser: c<sub>W</sub> = 4,18 J/(g·K) und eine Dichte von 1 g/mL.'],
  ['5.2','Das Gefäß nimmt selbst Wärme auf. Wie viel pro Kelvin, gibt seine <b>Wärmekapazität C<sub>K</sub></b> an (Einheit J/K). Berücksichtigt man sie, gilt: <b>Δ<sub>r</sub>H<sub>m</sub> = −(c<sub>W</sub> · m + C<sub>K</sub>) · ΔT / n</b>. C<sub>K</sub> bestimmt man, indem man warmes und kaltes Wasser im Gefäß mischt.'],
- ['5.3','Für alle starken Säuren und Basen läuft dieselbe Reaktion ab: <b>H<sub>3</sub>O<sup>+</sup> + OH<sup>−</sup> → 2 H<sub>2</sub>O</b>. Na<sup>+</sup>, K<sup>+</sup>, Cl<sup>−</sup> und NO<sub>3</sub><sup>−</sup> sind <b>Zuschauer-Ionen</b>. Die <b>Neutralisationsenthalpie</b> beträgt deshalb immer rund <b>−57 kJ/mol</b>.'],
- ['5.4','Verdünnte Reste erwärmen sich beim Neutralisieren nur um wenige Kelvin. <b>Konzentrierte</b> Säure- und Laugenreste können dagegen sieden und spritzen. Deshalb: erst verdünnen, dann portionsweise neutralisieren.']],
+ ['5.3','In verdünnter Lösung läuft für alle starken Säuren und Basen dieselbe Reaktion ab: <b>H<sub>3</sub>O<sup>+</sup> + OH<sup>−</sup> → 2 H<sub>2</sub>O</b>. Na<sup>+</sup>, K<sup>+</sup>, Cl<sup>−</sup> und NO<sub>3</sub><sup>−</sup> sind <b>Zuschauer-Ionen</b>. Die <b>Neutralisationsenthalpie</b> beträgt deshalb immer rund <b>−57 kJ/mol</b> (pro Mol umgesetzter Oxonium-Ionen).'],
+ ['5.4','Verdünnte Reste erwärmen sich beim Neutralisieren nur um wenige Kelvin. <b>Konzentrierte</b> Säure- und Laugenreste (z. B. konz. Salzsäure mit etwa 12 mol/L oder 50-prozentige Natronlauge) können dagegen an der Eintropfstelle sieden und spritzen. Deshalb: erst verdünnen, dann portionsweise neutralisieren.']],
  sim:'kalo',
  tasks:[
  {type:'num',q:'Drückt „Standard“ (je 50 mL, 1 mol/L, Salzsäure + Natronlauge, C<sub>K</sub> = 0, ideal isoliert) und dann „Mischen“. Lest ΔT ab und berechnet Δ<sub>r</sub>H<sub>m</sub> (ohne C<sub>K</sub>) in kJ/mol.',answer:-57.5,tol:1.5,unit:'kJ/mol',signcheck:true,
-  hint:'m = 100 g, n(H<sub>3</sub>O<sup>+</sup>) = 0,050 mol. Erst Q = c · m · ΔT, dann Δ<sub>r</sub>H<sub>m</sub> = −Q / n.',ref:'5.1',solution:'Q = 4,18 J/(g·K) · 100 g · 6,9 K ≈ 2,88 kJ; Δ<sub>r</sub>H<sub>m</sub> = −2,88 kJ / 0,050 mol ≈ −57,5 kJ/mol'},
+  hint:'m = 100 g, n(H<sub>3</sub>O<sup>+</sup>) = 0,050 mol. Erst Q = c<sub>W</sub> · m · ΔT, dann Δ<sub>r</sub>H<sub>m</sub> = −Q / n.',ref:'5.1',solution:'Q = 4,18 J/(g·K) · 100 g · 6,9 K ≈ 2884 J ≈ 2,88 kJ; Δ<sub>r</sub>H<sub>m</sub> = −2,884 kJ / 0,050 mol ≈ −57,7 kJ/mol (im Modell steckt −57,5 kJ/mol; der kleine Unterschied kommt vom Runden von ΔT).'},
  {type:'mc',q:'Stellt C<sub>K</sub> = 60 J/K ein und mischt erneut. Was passiert?',
   opts:['ΔT wird kleiner; wer C<sub>K</sub> in der Rechnung weglässt, erhält einen zu kleinen Betrag.','ΔT wird größer, weil das Gefäß Wärme speichert.','Nichts, das Gefäß spielt keine Rolle.'],correct:0,
   hint:'Die frei werdende Energie verteilt sich jetzt auf Lösung und Gefäß.',ref:'5.2'},
@@ -186,8 +187,8 @@ const ST=[
  {type:'mc',q:'Nehmt jetzt nur je 25 mL (sonst Standard). Wie ändert sich ΔT?',
   opts:['ΔT bleibt gleich, weil n und m sich gemeinsam halbieren','ΔT halbiert sich','ΔT verdoppelt sich'],correct:0,
   hint:'Halbe Stoffmenge heißt halbe Wärme – aber wie viel Lösung muss sie erwärmen?',ref:'5.1'},
- {type:'num',extra:true,q:'● Titus’ Kanister, schlimmster Fall: je 100 mL mit c = 10 mol/L, ideal isoliert. Um wie viel Kelvin erwärmt sich die Mischung ungefähr?',answer:69,tol:6,unit:'K',
-  hint:'n = 1 mol, Q ≈ 57,5 kJ, m ≈ 200 g. ΔT = Q / (c · m).',ref:'5.4',solution:'ΔT = 57 500 J / (4,18 J/(g·K) · 200 g) ≈ 69 K – von 20 °C auf fast 90 °C.'}],
+ {type:'num',extra:true,q:'● Titus’ Kanister, schlimmster Fall: je 100 mL Säure und Lauge mit c(HCl) = c(NaOH) = 10 mol/L, ideal isoliert. Um wie viel Kelvin erwärmt sich die Mischung ungefähr?',answer:69,tol:6,unit:'K',
+  hint:'n = 1 mol, Q ≈ 57,5 kJ, m ≈ 200 g. ΔT = Q / (c<sub>W</sub> · m).',ref:'5.4',solution:'ΔT = 57 500 J / (4,18 J/(g·K) · 200 g) ≈ 69 K – von 20 °C auf fast 90 °C. Das ist eine grobe Abschätzung mit den Werten von Wasser; konzentrierte Lösungen haben eine andere Dichte und Wärmekapazität. An der Eintropfstelle oder mit noch konzentrierteren Resten wird der Siedepunkt erreicht.'}],
  gl:['c','CK','neut','zusch']},
 {id:'s6',nav:'6 Verknüpfen',title:'Station 6: Alles hängt zusammen',book:'Kap. 4.20 bis 4.23',
  paras:[['6.1','Jetzt geht es um die <b>Zusammenhänge</b>. Ergänzt die Sätze so, dass sie fachlich stimmen, und durchsucht danach Titus’ letzten Laborbericht nach Fehlern. Hilfe findet ihr im <b>Glossar</b> – es wächst mit jeder Station.']],
@@ -195,28 +196,28 @@ const ST=[
  {type:'drop',q:'Ergänzt die Verknüpfungen.',items:[
   ['Bei einer exothermen Reaktion ist Δ<sub>r</sub>H','negativ'],
   ['In einem isolierten System bleibt konstant:','die innere Energie'],
-  ['Ein Kalorimeter bestimmt über ΔT','die ausgetauschte Wärme'],
-  ['Die Reaktionsenthalpie entspricht','der Wärme bei konstantem Druck'],
+  ['Ein Kalorimeter bestimmt die ausgetauschte Wärme über','die Temperaturänderung ΔT der Kalorimeterflüssigkeit'],
+  ['Bei konstantem Druck ist die Reaktionsenthalpie gleich','der vom System ausgetauschten Wärme'],
   ['Wer die Wärmekapazität des Gefäßes weglässt, erhält','einen zu kleinen Betrag von Δ<sub>r</sub>H'],
   ['Natronlauge und Kalilauge liefern gleich viel Wärme, weil','Na<sup>+</sup> und K<sup>+</sup> Zuschauer-Ionen sind'],
   ['Die Temperatur ist ein Maß für','die mittlere Bewegungsenergie der Teilchen'],
   ['Volumenarbeit spielt bei der Neutralisation keine Rolle, weil','keine Gase entstehen']],
-  hint:'Nutzt das Glossar: Jeder Satz verbindet zwei Begriffe.',ref:'6.1'},
+  hint:'Nutzt das Glossar: Jeder Satz verbindet zwei Begriffe.',ref:'glossar'},
  {type:'find',q:'Titus’ Laborbericht vom 9.12. Tippt alle Sätze an, die fachlich falsch sind (es sind fünf), dann „Prüfen“.',sents:[
   ['Ich habe beide Lösungen vorher auf dieselbe Temperatur gebracht.',false],
-  ['Beim Mischen ist Wärme aus dem Nichts entstanden, deshalb heißt es ja Neutralisations-WÄRME.',true,'Energie wurde umgewandelt: chemische Energie → Wärme (erster Hauptsatz).'],
-  ['Weil es warm wurde, ist Δ<sub>r</sub>H positiv.',true,'Das System gibt Energie ab: Δ<sub>r</sub>H &lt; 0.'],
+  ['Beim Mischen ist Wärme aus dem Nichts entstanden, deshalb heißt es ja Neutralisations-WÄRME.',true,'Energie entsteht nicht aus dem Nichts (erster Hauptsatz): Chemische Energie wird in thermische Energie umgewandelt und als Wärme an das Lösungswasser übertragen.'],
+  ['Weil es warm wurde, ist Δ<sub>r</sub>H positiv.',true,'Das System gibt Wärme an die Umgebung ab, deshalb ist Δ<sub>r</sub>H &lt; 0.'],
   ['Ich habe den Höchstwert der Temperatur abgelesen.',false],
   ['Mit Kalilauge wurde es viel wärmer, weil KOH eine stärkere Base ist.',true,'Beide sind starke Basen; es reagieren immer H<sub>3</sub>O<sup>+</sup> und OH<sup>−</sup> – gleiche Erwärmung.'],
   ['Für Q habe ich c · m · ΔT mit m = 100 g gerechnet.',false],
   ['Als Stoffmenge habe ich n(Säure) + n(Lauge) = 0,100 mol eingesetzt.',true,'Bezugsgröße ist der Formelumsatz: n(H<sub>3</sub>O<sup>+</sup>) = 0,050 mol.'],
-  ['Das Gefäß nimmt keine Wärme auf, es ist ja isoliert.',true,'Isoliert heißt: wenig Austausch mit der Luft. Das Gefäß selbst erwärmt sich trotzdem (C<sub>K</sub>).']],
-  hint:'Prüft jeden Satz mit dem Glossar: Energieerhaltung, Vorzeichen, Zuschauer-Ionen, Stoffmenge, C<sub>K</sub>.',ref:'6.1'}],
+  ['Das Gefäß nimmt keine Wärme auf, es ist ja isoliert.',true,'Das Isoliergefäß verhindert weitgehend den Austausch mit der Luft. Das Gefäß selbst gehört aber zur Umgebung und erwärmt sich mit (C<sub>K</sub>).']],
+  hint:'Prüft jeden Satz mit dem Glossar: Energieerhaltung (3.1), Vorzeichen (4.4), Zuschauer-Ionen (5.3), Stoffmenge (4.4), C<sub>K</sub> (5.2).',ref:'glossar'}],
  gl:[]},
 {id:'s7',nav:'★ Erklären',title:'★ Erklär-Challenge',book:'',
  paras:[['7.1','Erklärt euren Versuch vom Freitag (Natronlauge oder Kalilauge mit Salzsäure im Isoliergefäß) in einem zusammenhängenden Text. Verwendet möglichst viele Fachbegriffe aus dem Glossar. Danach vergleicht ihr mit der Musterlösung.']],
- tasks:[{type:'text',q:'Eure Erklärung:',terms:[['System','system'],['Umgebung','umgebung'],['exotherm','exotherm'],['innere Energie','innere energie'],['Wärme','wärme'],['Reaktionsenthalpie','enthalpie'],['Zuschauer-Ionen','zuschauer'],['Wärmekapazität','wärmekapazität'],['erster Hauptsatz / Energieerhaltung','hauptsatz|energieerhaltung|erhalten']],
-  model:'Das System sind die reagierenden Oxonium- und Hydroxid-Ionen, die Umgebung sind das Wasser der Lösung, das Gefäß, das Thermometer und die Luft. Bei der Neutralisation H<sub>3</sub>O<sup>+</sup> + OH<sup>−</sup> → 2 H<sub>2</sub>O gibt das System Energie ab, die Reaktion ist exotherm (Δ<sub>r</sub>H &lt; 0). Nach dem ersten Hauptsatz entsteht dabei keine Energie: Chemische Energie wird in Wärme umgewandelt, die vor allem das Lösungswasser aufnimmt – die Temperatur steigt. Aus Q = c · m · ΔT und Δ<sub>r</sub>H<sub>m</sub> = −Q / n(H<sub>3</sub>O<sup>+</sup>) ergibt sich etwa −57 kJ/mol. Natronlauge und Kalilauge liefern dieselbe Erwärmung, weil Na<sup>+</sup> und K<sup>+</sup> Zuschauer-Ionen sind. Weil auch das Gefäß Wärme aufnimmt (Wärmekapazität C<sub>K</sub>) und etwas Wärme an die Luft verloren geht, fällt der Betrag des Messwerts etwas zu klein aus.'}],
+ tasks:[{type:'text',q:'Eure Erklärung:',terms:[['System','system'],['Umgebung','umgebung'],['exotherm','exotherm'],['innere Energie','innere[nmrs]? energie'],['Wärme','wärme(?!kapazität)'],['Reaktionsenthalpie','enthalpie'],['Zuschauer-Ionen','zuschauer'],['Wärmekapazität','wärmekapazität'],['erster Hauptsatz / Energieerhaltung','hauptsatz|energieerhaltung|energie bleibt erhalten']],
+  model:'Das System sind die reagierenden Oxonium- und Hydroxid-Ionen, die Umgebung sind das Wasser der Lösung, das Gefäß, das Thermometer und die Luft. Bei der Neutralisation H<sub>3</sub>O<sup>+</sup> + OH<sup>−</sup> → 2 H<sub>2</sub>O gibt das System Wärme an die Umgebung ab, die Reaktion ist exotherm: Die Reaktionsenthalpie ist negativ (Δ<sub>r</sub>H &lt; 0). Nach dem ersten Hauptsatz entsteht dabei keine Energie: Die innere Energie des Systems nimmt ab, chemische Energie wird in thermische Energie umgewandelt und als Wärme vor allem an das Lösungswasser übertragen – die Temperatur steigt. Aus Q = c<sub>W</sub> · m · ΔT und Δ<sub>r</sub>H<sub>m</sub> = −Q / n(H<sub>3</sub>O<sup>+</sup>) ergibt sich etwa −57 kJ/mol. Natronlauge und Kalilauge liefern dieselbe Erwärmung, weil Na<sup>+</sup> und K<sup>+</sup> Zuschauer-Ionen sind. Weil auch das Gefäß Wärme aufnimmt (Wärmekapazität C<sub>K</sub>) und etwas Wärme an die Luft verloren geht, fällt der Betrag des Messwerts etwas zu klein aus.'}],
  gl:[]}
 ];
 const GL={
@@ -227,26 +228,26 @@ kalo:{t:'Kalorimeter',d:'Gut isoliertes Gefäß, in dem man aus der Temperaturä
 U:{t:'Innere Energie U',d:'Summe aller Energien der Teilchen eines Systems (Bewegung, Anziehungskräfte, Bindungen). Nur Änderungen ΔU sind messbar. Zustandsgröße.',ref:'s2'},
 T:{t:'Temperatur T',d:'Maß für die mittlere Bewegungsenergie der Teilchen. Zustandsgröße.',ref:'s2'},
 Q:{t:'Wärme Q',d:'Energie, die wegen eines Temperaturunterschieds übertragen wird. Prozessgröße. Kalorimetrie: Q = c · m · ΔT.',ref:'s2'},
-HS1:{t:'Erster Hauptsatz',d:'Energie wird weder erzeugt noch vernichtet: ΔU = Q + W. Im isolierten System gilt ΔU = 0.',ref:'s3'},
-exo:{t:'exotherm / endotherm',d:'Exotherm: das System gibt Energie an die Umgebung ab, Δ<sub>r</sub>H &lt; 0. Endotherm: es nimmt Energie auf, Δ<sub>r</sub>H &gt; 0.',ref:'s3'},
-W:{t:'Arbeit W, Volumenarbeit',d:'Energieübertragung durch Arbeit. Volumenarbeit W = −p · ΔV, wenn Gase entstehen oder verschwinden.',ref:'s4'},
+HS1:{t:'Erster Hauptsatz',d:'Energie wird weder erzeugt noch vernichtet. Für ein geschlossenes System: ΔU = Q + W. Im isolierten System gilt ΔU = 0.',ref:'s3'},
+exo:{t:'exotherm / endotherm',d:'Exotherm: das System gibt Wärme an die Umgebung ab, Δ<sub>r</sub>H &lt; 0. Endotherm: es nimmt Wärme aus der Umgebung auf, Δ<sub>r</sub>H &gt; 0.',ref:'s3'},
+W:{t:'Arbeit W, Volumenarbeit',d:'Energie, die nicht als Wärme, sondern mechanisch übertragen wird (z. B. durch Verschieben eines Kolbens). Volumenarbeit W = −p · ΔV, wenn Gase entstehen oder verschwinden.',ref:'s4'},
 H:{t:'Enthalpie H',d:'H = U + p · V. Ihre Änderung bei konstantem Druck ist gleich der ausgetauschten Wärme. Zustandsgröße.',ref:'s4'},
-dH:{t:'Reaktionsenthalpie Δ<sub>r</sub>H',d:'Bei konstantem Druck ausgetauschte Wärme einer Reaktion. Formeldokument: Δ<sub>r</sub>H = −Q. Ohne Gase gilt Δ<sub>r</sub>H ≈ Δ<sub>r</sub>U.',ref:'s4'},
+dH:{t:'Reaktionsenthalpie Δ<sub>r</sub>H',d:'Änderung der Enthalpie bei einer Reaktion; bei konstantem Druck gleich der vom System ausgetauschten Wärme. Formeldokument: Δ<sub>r</sub>H = −Q (Q = von der Kalorimeterflüssigkeit aufgenommene Wärme). Bei Δn(Gas) = 0 gilt Δ<sub>r</sub>H ≈ Δ<sub>r</sub>U.',ref:'s4'},
 dHm:{t:'Molare Reaktionsenthalpie Δ<sub>r</sub>H<sub>m</sub>',d:'Reaktionsenthalpie bezogen auf ein Mol: Δ<sub>r</sub>H<sub>m</sub> = −Q / n(X), Einheit kJ/mol.',ref:'s4'},
 zust:{t:'Zustands- und Prozessgrößen',d:'Zustandsgrößen (U, H, T, p, V) hängen nur vom Zustand ab, Prozessgrößen (Q, W) vom Weg.',ref:'s4'},
 c:{t:'Spezifische Wärmekapazität c',d:'Energie, die man braucht, um 1 g eines Stoffes um 1 K zu erwärmen. Wasser: 4,18 J/(g·K).',ref:'s5'},
-CK:{t:'Wärmekapazität C<sub>K</sub> des Kalorimeters',d:'Energie, die das ganze Gefäß pro Kelvin aufnimmt (J/K). Korrektur: Δ<sub>r</sub>H<sub>m</sub> = −(c · m + C<sub>K</sub>) · ΔT / n.',ref:'s5'},
-neut:{t:'Neutralisationsenthalpie',d:'Für H<sub>3</sub>O<sup>+</sup> + OH<sup>−</sup> → 2 H<sub>2</sub>O gilt Δ<sub>r</sub>H<sub>m</sub> ≈ −57 kJ/mol – für alle starken Säuren und Basen gleich.',ref:'s5'},
+CK:{t:'Wärmekapazität C<sub>K</sub> des Kalorimeters',d:'Energie, die das ganze Gefäß pro Kelvin aufnimmt (J/K). Korrektur: Δ<sub>r</sub>H<sub>m</sub> = −(c<sub>W</sub> · m + C<sub>K</sub>) · ΔT / n.',ref:'s5'},
+neut:{t:'Neutralisationsenthalpie',d:'Für H<sub>3</sub>O<sup>+</sup> + OH<sup>−</sup> → 2 H<sub>2</sub>O gilt Δ<sub>r</sub>H<sub>m</sub> ≈ −57 kJ/mol (in verdünnter Lösung, pro Mol umgesetzter H<sub>3</sub>O<sup>+</sup>) – für alle starken Säuren und Basen gleich.',ref:'s5'},
 zusch:{t:'Zuschauer-Ionen',d:'Ionen, die an der Reaktion nicht teilnehmen (z. B. Na<sup>+</sup>, K<sup>+</sup>, Cl<sup>−</sup>, NO<sub>3</sub><sup>−</sup>).',ref:'s5'}
 };
-const REL=[['system','umgebung','grenzt an'],['system','U','besitzt'],['umgebung','Q','nimmt auf (exotherm)'],['systemarten','kalo','näherungsweise isoliert'],
+const REL=[['system','umgebung','grenzt an'],['system','U','besitzt'],['umgebung','Q','nimmt auf (exotherm)'],['kalo','systemarten','ist näherungsweise isoliert, siehe'],
 ['U','T','Bewegungsanteil zeigt sich als'],['T','Q','Unterschied treibt'],['U','HS1','ändert sich nach'],['Q','HS1','geht ein in'],['W','HS1','geht ein in'],
-['W','H','macht den Unterschied U ↔ H'],['H','dH','Änderung bei Reaktion'],['dH','dHm','pro Mol'],['dH','exo','Vorzeichen zeigt'],['neut','dHm','Beispiel für'],
-['neut','zusch','gleich groß wegen'],['kalo','c','misst Q über'],['kalo','CK','nimmt selbst auf'],['c','Q','Q = c · m · ΔT'],['U','zust','ist eine'],['Q','zust','ist eine (Prozessgröße)']];
+['W','H','macht den Unterschied ΔU ↔ ΔH'],['H','dH','Änderung bei Reaktion'],['dH','dHm','pro Mol'],['dH','exo','Vorzeichen zeigt'],['neut','dHm','Beispiel für'],
+['neut','zusch','gleich groß wegen'],['kalo','c','misst Q über'],['kalo','CK','nimmt selbst Wärme auf, beschrieben durch'],['c','Q','Q = c · m · ΔT'],['U','zust','ist eine'],['Q','zust','ist eine (Prozessgröße)']];
 // ===== Engine =====
 const $=(s,r=document)=>r.querySelector(s);
 const el=(tag,attrs={},html='')=>{const e=document.createElement(tag);for(const k in attrs){if(k==='class')e.className=attrs[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),attrs[k]);else e.setAttribute(k,attrs[k]);}if(html)e.innerHTML=html;return e;};
-const strip=h=>{const d=document.createElement('div');d.innerHTML=h.replace(/<sub>/g,'').replace(/<sup>/g,'^');return d.textContent;};
+const SUPM={'+':'⁺','−':'⁻','-':'⁻','2':'²','3':'³'},SUBM={'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉'};const strip=h=>{const d=document.createElement('div');d.innerHTML=h.replace(/<sup>(.*?)<\/sup>/g,(m,x)=>[...x].map(c=>SUPM[c]||c).join('')).replace(/<sub>(.*?)<\/sub>/g,(m,x)=>[...x].map(c=>SUBM[c]||c).join(''));return d.textContent;};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const parseNum=s=>{if(s==null)return NaN;s=String(s).replace(/[−–]/g,'-').replace(/\s/g,'').replace(',','.').replace(/[^0-9.\-eE+]/g,'');return parseFloat(s);};
 const fmt=(x,d=1)=>(Math.round(x*10**d)/10**d).toFixed(d).replace('.',',').replace('-','−');
@@ -254,8 +255,8 @@ const TEACHER=/alle/.test(location.search+location.hash);
 const state={done:{},stDone:{},gl:new Set()};
 const order=['start',...ST.map(s=>s.id),'glossar'];
 function paraStation(ref){return ST.find(s=>s.paras.some(p=>p[0]===ref));}
-function goPara(ref){const s=paraStation(ref);if(!s)return;show(s.id);const p=document.getElementById('p-'+ref);if(p){p.scrollIntoView({behavior:'smooth',block:'center'});p.classList.remove('flash');void p.offsetWidth;p.classList.add('flash');setTimeout(()=>p.classList.remove('flash'),2600);}}
-function hintHTML(t){return '💡 '+t.hint+(t.ref?` <button class="link" data-ref="${t.ref}">Nochmal lesen: Abschnitt ${t.ref}</button>`:'');}
+function goPara(ref){if(ref==='glossar'){show('glossar');window.scrollTo({top:0,behavior:'smooth'});return;}const s=paraStation(ref);if(!s)return;show(s.id);const p=document.getElementById('p-'+ref);if(p){p.scrollIntoView({behavior:'smooth',block:'center'});p.classList.remove('flash');void p.offsetWidth;p.classList.add('flash');setTimeout(()=>p.classList.remove('flash'),2600);}}
+function hintHTML(t){return '💡 '+t.hint+(t.ref?` <button class="link" data-ref="${t.ref}">${t.ref==='glossar'?'Im Glossar nachschlagen':'Nochmal lesen: Abschnitt '+t.ref}</button>`:'');}
 document.addEventListener('click',e=>{const r=e.target.closest('[data-ref]');if(r)goPara(r.dataset.ref);});
 function show(id){document.querySelectorAll('section.st').forEach(s=>s.classList.toggle('on',s.id==='st-'+id));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));window.scrollTo({top:0});if(id==='glossar')renderGlossar();const b=$(`#nav button[data-id="${id}"]`);if(b)b.scrollIntoView({inline:'center',block:'nearest'});}
 function buildNav(){const n=$('#nav');n.innerHTML='';const lab={start:'Start',glossar:'📖 Glossar'};order.forEach(id=>{const s=ST.find(x=>x.id===id);const b=el('button',{'data-id':id,onclick:()=>show(id)},(s?s.nav:lab[id])+(state.stDone[id]?' <span class="chk">✓</span>':''));n.appendChild(b);});}
@@ -273,10 +274,10 @@ function rTF(t,sid,ti,wrap){const ctx={att:0,wrap};const ans={};const rows=[];t.
  const ex=el('div',{class:'small'});const chk=el('button',{class:'btn',onclick:()=>{if(ctx.fin)return;if(Object.keys(ans).length<t.items.length){setFb(ctx.fb,'hint','Bitte alle Aussagen beurteilen.');return;}let bad=0;t.items.forEach((it,i)=>{const b=ans[i]?rows[i].bR:rows[i].bF;if(ans[i]!==it[1]){b.classList.add('wrong');bad++;}});if(!bad)fin(true);else{ctx.msg=`${bad} Aussage(n) noch falsch beurteilt.`;attemptFail(t,ctx);}}},'Prüfen');wrap.append(chk);ctx.fb=fbox();wrap.append(ctx.fb,ex);
  function fin(right){ctx.fin=true;t.items.forEach((it,i)=>{(it[1]?rows[i].bR:rows[i].bF).classList.add('good');});setFb(ctx.fb,'ok',(right?'✅ Alles richtig!':'Hier die Lösung:'));ex.innerHTML='<ul>'+t.items.map(it=>`<li><b>${it[1]?'richtig':'falsch'}:</b> ${it[2]}</li>`).join('')+'</ul>';chk.disabled=true;taskDone(sid,ti);}
  ctx.reveal=()=>fin(false);}
-function rSort(t,sid,ti,wrap){const ctx={att:0,wrap};let selChip=null;const pool=el('div',{class:'chips'});const bins=el('div',{class:'bins'});const binEls=t.bins.map((b,k)=>{const d=el('div',{class:'bin'},`<h4>${b}</h4>`);const c=el('div',{class:'chips'});d.appendChild(c);d.addEventListener('click',e=>{if(ctx.fin||!selChip||e.target.closest('.chip'))return;c.appendChild(selChip);selChip.classList.remove('sel','wrong');selChip=null;});bins.appendChild(d);return c;});
+function rSort(t,sid,ti,wrap){const ctx={att:0,wrap};let selChip=null;const pool=el('div',{class:'chips'});const bins=el('div',{class:'bins'});const binEls=t.bins.map((b,k)=>{const d=el('div',{class:'bin'},`<h4>${b}</h4>`);const c=el('div',{class:'chips'});d.appendChild(c);d.addEventListener('click',e=>{if(ctx.fin||!selChip||e.target.closest('.chip'))return;c.appendChild(selChip);selChip.classList.remove('sel','wrong','good');selChip=null;});bins.appendChild(d);return c;});
  const chips=shuffle(t.items).map(it=>{const c=el('button',{class:'chip'},it[0]);c._bin=it[1];c.addEventListener('click',()=>{if(ctx.fin)return;if(selChip===c){c.classList.remove('sel');selChip=null;return;}if(selChip)selChip.classList.remove('sel');selChip=c;c.classList.add('sel');});pool.appendChild(c);return c;});
- wrap.append(el('div',{class:'small'},'Kärtchen:'),pool,bins);const back=el('button',{class:'btn sec',onclick:()=>{if(ctx.fin||!selChip)return;pool.appendChild(selChip);selChip.classList.remove('sel');selChip=null;}},'Kärtchen zurücklegen');
- const chk=el('button',{class:'btn',onclick:()=>{if(ctx.fin)return;if(pool.children.length){setFb(ctx.fb,'hint','Bitte erst alle Kärtchen zuordnen.');return;}let bad=0;binEls.forEach((c,k)=>[...c.children].forEach(ch=>{ch.classList.remove('good','wrong');if(ch._bin!==k){ch.classList.add('wrong');bad++;}else ch.classList.add('good');}));if(!bad)fin(true);else{ctx.msg=`${bad} Kärtchen liegen noch falsch (rot). Tippt sie an und legt sie um.`;attemptFail(t,ctx);}}},'Prüfen');wrap.append(chk,back);ctx.fb=fbox();wrap.append(ctx.fb);
+ wrap.append(el('div',{class:'small'},'Kärtchen:'),pool,bins);const back=el('button',{class:'btn sec',onclick:()=>{if(ctx.fin||!selChip)return;pool.appendChild(selChip);selChip.classList.remove('sel','good','wrong');selChip=null;}},'Kärtchen zurücklegen');
+ const chk=el('button',{class:'btn',onclick:()=>{if(ctx.fin)return;if(pool.children.length){setFb(ctx.fb,'hint','Bitte erst alle Kärtchen zuordnen.');return;}let bad=0;binEls.forEach((c,k)=>[...c.children].forEach(ch=>{ch.classList.remove('good','wrong');if(ch._bin!==k){ch.classList.add('wrong');bad++;}else ch.classList.add('good');}));if(!bad)fin(true);else{ctx.msg=bad===1?'1 Kärtchen liegt noch falsch (rot). Tippt es an und legt es um.':`${bad} Kärtchen liegen noch falsch (rot). Tippt sie an und legt sie um.`;attemptFail(t,ctx);}}},'Prüfen');wrap.append(chk,back);ctx.fb=fbox();wrap.append(ctx.fb);
  function fin(right){ctx.fin=true;chips.forEach(ch=>{binEls[ch._bin].appendChild(ch);ch.classList.remove('wrong','sel');ch.classList.add('good');});setFb(ctx.fb,'ok',right?'✅ Alles richtig zugeordnet!':'So ist es richtig.');chk.disabled=true;back.disabled=true;taskDone(sid,ti);}
  ctx.reveal=()=>fin(false);}
 function rNum(t,sid,ti,wrap){const ctx={att:0,wrap};const inp=el('input',{type:'text',inputmode:'decimal',placeholder:'Zahl eingeben'});const r=el('div',{class:'row'});r.append(inp,el('span',{},t.unit||''));wrap.appendChild(r);
@@ -285,11 +286,11 @@ function rNum(t,sid,ti,wrap){const ctx={att:0,wrap};const inp=el('input',{type:'
  function fin(right){ctx.fin=true;inp.disabled=true;setFb(ctx.fb,'ok',(right?'✅ Richtig! ':'Lösung: ')+(t.solution||''));chk.disabled=true;taskDone(sid,ti);}
  ctx.reveal=()=>fin(false);}
 function rDrop(t,sid,ti,wrap){const ctx={att:0,wrap};const all=t.items.map(i=>i[1]);const sels=t.items.map(it=>{const d=el('div',{class:'drop'},`<div>${it[0]} …</div>`);const s=el('select');s.appendChild(el('option',{value:''},'– bitte wählen –'));shuffle(all).forEach(a=>{const o=el('option',{value:a});o.innerHTML=strip(a);s.appendChild(o);});d.appendChild(s);wrap.appendChild(d);s._ans=it[1];s._d=d;return s;});
- const chk=el('button',{class:'btn',onclick:()=>{if(ctx.fin)return;let bad=0,empty=0;sels.forEach(s=>{s._d.style.borderColor='';if(!s.value){empty++;return;}if(s.value!==s._ans){bad++;s._d.style.borderColor='var(--bad)';}else s._d.style.borderColor='var(--ok)';});if(empty){setFb(ctx.fb,'hint','Bitte alle Lücken füllen.');return;}if(!bad)fin(true);else{ctx.msg=`${bad} Verknüpfung(en) passen noch nicht (rot umrandet).`;attemptFail(t,ctx);}}},'Prüfen');wrap.appendChild(chk);ctx.fb=fbox();wrap.appendChild(ctx.fb);
+ const chk=el('button',{class:'btn',onclick:()=>{if(ctx.fin)return;let bad=0,empty=0;sels.forEach(s=>{s._d.style.borderColor='';if(!s.value){empty++;return;}if(s.value!==s._ans){bad++;s._d.style.borderColor='var(--bad)';}else s._d.style.borderColor='var(--ok)';});if(empty){setFb(ctx.fb,'hint','Bitte alle Lücken füllen.');return;}if(!bad)fin(true);else{ctx.msg=bad===1?'1 Verknüpfung passt noch nicht (rot umrandet).':`${bad} Verknüpfungen passen noch nicht (rot umrandet).`;attemptFail(t,ctx);}}},'Prüfen');wrap.appendChild(chk);ctx.fb=fbox();wrap.appendChild(ctx.fb);
  function fin(right){ctx.fin=true;sels.forEach(s=>{s.value=s._ans;s.disabled=true;s._d.style.borderColor='var(--ok)';});setFb(ctx.fb,'ok',right?'✅ Alle Verknüpfungen stimmen!':'So stimmt es.');chk.disabled=true;taskDone(sid,ti);}
  ctx.reveal=()=>fin(false);}
 function rFind(t,sid,ti,wrap){const ctx={att:0,wrap};const note=el('div',{class:'note'},'<b>Laborbericht, 9.12. – T.</b>');const btns=t.sents.map(s=>{const b=el('button',{class:'sent'},s[0]);b._w=s[1];b._fix=s[2];b.addEventListener('click',()=>{if(ctx.fin)return;b.classList.toggle('sel');b.classList.remove('wrong','good');});note.appendChild(b);return b;});wrap.appendChild(note);
- const chk=el('button',{class:'btn',onclick:()=>{if(ctx.fin)return;let miss=0,extra=0;btns.forEach(b=>{const s=b.classList.contains('sel');if(s&&!b._w){extra++;b.classList.add('wrong');}if(!s&&b._w)miss++;});if(!miss&&!extra)fin(true);else{ctx.msg=(extra?`${extra} markierte(r) Satz/Sätze sind eigentlich richtig (rot). `:'')+(miss?`Es fehlen noch ${miss} Fehler.`:'');attemptFail(t,ctx);}}},'Prüfen');wrap.appendChild(chk);ctx.fb=fbox();wrap.appendChild(ctx.fb);
+ const chk=el('button',{class:'btn',onclick:()=>{if(ctx.fin)return;if(!btns.some(b=>b.classList.contains('sel'))){setFb(ctx.fb,'hint','Tippt zuerst die Sätze an, die ihr für falsch haltet.');return;}let miss=0,extra=0;btns.forEach(b=>{const s=b.classList.contains('sel');if(s&&!b._w){extra++;b.classList.add('wrong');}if(!s&&b._w)miss++;});if(!miss&&!extra)fin(true);else{ctx.msg=(extra?(extra===1?'1 markierter Satz ist eigentlich richtig (rot). ':`${extra} markierte Sätze sind eigentlich richtig (rot). `):'')+(miss?(miss===1?'Es fehlt noch 1 Fehler.':`Es fehlen noch ${miss} Fehler.`):'');attemptFail(t,ctx);}}},'Prüfen');wrap.appendChild(chk);ctx.fb=fbox();wrap.appendChild(ctx.fb);
  function fin(right){ctx.fin=true;btns.forEach(b=>{b.classList.remove('sel','wrong');if(b._w){b.classList.add('good');b.insertAdjacentElement('afterend',el('div',{class:'fix'},'✔ Richtig wäre: '+b._fix));}});setFb(ctx.fb,'ok',right?'✅ Alle fünf Fehler gefunden! Titus wäre … beschämt.':'Hier sind die fünf Fehler mit Korrektur.');chk.disabled=true;taskDone(sid,ti);}
  ctx.reveal=()=>fin(false);}
 function rText(t,sid,ti,wrap){const ta=el('textarea',{placeholder:'Schreibt hier eure Erklärung …'});wrap.appendChild(ta);const list=el('div',{class:'chips'});const fb=fbox();
@@ -298,6 +299,7 @@ function rText(t,sid,ti,wrap){const ta=el('textarea',{placeholder:'Schreibt hier
  wrap.append(b1,b2,list,fb);}
 const R={mc:rMC,tf:rTF,sort:rSort,num:rNum,drop:rDrop,find:rFind,text:rText};
 // ===== Simulationen =====
+const NARROW=()=>window.innerWidth<520;function FZ(n,b){return (b||'')+Math.round(n*(NARROW()?1.7:1))+'px system-ui';}
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
 function ctrl(label,min,max,step,val,fmtf,on){const w=el('div',{class:'ctrl'});const l=el('label',{},label);const r=el('input',{type:'range',min,max,step,value:val});const v=el('span',{class:'val'},fmtf(+val));r.addEventListener('input',()=>{v.textContent=fmtf(+r.value);on(+r.value);});w.append(l,r,v);w._r=r;w._v=v;w.set=x=>{r.value=x;v.textContent=fmtf(+x);};return w;}
 if(!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h);};}
@@ -306,7 +308,7 @@ function simParticles(box){
  const cv=el('canvas',{width:600,height:260});box.appendChild(cv);const ctx=cv.getContext('2d');
  const info=el('div',{class:'kpi'});box.appendChild(info);
  const bars=el('div',{class:'bars'});const mk=(lab,col)=>{const b=el('div',{class:'bar'});const i=el('i');i.style.background=col;b.append(i,el('span',{},lab));bars.appendChild(b);return i;};
- const bK=mk('Bewegung','#4f9bd9'),bP=mk('Anziehung / Bindung','#d98b4f'),bU=mk('innere Energie U','#7a5fc9');box.appendChild(bars);
+ const bK=mk('Bewegung','#4f9bd9'),bP=mk('Anziehung','#d98b4f'),bU=mk('innere Energie U','#7a5fc9');box.appendChild(bars);
  let E=0;const c=ctrl('zugeführte Energie',0,100,1,0,x=>x+' %',x=>{E=x;});box.appendChild(c);
  const N=36,ps=[];for(let i=0;i<N;i++){const gx=i%6,gy=Math.floor(i/6);const hx=210+gx*36,hy=45+gy*34;ps.push({hx,hy,x:hx,y:hy,vx:Math.random()*2-1,vy:Math.random()*2-1,thr:Math.random()*0.98+0.01,ph:Math.random()*6});}
  function st(){let T,f;if(E<20){T=-30+1.5*E;f=0;}else if(E<=60){T=0;f=(E-20)/40;}else{T=(E-60)*1.5;f=1;}return{T,f};}
@@ -317,40 +319,40 @@ function simParticles(box){
   if(f<1){ctx.strokeStyle='rgba(120,160,200,.35)';for(let i=0;i<N;i++){const p=ps[i];if(f>=p.thr)continue;[1,6].forEach(d=>{const q=ps[i+d];if(q&&f<q.thr&&(d===6||i%6!==5)){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}});}}
   // Thermometer
   ctx.fillStyle=css('--card');ctx.strokeStyle=css('--muted');ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(470,20,26,200,13);ctx.stroke();ctx.beginPath();ctx.arc(483,228,18,0,7);ctx.fillStyle='#d9534f';ctx.fill();
-  const h=(T+30)/90*190;ctx.fillStyle='#d9534f';ctx.fillRect(476,215-h,14,h+5);ctx.lineWidth=1;ctx.fillStyle=css('--ink');ctx.font='14px system-ui';[-30,0,30,60].forEach(v=>{const y=215-(v+30)/90*190;ctx.fillRect(496,y,8,1);ctx.fillText(v+' °C',508,y+4);});
-  ctx.font='bold 16px system-ui';ctx.fillText(fmt(T,1)+' °C',40,40);ctx.font='14px system-ui';ctx.fillText(f===0?'Eis':(f<1?`Eis + Wasser (${Math.round(f*100)} % geschmolzen)`:'flüssiges Wasser'),20,64);
-  const ek=E<20?10+E:(E<=60?30:E-30),ep=E<20?10:(E<=60?E-10:50),u=ek+ep;bK.style.height=(ek/120*100)+'%';bP.style.height=(ep/120*100)+'%';bU.style.height=(u/120*100)+'%';
-  info.innerHTML=`<div>Temperatur: <b>${fmt(T,1)} °C</b></div><div>Phase: <b>${f===0?'fest':f<1?'Schmelzen':'flüssig'}</b></div>`;
+  const h=(T+30)/90*190;ctx.fillStyle='#d9534f';ctx.fillRect(476,215-h,14,h+5);ctx.lineWidth=1;ctx.fillStyle=css('--ink');ctx.font=FZ(14);[-30,0,30,60].forEach(v=>{const y=215-(v+30)/90*190;ctx.fillRect(496,y,8,1);ctx.fillText(String(v).replace('-','−')+' °C',508,y+4);});
+  
+  const ek=E<20?10+E:(E<=60?30:E-30),ep=E<20?10:(E<=60?E-10:50),u=ek+ep;bK.style.height=(ek/120*100).toFixed(1)+'px';bP.style.height=(ep/120*100).toFixed(1)+'px';bU.style.height=(u/120*100).toFixed(1)+'px';
+  info.innerHTML=`<div>Temperatur: <b>${fmt(T,1)} °C</b></div><div>Phase: <b>${f===0?'Eis (fest)':f<1?`Schmelzen (${Math.round(f*100)} % flüssig)`:'flüssiges Wasser'}</b></div>`;
   requestAnimationFrame(frame);}
  requestAnimationFrame(frame);
  box.appendChild(el('div',{class:'small'},'Modell, nicht maßstabsgetreu. Achtet auf den lila Balken: Die innere Energie steigt mit jeder zugeführten Portion Energie – egal, ob gerade die Bewegung (Temperatur) oder die Energie in den Anziehungskräften zunimmt.'));}
-function simKonto(box){box.appendChild(el('div',{class:'small'},'<b>Energiekonto des Systems:</b> Stellt Wärme Q und Arbeit W ein. Positiv = dem System zugeführt.'));
+function simKonto(box){const F=n=>Math.round(n*(NARROW()?1.4:1));box.appendChild(el('div',{class:'small'},'<b>Energiekonto des Systems:</b> Stellt Wärme Q und Arbeit W ein. Positiv = dem System zugeführt.'));
  const svgw=el('div');box.appendChild(svgw);let Q=0,W=0;
  const cQ=ctrl('Wärme Q',-10,10,0.1,0,x=>fmt(x,1)+' kJ',x=>{Q=x;draw();}),cW=ctrl('Arbeit W',-10,10,0.1,0,x=>fmt(x,1)+' kJ',x=>{W=x;draw();});box.append(cQ,cW);
  const sc=el('div',{class:'row'});[['Neutralisation (System = Ionen)',-2.9,0],['Gas dehnt sich aus, nimmt Wärme auf',3,-1],['Isoliertes System',0,0],['Gas wird zusammengedrückt',0,2]].forEach(([n,q,w])=>sc.appendChild(el('button',{class:'btn sec',onclick:()=>{Q=q;W=w;cQ.set(q);cW.set(w);draw();}},n)));box.appendChild(sc);
- function arrow(x1,y1,x2,y2,col,lab,lx,ly){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="6" marker-end="url(#ah${col.slice(1)})"/><text x="${lx}" y="${ly}" font-size="15" fill="${col}" text-anchor="middle">${lab}</text>`;}
+ function arrow(x1,y1,x2,y2,col,lab,lx,ly){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="6" marker-end="url(#ah${col.slice(1)})"/><text x="${lx}" y="${ly}" font-size="${F(15)}" fill="${col}" text-anchor="middle">${lab}</text>`;}
  function draw(){const dU=Q+W;const ink=css('--ink');const qc='#d9534f',wc='#2a8f5a';let s=`<svg viewBox="0 -12 600 242" width="100%"><defs>${[qc,wc].map(c=>`<marker id="ah${c.slice(1)}" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="9" refY="9" orient="auto"><path d="M0,0 L18,9 L0,18 z" fill="${c}"/></marker>`).join('')}</defs>`;
-  s+=`<rect x="220" y="60" width="160" height="110" rx="14" fill="none" stroke="${ink}" stroke-width="2" stroke-dasharray="6 4"/><text x="300" y="192" font-size="14" fill="${ink}" text-anchor="middle">Systemgrenze</text><text x="300" y="110" font-size="18" fill="${ink}" text-anchor="middle">System</text><text x="300" y="138" font-size="17" fill="${ink}" text-anchor="middle">ΔU = ${fmt(dU,1)} kJ</text>`;
+  s+=`<rect x="220" y="60" width="160" height="110" rx="14" fill="none" stroke="${ink}" stroke-width="2" stroke-dasharray="6 4"/><text x="300" y="192" font-size="${F(14)}" fill="${ink}" text-anchor="middle">Systemgrenze</text><text x="300" y="110" font-size="${F(18)}" fill="${ink}" text-anchor="middle">System</text><text x="300" y="138" font-size="${F(17)}" fill="${ink}" text-anchor="middle">ΔU = ${fmt(dU,1)} kJ</text>`;
   if(Math.abs(Q)>0.05)s+=Q>0?arrow(60,115,205,115,qc,'Q = +'+fmt(Q,1).replace('−','')+' kJ',120,100):arrow(220,115,75,115,qc,'Q = '+fmt(Q,1)+' kJ',140,100);
   if(Math.abs(W)>0.05)s+=W>0?arrow(300,5,300,48,wc,'W = +'+fmt(W,1)+' kJ',390,25):arrow(300,58,300,8,wc,'W = '+fmt(W,1)+' kJ',390,25);
-  const h=Math.min(90,Math.abs(dU)*9);s+=`<line x1="470" y1="115" x2="560" y2="115" stroke="${css('--muted')}"/><rect x="495" y="${dU>=0?115-h:115}" width="40" height="${h}" fill="#7a5fc9"/><text x="566" y="120" font-size="14" fill="${ink}">ΔU</text></svg>`;
+  const h=Math.min(90,Math.abs(dU)*4.5);s+=`<line x1="470" y1="115" x2="560" y2="115" stroke="${css('--muted')}"/><rect x="495" y="${dU>=0?115-h:115}" width="40" height="${h}" fill="#7a5fc9"/><text x="566" y="120" font-size="${F(14)}" fill="${ink}">ΔU</text></svg>`;
   svgw.innerHTML=s;}
  draw();}
 function simKolben(box){box.appendChild(el('div',{class:'small'},'<b>Kolbenmodell bei konstantem Druck (1013 hPa, 25 °C).</b> Wählt eine Reaktion und den Formelumsatz.'));
- const R=[{n:'Neutralisation',eq:'H<sub>3</sub>O<sup>+</sup> + OH<sup>−</sup> → 2 H<sub>2</sub>O',dn:0,H:-57.5},{n:'Magnesium + Salzsäure',eq:'Mg + 2 H<sub>3</sub>O<sup>+</sup> → Mg<sup>2+</sup> + H<sub>2</sub>(g) + 2 H<sub>2</sub>O',dn:1,H:-467},{n:'Knallgas',eq:'2 H<sub>2</sub>(g) + O<sub>2</sub>(g) → 2 H<sub>2</sub>O(l)',dn:-3,H:-571.6}];
+ const R=[{n:'Neutralisation',eq:'H<sub>3</sub>O<sup>+</sup> + OH<sup>−</sup> → 2 H<sub>2</sub>O',dn:0,H:-57.5},{n:'Magnesium + Salzsäure',eq:'Mg + 2 H<sub>3</sub>O<sup>+</sup> → Mg<sup>2+</sup> + H<sub>2</sub>(g) + 2 H<sub>2</sub>O',dn:1,H:-467},{n:'Knallgas',eq:'2 H<sub>2</sub>(g) + O<sub>2</sub>(g) → 2 H<sub>2</sub>O(l)',dn:-3,H:-571.7}];
  let ri=0,n=1;const rb=el('div',{class:'row'});const eqd=el('div',{style:'margin:.3rem 0'});R.forEach((r,i)=>{const b=el('button',{class:'btn sec',onclick:()=>{ri=i;[...rb.children].forEach((x,k)=>x.style.background=k===i?'var(--acc2)':'');draw();}},r.n);rb.appendChild(b);});rb.children[0].style.background='var(--acc2)';box.append(rb,eqd);
  const cv=el('canvas',{width:600,height:250});box.appendChild(cv);const g=cv.getContext('2d');const k=el('div',{class:'kpi'});box.appendChild(k);
  const c=ctrl('Formelumsatz n',0,2,0.05,1,x=>fmt(x,2)+' mmol',x=>{n=x;draw();});box.appendChild(c);
  function draw(){const r=R[ri];eqd.innerHTML='<b>'+r.eq+'</b>';const dV=r.dn*n*24.5;const W=-0.101325*dV;const Q=r.H*n;const dU=Q+W;const dUm=r.H-r.dn*2.479;
   g.clearRect(0,0,600,250);const ink=css('--ink');g.strokeStyle=ink;g.lineWidth=3;g.beginPath();g.moveTo(80,20);g.lineTo(80,230);g.lineTo(260,230);g.lineTo(260,20);g.stroke();
-  g.fillStyle='rgba(79,155,217,.35)';g.fillRect(82,180,176,48);const top=130-dV*0.9;const pt=Math.max(25,Math.min(175,top));g.fillStyle='rgba(150,150,150,.15)';g.fillRect(82,pt,176,180-pt);
-  g.fillStyle=css('--muted');g.fillRect(78,pt-12,186,12);g.fillRect(166,pt-70,10,58);g.fillStyle=ink;g.font='13px system-ui';g.fillText('Lösung',140,210);g.fillText('Gas/Luft',138,Math.min(170,pt+25));
+  const liq=r.dn>=0;if(liq){g.fillStyle='rgba(79,155,217,.35)';g.fillRect(82,180,176,48);}const top=130-dV*(r.dn<0?0.3:0.9);const pt=Math.max(25,Math.min(175,top));const gb=liq?180:228;g.fillStyle='rgba(150,150,150,.15)';g.fillRect(82,pt,176,gb-pt);
+  g.fillStyle=css('--muted');g.fillRect(78,pt-12,186,12);g.fillRect(166,pt-70,10,58);g.fillStyle=ink;g.font=FZ(13);if(liq)g.fillText('Lösung',140,210);g.fillText(liq?'Gas/Luft':'Gase',138,Math.min(liq?170:215,pt+25));
   if(Math.abs(dV)>0.01){g.strokeStyle='#2a8f5a';g.lineWidth=2;g.beginPath();g.moveTo(280,130);g.lineTo(280,pt);g.stroke();g.fillStyle='#2a8f5a';g.fillText((dV>0?'+':'')+fmt(dV,1)+' mL',288,(130+pt)/2);}
   g.strokeStyle=css('--line');g.setLineDash([4,4]);g.beginPath();g.moveTo(70,118);g.lineTo(270,118);g.stroke();g.setLineDash([]);g.fillStyle=css('--muted');g.fillText('Start',30,122);
   // Balken pro Mol
-  const sc=170/600;const bx=[400,500];[[r.H,'Δ_rH'],[dUm,'Δ_rU']].forEach(([v,l],i)=>{const h=Math.abs(v)*sc;g.fillStyle=i?'#7a5fc9':'#d9534f';g.fillRect(bx[i],30,60,h);g.fillStyle=ink;g.fillText(l.replace('_r','r'),bx[i]+12,22);g.fillText(fmt(v,1),bx[i]+5,Math.min(240,40+h));});
+  const sc=170/600;const bx=[400,500];[[r.H,'H'],[dUm,'U']].forEach(([v,l],i)=>{const h=Math.abs(v)*sc;g.fillStyle=i?'#7a5fc9':'#d9534f';g.fillRect(bx[i],30,60,h);g.fillStyle=ink;const fb=g.font;g.fillText('Δ',bx[i]+12,22);const w1=g.measureText('Δ').width;g.font=FZ(9);g.fillText('r',bx[i]+12+w1,26);const w2=g.measureText('r').width;g.font=fb;g.fillText(l,bx[i]+12+w1+w2,22);g.fillText(fmt(v,1),bx[i]+5,Math.min(240,40+h));});
   g.fillStyle=css('--muted');g.fillText('kJ/mol',450,245);
-  k.innerHTML=`<div>ΔV = ${fmt(dV,1)} mL</div><div>Volumenarbeit W = ${fmt(W,2)} J</div><div>Wärme an die Umgebung: ${fmt(-Q,0)} J</div><div>ΔU des Systems = ${fmt(dU,1)} J</div><div>Δ<sub>r</sub>H<sub>m</sub> = ${fmt(r.H,1)} · Δ<sub>r</sub>U<sub>m</sub> = ${fmt(dUm,1)} kJ/mol</div>`;}
+  k.innerHTML=`<div>ΔV = ${fmt(dV,1)} mL</div><div>Volumenarbeit W = ${W>0.005?'+':''}${fmt(W,2)} J</div><div>Wärme an die Umgebung: ${fmt(-Q,1)} J</div><div>ΔU des Systems = ${fmt(dU,1)} J</div><div>Δ<sub>r</sub>H<sub>m</sub> = ${fmt(r.H,1)} kJ/mol</div><div>Δ<sub>r</sub>U<sub>m</sub> = ${fmt(dUm,1)} kJ/mol</div>`;}
  draw();}
 function simKalo(box){box.appendChild(el('div',{class:'small'},'<b>Virtuelles Kalorimeter.</b> Starttemperatur beider Lösungen: 20,0 °C. Die Werte sind Modellwerte.'));
  const P={s:'HCl',l:'NaOH',c:1,V:50,CK:0,iso:0};const ISO=[['ideal isoliert',0],['Isoliergefäß (Deckel)',0.0008],['Kunststoffbecher',0.003],['Metallbecher',0.012]];const HM={HCl:{NaOH:57.5,KOH:57.3},HNO3:{NaOH:57.3,KOH:57.1}};
@@ -359,20 +361,20 @@ function simKalo(box){box.appendChild(el('div',{class:'small'},'<b>Virtuelles Ka
  const cc=ctrl('Konzentration (beide)',0.25,10,0.25,1,x=>fmt(x,2)+' mol/L',x=>P.c=x),cV=ctrl('Volumen (je)',10,100,5,50,x=>x+' mL',x=>P.V=x),cK=ctrl('C_K des Gefäßes',0,100,5,0,x=>x+' J/K',x=>P.CK=x);cK.querySelector('label').innerHTML='C<sub>K</sub> des Gefäßes';box.append(cc,cV,cK);
  const br=el('div',{class:'row'});const bStd=el('button',{class:'btn sec',onclick:()=>{P.s='HCl';P.l='NaOH';P.c=1;P.V=50;P.CK=0;P.iso=0;sS.value='HCl';sL.value='NaOH';sI.value=0;cc.set(1);cV.set(50);cK.set(0);}},'Standard');const bMix=el('button',{class:'btn',onclick:run},'Mischen');br.append(bStd,bMix);box.appendChild(br);
  const cv=el('canvas',{width:600,height:280});box.appendChild(cv);const g=cv.getContext('2d');const out=el('div',{class:'kpi'});const warn=el('div');box.append(out,warn);
- function axes(Tmax){g.clearRect(0,0,600,280);g.strokeStyle=css('--muted');g.fillStyle=css('--ink');g.font='12px system-ui';g.beginPath();g.moveTo(50,15);g.lineTo(50,250);g.lineTo(590,250);g.stroke();const top=Math.max(25,Math.ceil((Tmax+1)/5)*5);for(let v=20;v<=top;v+=Math.max(1,Math.round((top-20)/6))){const y=250-(v-20)/(top-20+1e-9)*225;g.fillText(v+' °C',5,y+4);g.fillRect(46,y,4,1);}for(let s=0;s<=180;s+=30){const x=50+s/180*540;g.fillText(s+' s',x-10,268);}return top;}
- axes(25);let anim=null;
- function run(){if(anim)cancelAnimationFrame(anim);const Hm=HM[P.s][P.l];const n=P.c*P.V/1000;const Qt=Hm*1000*n;const C=4.18*2*P.V+P.CK;const k=ISO[P.iso][1];const pts=[];let T=20,q0=0;for(let t=0;t<=180;t+=0.25){const q=Qt*(1-Math.exp(-t/1.5));T+=(q-q0)/C-k*(T-20)*0.25;q0=q;if(Math.abs(t%1)<1e-9)pts.push([t,T]);}
+ function axes(Tmax){g.clearRect(0,0,600,280);g.strokeStyle=css('--muted');g.fillStyle=css('--ink');g.font=FZ(12);g.beginPath();g.moveTo(50,15);g.lineTo(50,250);g.lineTo(590,250);g.stroke();const top=Math.max(25,Math.ceil((Tmax+1)/5)*5);for(let v=20;v<=top;v+=Math.max(1,Math.round((top-20)/6))){const y=250-(v-20)/(top-20+1e-9)*225;g.fillText(String(v),8,y+4);g.fillRect(46,y,4,1);}for(let s=0;s<=180;s+=NARROW()?60:30){const x=50+s/180*540;g.fillText(s+' s',s===180?x-g.measureText('180 s').width:x-10,268);}return top;}
+ axes(25);g.fillStyle=css('--muted');g.fillText('ϑ in °C',58,32);let anim=null;
+ function run(){if(anim)cancelAnimationFrame(anim);warn.innerHTML='';const Hm=HM[P.s][P.l];const n=P.c*P.V/1000;const Qt=Hm*1000*n;const C=4.18*2*P.V+P.CK;const k=ISO[P.iso][1];const pts=[];let T=20,q0=0;for(let t=0;t<=180;t+=0.25){const q=Qt*(1-Math.exp(-t/1.5));T+=(q-q0)/C-k*(T-20)*0.25;q0=q;if(Math.abs(t%1)<1e-9)pts.push([t,T]);}
   const Tmax=Math.max(...pts.map(p=>p[1]));const top=axes(Tmax);let i=0;const t0=performance.now();
-  function step(now){i=Math.min(pts.length,Math.floor((now-t0)/12));g.clearRect(51,0,549,249);g.strokeStyle='#d9534f';g.lineWidth=2.5;g.beginPath();pts.slice(0,i).forEach((p,j)=>{const x=50+p[0]/180*540,y=250-(p[1]-20)/(top-20)*225;j?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();g.lineWidth=1;const cur=pts[Math.max(0,i-1)][1];out.innerHTML=`<div>ϑ<sub>1</sub> = 20,0 °C</div><div>aktuell: ${fmt(cur,1)} °C</div><div>Höchstwert: ${fmt(Math.max(...pts.slice(0,Math.max(1,i)).map(p=>p[1])),1)} °C</div><div><b>ΔT = ${fmt(Math.max(...pts.slice(0,Math.max(1,i)).map(p=>p[1]))-20,1)} K</b></div>`;if(i<pts.length)anim=requestAnimationFrame(step);else{warn.innerHTML=Tmax-20>30?'<div class="warnbox">⚠️ Über 30 K Erwärmung: Bei konzentrierten Resten droht Sieden und Spritzen. Immer erst verdünnen, dann portionsweise neutralisieren!</div>':'';}}
+  function step(now){i=Math.min(pts.length,Math.floor((now-t0)/12));g.clearRect(51,0,549,249);g.fillStyle=css('--muted');g.fillText('ϑ in °C',58,32);g.strokeStyle='#d9534f';g.lineWidth=2.5;g.beginPath();pts.slice(0,i).forEach((p,j)=>{const x=50+p[0]/180*540,y=250-(p[1]-20)/(top-20)*225;j?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();g.lineWidth=1;const cur=pts[Math.max(0,i-1)][1];out.innerHTML=`<div>ϑ<sub>1</sub> = 20,0 °C</div><div>aktuell: ${fmt(cur,1)} °C</div><div>Höchstwert: ${fmt(Math.max(...pts.slice(0,Math.max(1,i)).map(p=>p[1])),1)} °C</div><div><b>ΔT = ${fmt(Math.max(...pts.slice(0,Math.max(1,i)).map(p=>p[1]))-20,1)} K</b></div>`;if(i<pts.length)anim=requestAnimationFrame(step);else{warn.innerHTML=Tmax-20>30?'<div class="warnbox">⚠️ Über 30 K Erwärmung: Bei konzentrierten Resten droht Sieden und Spritzen. Immer erst verdünnen, dann portionsweise neutralisieren!</div>':'';}}
   anim=requestAnimationFrame(step);}
 }
 const SIMS={particles:simParticles,konto:simKonto,kolben:simKolben,kalo:simKalo};
 // ===== Glossar =====
-const POS={system:[120,60],umgebung:[400,60],systemarten:[680,60],T:[260,140],U:[120,200],Q:[400,200],kalo:[680,190],c:[560,280],CK:[700,330],zust:[120,320],HS1:[320,400],W:[120,430],exo:[540,420],H:[120,540],dH:[330,540],dHm:[540,540],neut:[700,450],zusch:[700,560]};
+const POS={system:[120,60],umgebung:[400,60],systemarten:[680,60],T:[260,140],U:[120,200],Q:[400,200],kalo:[680,190],c:[560,280],CK:[700,330],zust:[120,320],HS1:[320,400],W:[120,430],exo:[540,420],H:[120,540],dH:[330,540],dHm:[540,540],neut:[710,465],zusch:[700,560]};
 const SHORT={systemarten:'offen/geschl./isoliert',U:'innere Energie U',T:'Temperatur T',Q:'Wärme Q',HS1:'1. Hauptsatz',exo:'exotherm/endotherm',W:'Arbeit W',H:'Enthalpie H',dH:'Reaktionsenthalpie',dHm:'molare Reaktionsenth.',zust:'Zustands-/Prozessgr.',c:'spez. Wärmekapazität',CK:'Wärmekap. des Gefäßes',neut:'Neutralisationsenth.',zusch:'Zuschauer-Ionen',kalo:'Kalorimeter',system:'System',umgebung:'Umgebung'};
 let SEL=null;
 function relsOf(id){return REL.filter(r=>r[0]===id||r[1]===id).filter(r=>state.gl.has(r[0])&&state.gl.has(r[1]));}
-function renderGlossar(){const L=$('#gl-list');L.innerHTML='';const ids=Object.keys(GL);let n=0;ids.forEach(id=>{const g=GL[id];const on=state.gl.has(id);if(on)n++;const it=el('div',{class:'gl-item'+(on?'':' lock'),id:'gl-'+id});if(on){const rel=relsOf(id).map(r=>r[0]===id?`→ ${r[2]}: <button class="link" data-gl="${r[1]}">${GL[r[1]].t}</button>`:`← ${GL[r[0]].t} ${r[2]}`).join('<br>');it.innerHTML=`<h4>${g.t}</h4><div>${g.d}</div>${rel?`<div class="rel">${rel}</div>`:''}`;}else{const s=ST.find(x=>x.id===g.ref);it.innerHTML=`<h4>🔒 ???</h4><div class="small">wird in ${s.title.split(':')[0]} freigeschaltet</div>`;}L.appendChild(it);});
+function renderGlossar(){const L=$('#gl-list');L.innerHTML='';const ids=Object.keys(GL);let n=0;ids.forEach(id=>{const g=GL[id];const on=state.gl.has(id);if(on)n++;const it=el('div',{class:'gl-item'+(on?'':' lock'),id:'gl-'+id});if(on){const rel=relsOf(id).map(r=>r[0]===id?`→ ${r[2]}: <button class="link" data-gl="${r[1]}">${GL[r[1]].t}</button>`:`← ${GL[r[0]].t}: ${r[2]} ${g.t}`).join('<br>');it.innerHTML=`<h4>${g.t}</h4><div>${g.d}</div>${rel?`<div class="rel">${rel}</div>`:''}`;}else{const s=ST.find(x=>x.id===g.ref);it.innerHTML=`<h4>🔒 ???</h4><div class="small">wird in ${s.title.split(':')[0]} freigeschaltet</div>`;}L.appendChild(it);});
  $('#gl-count').textContent=`${n} von ${ids.length} Begriffen freigeschaltet`;
  const ink=css('--ink'),mut=css('--muted'),acc=css('--acc');let s=`<svg viewBox="0 0 800 600" width="100%" id="netsvg">`;const lab=[];REL.forEach(r=>{if(!(state.gl.has(r[0])&&state.gl.has(r[1])))return;const[a,b]=[POS[r[0]],POS[r[1]]];const hi=SEL&&(r[0]===SEL||r[1]===SEL);s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${hi?acc:mut}" stroke-width="${hi?3:1.2}" opacity="${SEL&&!hi?0.35:1}"/>`;if(hi)lab.push(`<text x="${(a[0]+b[0])/2}" y="${(a[1]+b[1])/2-4}" font-size="13" font-weight="600" fill="${acc}" text-anchor="middle" paint-order="stroke" stroke="${css('--card')}" stroke-width="4">${r[2]}</text>`);});
  Object.keys(GL).forEach(id=>{const[x,y]=POS[id];const on=state.gl.has(id);const t=on?SHORT[id]:'?';const w=Math.max(70,t.length*7.4+20);const hi=id===SEL;s+=`<g data-gl="${on?id:''}" style="cursor:${on?'pointer':'default'}"><rect x="${x-w/2}" y="${y-17}" width="${w}" height="34" rx="17" fill="${on?css('--acc2'):css('--bg')}" stroke="${hi?acc:on?css('--acc'):css('--line')}" stroke-width="${hi?3:1}"/><text x="${x}" y="${y+5}" font-size="13" fill="${on?ink:mut}" text-anchor="middle">${t}</text></g>`;});
