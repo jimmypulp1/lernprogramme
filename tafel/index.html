@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digitale Tafel</title>
+<meta name="claude:search" content="Eine digitale Tafel für den Unterricht im Browser. Man schreibt und zeichnet mit Stift, Kreidefarben, Formen, Text und Radierer auf grüner Tafel, weißem Whiteboard, Karo- oder Linienpapier, blättert durch mehrere Seiten und kann alles rückgängig machen. Sieht aus wie eine Schultafel mit Holzleiste, ähnlich einem interaktiven Whiteboard oder Smartboard.">
+<style>
+:root{--wood:#7a4a24;--wood2:#5e3818;--btn:#f3e7d3;--ink:#2a1a0c;--acc:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#board{position:relative;flex:1;border:14px solid var(--wood);border-bottom:0;box-shadow:inset 0 0 40px rgba(0,0,0,.45);overflow:hidden}
+#board canvas{position:absolute;inset:0;width:100%;height:100%}
+#ink{cursor:crosshair}
+#txt{position:absolute;display:none;background:rgba(255,255,255,.08);border:2px dashed rgba(255,255,255,.6);outline:0;resize:both;font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive;line-height:1.15;padding:2px 4px;min-width:120px;min-height:1.6em;overflow:hidden}
+#pageinfo{position:absolute;right:14px;top:10px;color:rgba(255,255,255,.55);font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;pointer-events:none}
+</style>
+<div id="app">
+<div id="board">
+  <canvas id="bg"></canvas>
+  <canvas id="ink"></canvas>
+  <textarea id="txt" spellcheck="false"></textarea>
+  <div id="pageinfo">Seite 1 / 1</div>
+</div>
+
+<style>
+#bar{background:linear-gradient(var(--wood),var(--wood2));padding:8px 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;border-top:3px solid #9b6330}
+.grp{display:flex;gap:4px;align-items:center;background:rgba(0,0,0,.18);border-radius:12px;padding:4px}
+button{font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;min-width:44px;height:44px;border:0;border-radius:9px;background:var(--btn);color:var(--ink);cursor:pointer;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px}
+button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+button.sw{min-width:34px;width:34px;height:34px;border-radius:50%;padding:0;border:3px solid rgba(255,255,255,.35)}
+button.sw.on{border-color:var(--acc);transform:scale(1.12)}
+button.wd span{display:block;background:var(--ink);border-radius:9px}
+button:disabled{opacity:.4;cursor:default}
+select{font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;height:44px;border-radius:9px;border:0;background:var(--btn);color:var(--ink);padding:0 8px}
+#bar.hide .grp:not(#gtoggle){display:none}
+#confirm{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:9}
+#confirm div{background:#fff;border-radius:14px;padding:20px;max-width:320px;text-align:center;font-size:16px}
+#confirm p{margin:0 0 14px}
+#confirm .row{display:flex;gap:8px;justify-content:center}
+</style>
+<div id="bar">
+  <div class="grp" id="gtools"></div>
+  <div class="grp" id="gcolors"></div>
+  <div class="grp" id="gwidth"></div>
+  <div class="grp">
+    <button id="undo" title="Rückgängig (Strg+Z)" aria-label="Rückgängig"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button id="redo" title="Wiederholen (Strg+Y)" aria-label="Wiederholen"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+    <button id="clear" title="Seite löschen" aria-label="Seite löschen"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
+  </div>
+  <div class="grp">
+    <select id="bgsel" aria-label="Hintergrund">
+      <option value="green">Tafel grün</option>
+      <option value="black">Tafel schwarz</option>
+      <option value="white">Whiteboard</option>
+      <option value="grid">Karopapier</option>
+      <option value="lines">Liniert</option>
+    </select>
+  </div>
+  <div class="grp">
+    <button id="prev" title="Vorherige Seite" aria-label="Vorherige Seite"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button id="add" title="Neue Seite" aria-label="Neue Seite"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button id="next" title="Nächste Seite" aria-label="Nächste Seite"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+  </div>
+  <div class="grp" id="gtoggle">
+    <button id="full" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button id="hidebar" title="Leiste ein-/ausklappen" aria-label="Leiste ein- oder ausklappen"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+  </div>
+</div>
+</div>
+<div id="confirm"><div><p>Diese Seite wirklich komplett löschen?</p><div class="row"><button id="cno">Abbrechen</button><button id="cyes" class="on">Löschen</button></div></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const bg=$('bg'),ink=$('ink'),board=$('board'),txt=$('txt');
+const bx=bg.getContext('2d'),ix=ink.getContext('2d');
+
+const TOOLS=[
+ ['pen','Stift','<path d="M3 21l3-1L19 7l-2-2L4 18z"/><path d="m15 5 2 2"/>'],
+ ['marker','Textmarker','<path d="M9 15l-4 6h6l2-3"/><path d="m9 15 9-9 3 3-9 9z"/>'],
+ ['line','Linie','<path d="M5 19 19 5"/>'],
+ ['arrow','Pfeil','<path d="M5 19 19 5M10 5h9v9"/>'],
+ ['rect','Rechteck','<rect x="4" y="6" width="16" height="12" rx="1"/>'],
+ ['ellipse','Ellipse','<ellipse cx="12" cy="12" rx="9" ry="6"/>'],
+ ['text','Text','<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'],
+ ['eraser','Radierer','<path d="m7 20-4-4L14 5l7 7-8 8z"/><path d="M7 20h13"/>'],
+];
+const COLORS={dark:['#ffffff','#ffe066','#ff8a80','#82b1ff','#a5e887','#ffb74d'],light:['#1a1a1a','#1e5bd8','#d62828','#2a9d3c','#8e44ad','#e07a00']};
+const WIDTHS=[3,6,12,22];
+
+let tool='pen',ci=0,wi=1,bgMode='green';
+let pages=[{items:[],redo:[]}],pi=0;
+let cur=null,W=0,H=0,dpr=1;
+
+const isDark=()=>bgMode==='green'||bgMode==='black';
+const color=()=>COLORS[isDark()?'dark':'light'][ci];
+
+/* Toolbar */
+$('gtools').innerHTML=TOOLS.map(([k,l,p])=>`<button data-t="${k}" title="${l}" aria-label="${l}"><svg viewBox="0 0 24 24">${p}</svg></button>`).join('');
+$('gwidth').innerHTML=WIDTHS.map((w,i)=>`<button class="wd" data-w="${i}" title="Strichstärke ${i+1}" aria-label="Strichstärke ${i+1}"><span style="width:${Math.min(w+4,24)}px;height:${Math.min(w+4,24)}px"></span></button>`).join('');
+function renderColors(){
+ $('gcolors').innerHTML=COLORS[isDark()?'dark':'light'].map((c,i)=>`<button class="sw${i===ci?' on':''}" data-c="${i}" style="background:${c}" title="Farbe" aria-label="Farbe ${i+1}"></button>`).join('');
+}
+function syncUI(){
+ document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tool));
+ document.querySelectorAll('[data-w]').forEach(b=>b.classList.toggle('on',+b.dataset.w===wi));
+ renderColors();
+ const p=pages[pi];
+ $('undo').disabled=!p.items.length;$('redo').disabled=!p.redo.length;
+ $('prev').disabled=pi===0;$('next').disabled=pi===pages.length-1;
+ $('pageinfo').textContent=`Seite ${pi+1} / ${pages.length}`;
+ $('pageinfo').style.color=isDark()?'rgba(255,255,255,.55)':'rgba(0,0,0,.4)';
+ ink.style.cursor=tool==='text'?'text':'crosshair';
+}
+$('bar').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.t){commitText();tool=b.dataset.t}
+ else if(b.dataset.c){ci=+b.dataset.c}
+ else if(b.dataset.w){wi=+b.dataset.w}
+ else return;
+ syncUI();
+});
+
+/* Background */
+function drawBg(){
+ const g=bx;g.setTransform(dpr,0,0,dpr,0,0);
+ const fills={green:'#2f5d46',black:'#1f2426',white:'#fbfbf8',grid:'#ffffff',lines:'#ffffff'};
+ g.fillStyle=fills[bgMode];g.fillRect(0,0,W,H);
+ if(bgMode==='green'||bgMode==='black'){
+  const gr=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.2,W/2,H/2,Math.max(W,H)*.75);
+  gr.addColorStop(0,'rgba(255,255,255,.05)');gr.addColorStop(1,'rgba(0,0,0,.25)');
+  g.fillStyle=gr;g.fillRect(0,0,W,H);
+ }
+ if(bgMode==='grid'){g.strokeStyle='#c9dcef';g.lineWidth=1;g.beginPath();
+  for(let x=.5;x<W;x+=24){g.moveTo(x,0);g.lineTo(x,H)}for(let y=.5;y<H;y+=24){g.moveTo(0,y);g.lineTo(W,y)}g.stroke()}
+ if(bgMode==='lines'){g.strokeStyle='#b8cde3';g.lineWidth=1;g.beginPath();
+  for(let y=48.5;y<H;y+=40){g.moveTo(0,y);g.lineTo(W,y)}g.stroke();
+  g.strokeStyle='#f0a0a0';g.beginPath();g.moveTo(80.5,0);g.lineTo(80.5,H);g.stroke()}
+ board.style.borderColor=getComputedStyle(document.documentElement).getPropertyValue('--wood');
+}
+$('bgsel').addEventListener('change',e=>{
+ const wasDark=isDark();bgMode=e.target.value;
+ if(wasDark!==isDark()){ // Farben der vorhandenen Striche umdrehen, damit sie lesbar bleiben
+  const from=COLORS[wasDark?'dark':'light'],to=COLORS[isDark()?'dark':'light'];
+  pages.forEach(p=>[...p.items,...p.redo].forEach(it=>{const k=from.indexOf(it.c);if(k>=0)it.c=to[k]}));
+ }
+ drawBg();redraw();syncUI();
+});
+
+/* Zeichnen */
+function drawItem(g,it){
+ g.save();
+ g.lineCap='round';g.lineJoin='round';g.strokeStyle=it.c;g.fillStyle=it.c;g.lineWidth=it.w;
+ if(it.t==='eraser'){g.globalCompositeOperation='destination-out';g.strokeStyle='#000'}
+ if(it.t==='marker'){g.globalAlpha=.35;g.lineCap='butt'}
+ const p=it.p;
+ if(it.t==='pen'||it.t==='eraser'||it.t==='marker'){
+  g.beginPath();g.moveTo(p[0][0],p[0][1]);
+  if(p.length===1)g.lineTo(p[0][0]+.1,p[0][1]);
+  for(let i=1;i<p.length-1;i++){const mx=(p[i][0]+p[i+1][0])/2,my=(p[i][1]+p[i+1][1])/2;g.quadraticCurveTo(p[i][0],p[i][1],mx,my)}
+  if(p.length>1)g.lineTo(p[p.length-1][0],p[p.length-1][1]);
+  g.stroke();
+ }else if(it.t==='text'){
+  g.font=`${it.s}px 'Segoe Print','Bradley Hand','Comic Sans MS',cursive`;g.textBaseline='top';
+  it.str.split('\n').forEach((l,i)=>g.fillText(l,it.x,it.y+i*it.s*1.15));
+ }else{
+  const [a,b]=[p[0],p[1]];g.beginPath();
+  if(it.t==='line'||it.t==='arrow'){g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);
+   if(it.t==='arrow'){const ang=Math.atan2(b[1]-a[1],b[0]-a[0]),L=10+it.w*2.2;
+    g.moveTo(b[0],b[1]);g.lineTo(b[0]-L*Math.cos(ang-.45),b[1]-L*Math.sin(ang-.45));
+    g.moveTo(b[0],b[1]);g.lineTo(b[0]-L*Math.cos(ang+.45),b[1]-L*Math.sin(ang+.45))}}
+  if(it.t==='rect')g.rect(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]));
+  if(it.t==='ellipse')g.ellipse((a[0]+b[0])/2,(a[1]+b[1])/2,Math.abs(b[0]-a[0])/2,Math.abs(b[1]-a[1])/2,0,0,Math.PI*2);
+  g.stroke();
+ }
+ g.restore();
+}
+function redraw(){
+ ix.setTransform(dpr,0,0,dpr,0,0);ix.clearRect(0,0,W,H);
+ pages[pi].items.forEach(it=>drawItem(ix,it));
+ if(cur)drawItem(ix,cur);
+}
+function resize(){
+ dpr=window.devicePixelRatio||1;W=board.clientWidth;H=board.clientHeight;
+ [bg,ink].forEach(c=>{c.width=W*dpr;c.height=H*dpr});
+ drawBg();redraw();
+}
+const resizeObs=new ResizeObserver(resize);resizeObs.observe(board);
+
+function pos(e){const r=ink.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+function push(it){pages[pi].items.push(it);pages[pi].redo=[];syncUI()}
+
+ink.addEventListener('pointerdown',e=>{
+ if(e.button>0)return;
+ const p=pos(e);
+ if(tool==='text'){commitText();openText(p);e.preventDefault();return}
+ ink.setPointerCapture(e.pointerId);
+ const w=WIDTHS[wi]*(tool==='eraser'?3:tool==='marker'?3:1);
+ cur={t:tool,c:color(),w,p:[p]};
+ if(!['pen','eraser','marker'].includes(tool))cur.p=[p,p];
+ redraw();
+});
+ink.addEventListener('pointermove',e=>{
+ if(!cur)return;
+ const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+ if(['pen','eraser','marker'].includes(cur.t))evs.forEach(ev=>cur.p.push(pos(ev)));
+ else{let b=pos(e);
+  if(e.shiftKey&&(cur.t==='rect'||cur.t==='ellipse')){const a=cur.p[0],d=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]));b=[a[0]+Math.sign(b[0]-a[0])*d,a[1]+Math.sign(b[1]-a[1])*d]}
+  cur.p[1]=b}
+ redraw();
+});
+const end=()=>{if(!cur)return;const it=cur;cur=null;push(it);redraw()};
+ink.addEventListener('pointerup',end);ink.addEventListener('pointercancel',end);
+
+/* Text */
+let tpos=null;
+function textSize(){return [22,32,46,64][wi]}
+function openText(p){
+ tpos=p;const s=textSize();
+ Object.assign(txt.style,{display:'block',left:p[0]+'px',top:p[1]+'px',fontSize:s+'px',color:color(),width:'260px',height:(s*1.4+8)+'px'});
+ txt.style.borderColor=isDark()?'rgba(255,255,255,.6)':'rgba(0,0,0,.4)';
+ txt.value='';setTimeout(()=>txt.focus(),0);
+}
+function commitText(){
+ if(txt.style.display!=='block')return;
+ const v=txt.value.replace(/\s+$/,'');txt.style.display='none';
+ if(v)push({t:'text',c:txt.style.color,s:parseFloat(txt.style.fontSize),x:tpos[0]+5,y:tpos[1]+4,str:v,p:[]});
+ redraw();
+}
+txt.addEventListener('input',()=>{txt.style.height='auto';txt.style.height=(txt.scrollHeight+4)+'px'});
+txt.addEventListener('keydown',e=>{if(e.key==='Escape'){txt.value='';commitText()}if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))commitText()});
+txt.addEventListener('blur',()=>setTimeout(commitText,0));
+
+/* Undo / Seiten / Löschen */
+function undo(){const p=pages[pi];if(p.items.length){p.redo.push(p.items.pop());redraw();syncUI()}}
+function redoF(){const p=pages[pi];if(p.redo.length){p.items.push(p.redo.pop());redraw();syncUI()}}
+$('undo').onclick=undo;$('redo').onclick=redoF;
+$('clear').onclick=()=>{if(pages[pi].items.length)$('confirm').style.display='flex'};
+$('cno').onclick=()=>$('confirm').style.display='none';
+$('cyes').onclick=()=>{const p=pages[pi];p.redo=[...p.items].reverse();p.items=[];$('confirm').style.display='none';redraw();syncUI()};
+function go(i){commitText();pi=Math.max(0,Math.min(pages.length-1,i));redraw();syncUI()}
+$('prev').onclick=()=>go(pi-1);$('next').onclick=()=>go(pi+1);
+$('add').onclick=()=>{commitText();pages.splice(pi+1,0,{items:[],redo:[]});go(pi+1)};
+
+$('full').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(_){}};
+$('hidebar').onclick=()=>{$('bar').classList.toggle('hide');$('hidebar').style.transform=$('bar').classList.contains('hide')?'rotate(180deg)':''};
+
+document.addEventListener('keydown',e=>{
+ if(e.target===txt)return;
+ const k=e.key.toLowerCase();
+ if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?redoF():undo();return}
+ if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();redoF();return}
+ const map={p:'pen',m:'marker',l:'line',a:'arrow',r:'rect',o:'ellipse',t:'text',e:'eraser'};
+ if(map[k]&&!e.ctrlKey&&!e.metaKey){tool=map[k];syncUI()}
+ if(k==='arrowright')go(pi+1);if(k==='arrowleft')go(pi-1);
+});
+
+syncUI();resize();
+document.fonts&&document.fonts.ready.then(redraw);
+}
+</script>
+</body>
+</html>
