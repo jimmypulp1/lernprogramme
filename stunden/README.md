@@ -83,6 +83,16 @@ Hintergründe: `green`, `black`, `white`, `grid`, `lines`.
 
 `gleichungen` (Liste) wird vorne in die Auswahl im Gleichungs-Fenster eingefügt. Format: `Fe + O2 -> Fe2O3`, Klammern erlaubt.
 
+## Neue Lerngruppe anlegen
+
+1. Ordner `stunden/<id>/` anlegen. `id`: Kleinbuchstaben, Ziffern, Bindestriche, eindeutig; bei Kursen mit Fach (z. B. `8a-chemie`, `deutsch-ef`). Gibt es die id schon (z. B. vom Vorjahr), Schuljahr anhängen: `7b-2027`.
+2. `klasse.json`: `{ "name": "Deutsch 8a", "fach": "Deutsch", "hintergrund": "green" }` (optional `schueler` als Anzahl).
+3. `vorlage/stunde.json`: Vorlage einer anderen Lerngruppe desselben Fachs kopieren (Titel anpassen).
+4. In `stunden/stunden.json` unter `klassen` eintragen: `{ "id": "8a", "name": "Deutsch 8a", "stunden": [] }`.
+5. Liste der Lerngruppen oben in dieser Datei ergänzen.
+
+**Lerngruppe abgeben:** In `stunden.json` bei der Klasse `"archiv": true` setzen. Sie erscheint dann eingeklappt im Archiv der Übersicht; Ordner und Links bleiben erhalten.
+
 ## Neue Stunde anlegen
 
 1. `stunden/<klasse>/vorlage/stunde.json` (oder eine ähnliche frühere Stunde) in einen neuen Ordner `JJJJ-MM-TT-thema` kopieren und anpassen.

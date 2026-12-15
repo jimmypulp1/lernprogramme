@@ -34,10 +34,12 @@ a.card time,a.card em{color:var(--mut);font-size:14px;font-style:normal;flex:non
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');return m?`${+m[3]}.${+m[2]}.${m[1]}`:''};
 fetch('stunden.json',{cache:'no-cache'}).then(r=>r.json()).then(M=>{
- document.getElementById('out').innerHTML=M.klassen.map(k=>{
+ const card=k=>{
   const st=[...k.stunden].sort((a,b)=>(b.datum||'').localeCompare(a.datum||''));
   return `<h2>${esc(k.name)}</h2><div class="list">${st.map(s=>`<a class="card" href="../tafel/?s=${encodeURIComponent(k.id)}/${encodeURIComponent(s.ordner)}"><time>${esc(fmt(s.datum))}</time><b>${esc(s.titel)}</b></a>`).join('')}
-  <a class="card" href="../tafel/?s=${encodeURIComponent(k.id)}/vorlage"><em>Vorlage</em><b>Tafel-Vorlage ${esc(k.name)}</b></a></div>`}).join('');
+  <a class="card" href="../tafel/?s=${encodeURIComponent(k.id)}/vorlage"><em>Vorlage</em><b>Tafel-Vorlage ${esc(k.name)}</b></a></div>`};
+ const akt=M.klassen.filter(k=>!k.archiv),arc=M.klassen.filter(k=>k.archiv);
+ document.getElementById('out').innerHTML=akt.map(card).join('')+(arc.length?`<details style="margin-top:36px"><summary style="cursor:pointer;font-weight:700;font-size:20px">Archiv (${arc.length})</summary>${arc.map(card).join('')}</details>`:'');
 }).catch(()=>{document.getElementById('out').innerHTML='<p class="empty">Die Übersicht konnte nicht geladen werden.</p>'});
 }
 </script>
