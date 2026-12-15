@@ -225,21 +225,34 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 
 <style>
 #pAmp .pb{gap:3cqw}
 .vol{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;height:100%;justify-content:center}
-.vol svg{width:100%;max-width:220px;flex:1;min-height:0}
+.vol svg{width:100%;max-width:240px;flex:1;min-height:0;overflow:visible}
 .vol .vc{font:700 15px system-ui,sans-serif}
-#vGreen{width:90%;max-width:200px;height:8px;background:#e5d8c2;border-radius:4px;overflow:hidden}
-#vGreen i{display:block;height:100%;width:0;background:#34c759}
-#vInfo{font-size:12px;color:#6b5a45;text-align:center}
-#vLava{transform-box:fill-box;transform-origin:50% 100%;transition:transform 1s ease}
-.smoke{opacity:0}
-.lv2 .smoke,.lv3 .smoke{animation:smk 3s infinite}
-.smoke:nth-of-type(2){animation-delay:1s!important}.smoke:nth-of-type(3){animation-delay:2s!important}
-@keyframes smk{0%{opacity:0;transform:translate(0,0) scale(.6)}30%{opacity:.7}100%{opacity:0;transform:translate(10px,-40px) scale(1.5)}}
-.blob{opacity:0}
-.lv3 .blob{animation:blob 1.4s infinite ease-out}
-.lv3 .blob:nth-of-type(2){animation-delay:.3s}.lv3 .blob:nth-of-type(3){animation-delay:.6s}.lv3 .blob:nth-of-type(4){animation-delay:.9s}
-@keyframes blob{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),-60px)}}
-.flow{opacity:0;transition:opacity 1s}.lv3 .flow{opacity:1}
+.vdots{display:flex;gap:8px}
+.vdots i{width:16px;height:16px;border-radius:50%;background:#e5d8c2;box-shadow:inset 0 0 0 2px #d2c1a3;transition:background .4s,box-shadow .4s}
+.vdots i.on{background:radial-gradient(circle at 40% 35%,#ffe082,#ff6d00 70%);box-shadow:0 0 8px #ff6d00}
+#vSvg .glow,#vSvg .cl,#vSvg .crack,#vSvg .flow,#vSvg .puff,#vSvg .ash,#vSvg .blob,#vSvg .spark{opacity:0;transition:opacity .8s}
+.lv1 #vSvg .glow{opacity:.35}.lv2 #vSvg .glow{opacity:.7}.lv3 #vSvg .glow{opacity:1}
+.lv1 #vSvg .cl{opacity:.5}.lv2 #vSvg .cl,.lv3 #vSvg .cl{opacity:1}
+.lv2 #vSvg .crack,.lv3 #vSvg .crack{opacity:1;animation:flick 1.6s infinite alternate}
+.lv1 #vSvg .puff.s,.lv2 #vSvg .puff,.lv3 #vSvg .puff{animation:puff 4s infinite ease-out}
+.lv3 #vSvg .ash{opacity:.9;animation:ash 5s infinite ease-in-out}
+.lv3 #vSvg .flow{opacity:1;animation:flow 1.2s linear infinite}
+.lv3 #vSvg .blob{animation:fount var(--t,1.3s) infinite cubic-bezier(.3,.6,.6,1)}
+.lv3 #vSvg .spark{animation:fount var(--t,1s) infinite ease-out}
+.lv3 #vSvg .mtn{animation:shake .35s infinite}
+.lv2 #vSvg .mtn{animation:shake 1.4s infinite}
+#vSvg .glow{animation:pulse 2s infinite alternate}
+.puff:nth-of-type(2){animation-delay:1.3s!important}.puff:nth-of-type(3){animation-delay:2.6s!important}
+@keyframes flick{from{opacity:.55}to{opacity:1}}
+@keyframes pulse{from{transform:scale(.92)}to{transform:scale(1.08)}}
+@keyframes puff{0%{opacity:0;transform:translate(0,0) scale(.4)}25%{opacity:.75}100%{opacity:0;transform:translate(var(--sx,12px),-48px) scale(1.7)}}
+@keyframes ash{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(6px,-6px) scale(1.08)}}
+@keyframes flow{to{stroke-dashoffset:-28}}
+@keyframes fount{0%{opacity:1;transform:translate(0,0)}55%{opacity:1;transform:translate(calc(var(--dx)*.6),var(--dy))}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy)*.2 + 40px))}}
+@keyframes shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-1px,.5px)}50%{transform:translate(1px,-.5px)}75%{transform:translate(-.5px,-.5px)}}
+#vSvg .glow,#vSvg .puff,#vSvg .ash,#vSvg .blob,#vSvg .spark,#vSvg .mtn{transform-box:fill-box;transform-origin:50% 50%}
+#vSvg .blob,#vSvg .spark,#vSvg .mtn{transform-box:view-box;transform-origin:0 0}
+.vhide #vWrap{display:none}
 .ampPause{position:relative}
 .ampPause::after{content:"Pause";position:absolute;inset:auto 0 -22px;text-align:center;font:700 13px system-ui,sans-serif;color:#c77c00}
 .ampPause i{opacity:.35}
@@ -254,19 +267,37 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 
  <div class="pb" id="aBody">
   <div class="amp"><i class="r"></i><i class="y"></i><i class="g on"></i></div>
   <div class="vol" id="vWrap">
-   <svg viewBox="0 0 160 160" aria-label="Vulkan">
-    <defs><clipPath id="vClip"><path d="M14 152 L64 46 L96 46 L146 152Z"/></clipPath>
-     <linearGradient id="vLg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a00"/><stop offset="1" stop-color="#ffd23f"/></linearGradient></defs>
-    <circle class="smoke" cx="80" cy="36" r="10" fill="#9e9e9e"/><circle class="smoke" cx="72" cy="38" r="8" fill="#bdbdbd"/><circle class="smoke" cx="88" cy="38" r="9" fill="#a8a8a8"/>
-    <circle class="blob" cx="80" cy="44" r="5" fill="#ff5722" style="--dx:-26px"/><circle class="blob" cx="80" cy="44" r="4" fill="#ffb300" style="--dx:22px"/><circle class="blob" cx="80" cy="44" r="5" fill="#ff7a00" style="--dx:-8px"/><circle class="blob" cx="80" cy="44" r="3" fill="#ffd23f" style="--dx:34px"/>
-    <path d="M14 152 L64 46 L96 46 L146 152Z" fill="#6d4c41"/>
-    <g clip-path="url(#vClip)"><rect id="vLava" x="0" y="46" width="160" height="106" fill="url(#vLg)" transform="scale(1 0)"/></g>
-    <path d="M14 152 L64 46 L96 46 L146 152Z" fill="none" stroke="#4e342e" stroke-width="3"/>
-    <path class="flow" d="M66 46 Q58 80 50 110 Q46 130 40 150" stroke="#ff5722" stroke-width="6" fill="none" stroke-linecap="round"/>
-    <path class="flow" d="M94 46 Q104 85 112 115 Q118 135 124 150" stroke="#ff7a00" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <path d="M20 152 L140 152" stroke="#4e342e" stroke-width="3"/>
+   <svg id="vSvg" viewBox="0 0 200 170" aria-label="Vulkan">
+    <defs>
+     <linearGradient id="vSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3e0" stop-opacity="0"/><stop offset="1" stop-color="#ffe0b2" stop-opacity=".6"/></linearGradient>
+     <linearGradient id="vRock" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a1887f"/><stop offset=".55" stop-color="#6d4c41"/><stop offset="1" stop-color="#3e2723"/></linearGradient>
+     <linearGradient id="vSnow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#eceff1"/></linearGradient>
+     <radialGradient id="vGlow"><stop offset="0" stop-color="#ffab40" stop-opacity=".95"/><stop offset=".5" stop-color="#ff6d00" stop-opacity=".45"/><stop offset="1" stop-color="#ff6d00" stop-opacity="0"/></radialGradient>
+     <radialGradient id="vMagma" cx=".5" cy=".4"><stop offset="0" stop-color="#fff59d"/><stop offset=".45" stop-color="#ffab00"/><stop offset="1" stop-color="#e65100"/></radialGradient>
+     <linearGradient id="vFlow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd54f"/><stop offset=".5" stop-color="#ff6d00"/><stop offset="1" stop-color="#bf360c"/></linearGradient>
+    </defs>
+    <rect x="0" y="100" width="200" height="70" fill="url(#vSky)"/>
+    <circle class="glow" cx="100" cy="52" r="46" fill="url(#vGlow)"/>
+    <g class="ash"><circle cx="86" cy="22" r="16" fill="#5d5d5d"/><circle cx="106" cy="14" r="20" fill="#4a4a4a"/><circle cx="128" cy="24" r="14" fill="#616161"/><circle cx="72" cy="30" r="11" fill="#6d6d6d"/></g>
+    <circle class="puff s" cx="96" cy="46" r="9" fill="#eceff1" style="--sx:-10px"/><circle class="puff s" cx="104" cy="46" r="8" fill="#cfd8dc" style="--sx:14px"/><circle class="puff" cx="100" cy="44" r="10" fill="#b0bec5" style="--sx:4px"/>
+    <circle class="spark" cx="100" cy="50" r="1.4" fill="#fff59d" style="--dx:-50px;--dy:-70px;--t:0.9s;animation-delay:0s"/><circle class="spark" cx="100" cy="50" r="1.4" fill="#fff59d" style="--dx:54px;--dy:-64px;--t:1s;animation-delay:0.25s"/><circle class="spark" cx="100" cy="50" r="1.4" fill="#fff59d" style="--dx:-20px;--dy:-80px;--t:0.8s;animation-delay:0.5s"/><circle class="spark" cx="100" cy="50" r="1.4" fill="#fff59d" style="--dx:30px;--dy:-76px;--t:1.1s;animation-delay:0.7s"/><circle class="spark" cx="100" cy="50" r="1.4" fill="#fff59d" style="--dx:64px;--dy:-40px;--t:0.9s;animation-delay:0.4s"/><circle class="spark" cx="100" cy="50" r="1.4" fill="#fff59d" style="--dx:-60px;--dy:-44px;--t:1s;animation-delay:0.85s"/><circle class="blob" cx="100" cy="52" r="5" fill="#ff6d00" style="--dx:-34px;--dy:-46px;--t:1.4s;animation-delay:0s"/><circle class="blob" cx="100" cy="52" r="4" fill="#ffab00" style="--dx:26px;--dy:-52px;--t:1.2s;animation-delay:0.2s"/><circle class="blob" cx="100" cy="52" r="6" fill="#ff3d00" style="--dx:-12px;--dy:-60px;--t:1.5s;animation-delay:0.45s"/><circle class="blob" cx="100" cy="52" r="4" fill="#ffd54f" style="--dx:40px;--dy:-38px;--t:1.1s;animation-delay:0.7s"/><circle class="blob" cx="100" cy="52" r="5" fill="#ff6d00" style="--dx:8px;--dy:-64px;--t:1.6s;animation-delay:0.9s"/><circle class="blob" cx="100" cy="52" r="3" fill="#ffea00" style="--dx:-44px;--dy:-30px;--t:1.0s;animation-delay:0.3s"/><circle class="blob" cx="100" cy="52" r="4" fill="#ff9100" style="--dx:18px;--dy:-44px;--t:1.3s;animation-delay:1.1s"/><circle class="blob" cx="100" cy="52" r="3" fill="#ff3d00" style="--dx:-24px;--dy:-54px;--t:1.25s;animation-delay:0.6s"/>
+    <g class="mtn">
+     <path d="M4 158 C30 140 52 96 80 56 Q100 48 120 56 C148 96 170 140 196 158Z" fill="url(#vRock)"/>
+     <path d="M120 56 C148 96 170 140 196 158 L140 158 C132 120 126 86 112 58Z" fill="#000" opacity=".14"/>
+     <path d="M80 56 Q100 48 120 56 L114 66 Q106 60 100 64 Q92 60 86 66Z" fill="url(#vSnow)" opacity=".95"/>
+     <path d="M58 92 L64 100 M140 96 L134 106 M48 120 L56 124 M150 126 L144 132" stroke="#4e342e" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+     <ellipse cx="100" cy="55" rx="20" ry="5.5" fill="#2b1b17"/>
+     <ellipse class="cl" cx="100" cy="55" rx="17" ry="4" fill="url(#vMagma)"/>
+     <path class="crack" d="M92 60 L86 78 L90 92 L82 112 M108 60 L114 80 L110 96 L118 118 M100 64 L101 84" stroke="#ff9100" stroke-width="2.2" fill="none" stroke-linecap="round" style="filter:drop-shadow(0 0 3px #ff6d00)"/>
+     <path class="flow" d="M86 56 C78 74 70 92 60 110 C52 126 40 140 28 156" stroke="url(#vFlow)" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="18 10" style="filter:drop-shadow(0 0 4px #ff6d00)"/>
+     <path class="flow" d="M114 56 C122 76 132 96 140 112 C148 128 160 142 172 156" stroke="url(#vFlow)" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="16 10" style="filter:drop-shadow(0 0 4px #ff6d00)"/>
+     <path class="flow" d="M100 58 C101 80 98 104 102 130" stroke="url(#vFlow)" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-dasharray="12 9"/>
+    </g>
+    <path d="M0 158 H200 V170 H0Z" fill="#5d4037"/>
+    <g fill="#2e7d32"><path d="M14 158 l6 -16 l6 16z"/><path d="M24 158 l5 -12 l5 12z"/><path d="M168 158 l6 -18 l6 18z"/><path d="M180 158 l5 -12 l5 12z"/></g>
    </svg>
    <div class="vc" id="vCount">0 / 3</div>
+   <div class="vdots"><i></i><i></i><i></i></div>
    <div id="vGreen"><i></i></div>
    <div id="vInfo">Mikrofon starten, dann wird gezählt.</div>
   </div>
@@ -274,6 +305,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 
    <button id="aGo" class="go" style="background:#2e7d4f;color:#fff;height:40px;border-radius:9px">Mikrofon starten</button>
    <label>Empfindlichkeit<input type="range" id="aSens" min="1" max="100" value="50"></label>
    <div id="alev"><i></i><b></b><b></b></div>
+   <label class="vrow"><input type="checkbox" id="vOnSw" checked> Vulkan anzeigen</label>
    <button id="vPause" title="Zählen anhalten, z. B. in der Pause">Pause: darf laut sein</button>
    <div class="vrow"><button id="vMinus" aria-label="Stufe weniger">−1</button><button id="vPlus" aria-label="Stufe mehr">+1</button><button id="vReset">Zurücksetzen</button></div>
    <div class="vrow">Rot <input type="number" id="vRed" min="1" max="30" value="3"> s → +1</div>
@@ -1167,9 +1199,9 @@ const _tpS=togglePanel;togglePanel=function(id,force){
   wb.innerHTML=widths[wi].innerHTML;};
 }
 /* ===== Vulkan zur Lautstärke-Ampel ===== */
-const VMAX=3;let vLevel=0,vRedAcc=0,vRedGap=0,vLock=false,vGreenAcc=0,vPaused=false,vLast=0;
+const VMAX=3;let vOn=true,vLevel=0,vRedAcc=0,vRedGap=0,vLock=false,vGreenAcc=0,vPaused=false,vLast=0;
 function vShow(){
- $('vLava').setAttribute('transform',`scale(1 ${vLevel/VMAX})`);
+ document.querySelectorAll('.vdots i').forEach((d,i)=>d.classList.toggle('on',i<vLevel));
  $('vWrap').className='vol lv'+vLevel;
  $('vCount').textContent=vLevel>=VMAX?'Ausbruch! 3 / 3':`${vLevel} / ${VMAX}`;
 }
@@ -1178,6 +1210,7 @@ function vSet(n,snd){const old=vLevel;vLevel=Math.max(0,Math.min(VMAX,n));vShow(
 function vTick(now,raw){
  const dt=vLast?Math.min(200,now-vLast):0;vLast=now;
  const redMs=Math.max(1,+$('vRed').value||3)*1000,grnMs=Math.max(1,+$('vGrn').value||5)*60000;
+ if(!vOn)return;
  if(vPaused){$('vInfo').textContent='Pause: Es wird nicht gezählt.';return}
  // Rot: zählt, wenn der Pegel insgesamt so lange im roten Bereich ist (kurze Lücken < 0,7 s erlaubt)
  if(raw==='r'){vRedAcc+=dt;vRedGap=0}else{vRedGap+=dt;if(vRedGap>700){vRedAcc=0;if(aState!=='r')vLock=false}}
@@ -1193,6 +1226,12 @@ $('vPause').onclick=()=>{vPaused=!vPaused;$('vPause').classList.toggle('on',vPau
  document.querySelector('.amp').classList.toggle('ampPause',vPaused);vRedAcc=0;vLock=false;if(!vPaused)vLast=0};
 $('vPlus').onclick=()=>vSet(vLevel+1,true);$('vMinus').onclick=()=>{vSet(vLevel-1);vGreenAcc=0};
 $('vReset').onclick=()=>{vSet(0);vGreenAcc=0;vRedAcc=0};
+function vSetOn(on){vOn=on;$('vOnSw').checked=on;$('pAmp').classList.toggle('vhide',!on);
+ ['vPause','vMinus','vPlus','vReset','vRed','vGrn','vSnd'].forEach(id=>{const el=$(id).closest('.vrow')||$(id);el.style.display=on?'':'none'});
+ const w=$('pAmp');if(w.classList.contains('open')||w.style.width){w.style.width=(on?680:380)+'px'}
+ try{localStorage.setItem('tafel-vulkan',on?'1':'0')}catch(_){}}
+$('vOnSw').onchange=e=>vSetOn(e.target.checked);
+try{if(localStorage.getItem('tafel-vulkan')==='0')vSetOn(false)}catch(_){}
 vShow();
 /* ===== Aufgeräumte Leiste ===== */
 {
