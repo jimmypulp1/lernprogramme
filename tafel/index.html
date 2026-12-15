@@ -74,6 +74,30 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 
   <div class="row"><button class="go" id="tGo">Start</button><button id="tReset">Zurück</button><button id="tSound" aria-pressed="true">Gong an</button></div>
  </div>
 </div>
+<style>
+#rDisp{font-size:min(34cqw,40cqh)}
+#pRand label{font-size:14px;display:flex;align-items:center;gap:6px}
+#pRand input[type=number]{width:72px;height:40px;font-size:18px;border-radius:8px;border:1px solid #cbb89a;text-align:center}
+#pRand input[type=checkbox]{width:22px;height:22px;accent-color:#2e7d4f}
+#rInfo{font-size:13px;color:#6b5a45;max-width:95%;overflow-wrap:anywhere}
+#place{position:absolute;display:none;z-index:20;outline:2px dashed #ffd23f;cursor:move;touch-action:none}
+#place img{width:100%;height:100%;display:block;pointer-events:none;user-select:none}
+#place .hd{position:absolute;right:-14px;bottom:-14px;width:30px;height:30px;border-radius:50%;background:#ffd23f;border:3px solid #fff;cursor:nwse-resize}
+#place .pt{position:absolute;left:0;top:-52px;display:flex;gap:6px}
+#place .pt button{height:42px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+#toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(20,20,20,.85);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:30;max-width:90%;text-align:center}
+</style>
+<div class="pan" id="pRand" style="left:24px;top:220px;width:300px;height:300px">
+ <header><span>Zufallszahl</span><button data-close aria-label="Schließen">×</button></header>
+ <div class="pb">
+  <div class="big" id="rDisp">?</div>
+  <div class="row" style="align-items:center"><label>1 bis <input type="number" id="rMax" min="2" max="999" value="30"></label><button class="go" id="rGo">Ziehen</button></div>
+  <label><input type="checkbox" id="rNoRep" checked> ohne Wiederholung</label>
+  <div id="rInfo"></div>
+ </div>
+</div>
+<div id="place"><img alt="Eingefügtes Bild"><div class="hd" aria-hidden="true"></div><div class="pt"><button id="pOk" class="on">✓ Einfügen</button><button id="pNo">Abbrechen</button></div></div>
+<div id="toast"></div>
 <div class="pan" id="pAmp" style="left:24px;top:220px;width:360px;height:300px">
  <header><span>Lautstärke-Ampel</span><button data-close aria-label="Schließen">×</button></header>
  <div class="pb" id="aBody">
@@ -132,7 +156,13 @@ select{font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;height:44px;b
   <div class="grp" id="gextra">
     <button data-p="pClock" title="Uhr" aria-label="Uhr"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
     <button data-p="pTimer" title="Timer" aria-label="Timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4M12 2v3"/></svg></button>
+    <button data-p="pRand" title="Zufallszahl" aria-label="Zufallszahl"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></svg></button>
     <button data-p="pAmp" title="Lautstärke-Ampel" aria-label="Lautstärke-Ampel"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="20" rx="3"/><circle cx="12" cy="7" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="17" r="1.5"/></svg></button>
+  </div>
+  <div class="grp">
+    <button id="imgBtn" title="Bild einfügen (auch Strg+V oder hineinziehen)" aria-label="Bild einfügen"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg></button>
+    <button id="saveBtn" title="Seite als Bild speichern" aria-label="Seite als Bild speichern"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg></button>
+    <input type="file" id="imgFile" accept="image/*" hidden>
   </div>
   <div class="grp">
     <button id="penonly" title="Nur Stift: Finger und Handballen zeichnen nicht" aria-label="Nur Stift" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 21l3-1L19 7l-2-2L4 18z"/><path d="m15 5 2 2"/></svg>Nur Stift</button>
@@ -225,13 +255,18 @@ $('bgsel').addEventListener('change',e=>{
 });
 
 /* Zeichnen */
+const imgs=new Map();
+function imgCache(src){let im=imgs.get(src);if(!im){im=new Image();im.onload=()=>redraw();im.src=src;imgs.set(src,im)}return im}
 function drawItem(g,it){
  g.save();
  g.lineCap='round';g.lineJoin='round';g.strokeStyle=it.c;g.fillStyle=it.c;g.lineWidth=it.w;
  if(it.t==='eraser'){g.globalCompositeOperation='destination-out';g.strokeStyle='#000'}
  if(it.t==='marker'){g.globalAlpha=.35;g.lineCap='butt'}
  const p=it.p;
- if(it.t==='pen'&&it.pr&&p.length>1){
+ if(it.t==='img'){
+  const im=imgCache(it.src);
+  if(im.complete&&im.naturalWidth)g.drawImage(im,it.x,it.y,it.w,it.h);
+ }else if(it.t==='pen'&&it.pr&&p.length>1){
   // druckempfindlich: Segment für Segment mit eigener Breite
   const wd=q=>it.w*(.35+1.3*(q[2]??.5));
   const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
@@ -330,7 +365,7 @@ $('undo').onclick=undo;$('redo').onclick=redoF;
 $('clear').onclick=()=>{if(pages[pi].items.length)$('confirm').style.display='flex'};
 $('cno').onclick=()=>$('confirm').style.display='none';
 $('cyes').onclick=()=>{const p=pages[pi];p.redo=[...p.items].reverse();p.items=[];$('confirm').style.display='none';redraw();syncUI()};
-function go(i){commitText();pi=Math.max(0,Math.min(pages.length-1,i));redraw();syncUI()}
+function go(i){commitText();if(pl)endPlace(false);pi=Math.max(0,Math.min(pages.length-1,i));redraw();syncUI()}
 $('prev').onclick=()=>go(pi-1);$('next').onclick=()=>go(pi+1);
 $('add').onclick=()=>{commitText();pages.splice(pi+1,0,{items:[],redo:[]});go(pi+1)};
 
@@ -339,7 +374,7 @@ $('full').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen
 $('hidebar').onclick=()=>{$('bar').classList.toggle('hide');$('hidebar').style.transform=$('bar').classList.contains('hide')?'rotate(180deg)':''};
 
 document.addEventListener('keydown',e=>{
- if(e.target===txt)return;
+ if(e.target===txt||e.target.matches('input'))return;
  const k=e.key.toLowerCase();
  if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?redoF():undo();return}
  if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();redoF();return}
@@ -469,6 +504,90 @@ function stopMic(){
 $('aGo').onclick=()=>mic?stopMic():startMic();
 $('aSens').addEventListener('input',()=>{if(!mic){const [ty,tr]=thresholds();const bs=document.querySelectorAll('#alev b');bs[0].style.left=ty+'%';bs[1].style.left=tr+'%'}});
 $('aSens').dispatchEvent(new Event('input'));
+
+/* ===== Zufallszahl ===== */
+let rPool=[],rMaxUsed=0,rDrawn=[];
+function rReset(){const m=Math.max(2,Math.min(999,parseInt($('rMax').value)||30));$('rMax').value=m;rMaxUsed=m;rPool=Array.from({length:m},(_,i)=>i+1);rDrawn=[];$('rInfo').textContent=''}
+$('rMax').addEventListener('change',rReset);
+$('rNoRep').addEventListener('change',rReset);
+$('rGo').onclick=()=>{
+ const m=parseInt($('rMax').value)||30;if(m!==rMaxUsed||!rPool.length&&!$('rNoRep').checked)rReset();
+ const noRep=$('rNoRep').checked;
+ if(noRep&&!rPool.length){$('rDisp').textContent='–';$('rInfo').textContent='Alle Zahlen gezogen. „Ziehen“ beginnt von vorn.';rReset();return}
+ const k=Math.floor(Math.random()*(noRep?rPool.length:rMaxUsed));
+ const n=noRep?rPool.splice(k,1)[0]:k+1;
+ $('rGo').disabled=true;let i=0;
+ const spin=setInterval(()=>{$('rDisp').textContent=1+Math.floor(Math.random()*rMaxUsed);
+  if(++i>=12){clearInterval(spin);$('rDisp').textContent=n;$('rGo').disabled=false;
+   if(noRep){rDrawn.push(n);$('rInfo').textContent='Gezogen: '+rDrawn.join(', ')+` (noch ${rPool.length})`}}},55);
+};
+rReset();
+
+/* ===== Hinweis ===== */
+let toastT=0;
+function toast(m){$('toast').textContent=m;$('toast').style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>$('toast').style.display='none',3500)}
+
+/* ===== Bild einfügen ===== */
+const place=$('place');let pl=null;
+function loadImageFile(f){
+ if(!f||!f.type.startsWith('image/'))return;
+ const url=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{
+  const M=1800,sc=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight));
+  const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  const src=c.toDataURL(f.type==='image/png'?'image/png':'image/jpeg',.88);
+  const fit=Math.min(W*.6/c.width,H*.6/c.height,1);
+  const w=c.width*fit,h=c.height*fit;
+  startPlace({src,x:(W-w)/2,y:(H-h)/2,w,h,ar:c.width/c.height});
+ };
+ im.onerror=()=>{URL.revokeObjectURL(url);toast('Dieses Bild konnte nicht geöffnet werden.')};
+ im.src=url;
+}
+function startPlace(o){commitText();pl=o;place.querySelector('img').src=o.src;place.style.display='block';posPlace()}
+function posPlace(){Object.assign(place.style,{left:pl.x+'px',top:pl.y+'px',width:pl.w+'px',height:pl.h+'px'})}
+function endPlace(ok){
+ if(ok&&pl){imgCache(pl.src);push({t:'img',src:pl.src,x:pl.x,y:pl.y,w:pl.w,h:pl.h,p:[]});redraw()}
+ pl=null;place.style.display='none';
+}
+place.addEventListener('pointerdown',e=>{
+ if(e.target.closest('button'))return;
+ e.preventDefault();
+ const rs=e.target.classList.contains('hd'),sx=e.clientX,sy=e.clientY,o={...pl};
+ try{place.setPointerCapture(e.pointerId)}catch(_){}
+ const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;
+  if(rs){const w=Math.max(40,o.w+Math.max(dx,dy*o.ar));pl.w=w;pl.h=w/o.ar}else{pl.x=o.x+dx;pl.y=o.y+dy}posPlace()};
+ const up=()=>{place.removeEventListener('pointermove',mv);place.removeEventListener('pointerup',up)};
+ place.addEventListener('pointermove',mv);place.addEventListener('pointerup',up);
+});
+$('pOk').onclick=()=>endPlace(true);$('pNo').onclick=()=>endPlace(false);
+$('imgBtn').onclick=()=>$('imgFile').click();
+$('imgFile').onchange=e=>{loadImageFile(e.target.files[0]);e.target.value=''};
+document.addEventListener('paste',e=>{if(e.target===txt)return;const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it){e.preventDefault();loadImageFile(it.getAsFile())}});
+board.addEventListener('dragover',e=>e.preventDefault());
+board.addEventListener('drop',e=>{e.preventDefault();loadImageFile(e.dataTransfer.files[0])});
+
+/* ===== Seite als Bild speichern ===== */
+$('saveBtn').onclick=()=>{
+ commitText();
+ const c=document.createElement('canvas');c.width=bg.width;c.height=bg.height;
+ const g=c.getContext('2d');g.drawImage(bg,0,0);g.drawImage(ink,0,0);
+ const d=new Date(),dd=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+ const name=`Tafel_${dd}_Seite${pi+1}.png`;
+ const bin=atob(c.toDataURL('image/png').split(',')[1]),arr=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+ const blob=new Blob([arr],{type:'image/png'});
+ const file=new File([blob],name,{type:'image/png'});
+ const touch=matchMedia('(pointer:coarse)').matches;
+ if(touch&&navigator.canShare&&navigator.canShare({files:[file]})){
+  navigator.share({files:[file]}).catch(err=>{if(err.name!=='AbortError')download(blob,name)});
+ }else download(blob,name);
+};
+function download(blob,name){
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Gespeichert als '+name+' (falls nichts passiert: in der Claude-Vorschau sind Downloads gesperrt, dann den GitHub-Link nutzen).')}
+ catch(_){toast('Speichern nicht möglich. Bitte die Tafel über den GitHub-Link öffnen.')}
+}
 
 syncUI();resize();
 document.fonts&&document.fonts.ready.then(redraw);
