@@ -27,6 +27,65 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 
   <canvas id="ink"></canvas>
   <textarea id="txt" spellcheck="false"></textarea>
   <div id="pageinfo">Seite 1 / 1</div>
+
+<style>
+.pan{position:absolute;display:none;flex-direction:column;background:#fdf8ef;color:#2a1a0c;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.45);resize:both;overflow:hidden;min-width:180px;min-height:140px;z-index:5;touch-action:none}
+.pan.open{display:flex}
+.pan header{display:flex;align-items:center;gap:6px;background:#e9dcc6;padding:4px 4px 4px 12px;cursor:move;font:700 14px system-ui,sans-serif;user-select:none}
+.pan header span{flex:1}
+.pan header button{min-width:36px;height:36px;background:transparent;font-size:20px}
+.pb{flex:1;min-height:0;overflow:hidden;container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;padding:8px;text-align:center}
+.big{font:700 min(26cqw,48cqh) system-ui,sans-serif;font-variant-numeric:tabular-nums;line-height:1}
+.sub{font-size:min(7cqw,11cqh)}
+.row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.row button{min-width:44px;height:40px;background:#efe3cf;font-size:14px}
+.row button.go{background:#2e7d4f;color:#fff}
+.row button.go.p{background:#c77c00}
+#tDisp{font-size:min(24cqw,26cqh)}
+#tbar{width:90%;height:8px;background:#e5d8c2;border-radius:4px;overflow:hidden}
+#tbar i{display:block;height:100%;width:100%;background:#2e7d4f;transition:width .3s linear}
+#pTimer.done{animation:blink .5s 8 alternate}
+@keyframes blink{to{background:#ffd23f}}
+.amp{display:flex;flex-direction:column;gap:3cqh;background:#222;padding:3cqh 3cqh;border-radius:3cqh}
+.amp i{width:min(22cqh,30cqw);height:min(22cqh,30cqw);border-radius:50%;background:#444;transition:background .2s,box-shadow .2s}
+.amp i.r.on{background:#ff3b30;box-shadow:0 0 30px #ff3b30}
+.amp i.y.on{background:#ffcc00;box-shadow:0 0 30px #ffcc00}
+.amp i.g.on{background:#34c759;box-shadow:0 0 30px #34c759}
+#aBody{flex-direction:row;gap:5cqw}
+.actl{display:flex;flex-direction:column;gap:8px;align-items:stretch;font-size:13px;max-width:55%}
+.actl input{width:100%;accent-color:#2e7d4f;height:28px}
+#alev{height:8px;background:#e5d8c2;border-radius:4px;overflow:hidden;position:relative}
+#alev i{display:block;height:100%;width:0;background:#2e7d4f}
+#alev b{position:absolute;top:0;bottom:0;width:2px;background:#c77c00}
+#alev b+b{background:#d62828}
+#amsg{font-size:12px;color:#8a3b00}
+</style>
+<div class="pan" id="pClock" style="left:24px;top:24px;width:280px;height:170px">
+ <header><span>Uhr</span><button data-close aria-label="Schließen">×</button></header>
+ <div class="pb"><div class="big" id="cTime">--:--</div><div class="sub" id="cDate"></div></div>
+</div>
+<div class="pan" id="pTimer" style="left:320px;top:24px;width:360px;height:330px">
+ <header><span>Timer</span><button data-close aria-label="Schließen">×</button></header>
+ <div class="pb">
+  <div class="big" id="tDisp">05:00</div>
+  <div id="tbar"><i></i></div>
+  <div class="row"><button data-tadd="-60">−1</button><button data-tadd="-10">−10 s</button><button data-tadd="10">+10 s</button><button data-tadd="60">+1</button></div>
+  <div class="row"><button data-tset="60">1′</button><button data-tset="180">3′</button><button data-tset="300">5′</button><button data-tset="600">10′</button><button data-tset="900">15′</button><button data-tset="1200">20′</button></div>
+  <div class="row"><button class="go" id="tGo">Start</button><button id="tReset">Zurück</button><button id="tSound" aria-pressed="true">Gong an</button></div>
+ </div>
+</div>
+<div class="pan" id="pAmp" style="left:24px;top:220px;width:360px;height:300px">
+ <header><span>Lautstärke-Ampel</span><button data-close aria-label="Schließen">×</button></header>
+ <div class="pb" id="aBody">
+  <div class="amp"><i class="r"></i><i class="y"></i><i class="g on"></i></div>
+  <div class="actl">
+   <button id="aGo" class="go" style="background:#2e7d4f;color:#fff;height:40px;border-radius:9px">Mikrofon starten</button>
+   <label>Empfindlichkeit<input type="range" id="aSens" min="1" max="100" value="50"></label>
+   <div id="alev"><i></i><b></b><b></b></div>
+   <div id="amsg">Der Ton wird nur im Browser ausgewertet, nicht aufgenommen oder verschickt.</div>
+  </div>
+ </div>
+</div>
 </div>
 
 <style>
@@ -69,6 +128,11 @@ select{font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;height:44px;b
     <button id="prev" title="Vorherige Seite" aria-label="Vorherige Seite"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
     <button id="add" title="Neue Seite" aria-label="Neue Seite"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <button id="next" title="Nächste Seite" aria-label="Nächste Seite"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+  </div>
+  <div class="grp" id="gextra">
+    <button data-p="pClock" title="Uhr" aria-label="Uhr"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+    <button data-p="pTimer" title="Timer" aria-label="Timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4M12 2v3"/></svg></button>
+    <button data-p="pAmp" title="Lautstärke-Ampel" aria-label="Lautstärke-Ampel"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="20" rx="3"/><circle cx="12" cy="7" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="17" r="1.5"/></svg></button>
   </div>
   <div class="grp">
     <button id="penonly" title="Nur Stift: Finger und Handballen zeichnen nicht" aria-label="Nur Stift" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 21l3-1L19 7l-2-2L4 18z"/><path d="m15 5 2 2"/></svg>Nur Stift</button>
@@ -283,6 +347,128 @@ document.addEventListener('keydown',e=>{
  if(map[k]&&!e.ctrlKey&&!e.metaKey){tool=map[k];syncUI()}
  if(k==='arrowright')go(pi+1);if(k==='arrowleft')go(pi-1);
 });
+
+/* ===== Fenster: öffnen, schließen, verschieben ===== */
+const panels=[...document.querySelectorAll('.pan')];
+function togglePanel(id,force){
+ const el=$(id),on=force??!el.classList.contains('open');
+ el.classList.toggle('open',on);
+ document.querySelector(`[data-p="${id}"]`).classList.toggle('on',on);
+ if(on&&!el.dataset.placed&&id==='pAmp'){el.dataset.placed=1;el.style.left=(board.clientWidth-el.offsetWidth-24)+'px';el.style.top='24px'}
+ if(on){keepInside(el);el.style.zIndex=++zTop}
+ if(id==='pAmp'&&!on)stopMic();
+}
+let zTop=5;
+function keepInside(el){
+ const mx=board.clientWidth-60,my=board.clientHeight-50;
+ el.style.left=Math.max(0,Math.min(parseFloat(el.style.left)||0,mx))+'px';
+ el.style.top=Math.max(0,Math.min(parseFloat(el.style.top)||0,my))+'px';
+}
+$('gextra').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)togglePanel(b.dataset.p)});
+panels.forEach(el=>{
+ el.querySelector('[data-close]').onclick=()=>togglePanel(el.id,false);
+ el.addEventListener('pointerdown',()=>{el.style.zIndex=++zTop});
+ const h=el.querySelector('header');
+ h.addEventListener('pointerdown',e=>{
+  if(e.target.closest('button'))return;
+  const sx=e.clientX,sy=e.clientY,ox=el.offsetLeft,oy=el.offsetTop;
+  try{h.setPointerCapture(e.pointerId)}catch(_){}
+  const mv=ev=>{el.style.left=(ox+ev.clientX-sx)+'px';el.style.top=(oy+ev.clientY-sy)+'px'};
+  const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);keepInside(el)};
+  h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);
+ });
+});
+
+/* ===== Uhr ===== */
+const fmtT=new Intl.DateTimeFormat('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const fmtD=new Intl.DateTimeFormat('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function tickClock(){const d=new Date();$('cTime').textContent=fmtT.format(d);$('cDate').textContent=fmtD.format(d)}
+tickClock();setInterval(tickClock,1000);
+
+/* ===== Timer ===== */
+let tTotal=300,tLeft=300,tEnd=0,tRun=false,tSound=true,actx=null;
+const audio=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(_){}return actx};
+function gong(){
+ const a=audio();if(!a||!tSound)return;
+ [0,0.9,1.8].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=t?660:880;
+  g.gain.setValueAtTime(0.0001,a.currentTime+t);g.gain.exponentialRampToValueAtTime(0.5,a.currentTime+t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+t+0.85);
+  o.connect(g).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+0.9)});
+}
+function showTimer(){
+ const s=Math.max(0,Math.ceil(tLeft));
+ $('tDisp').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+ document.querySelector('#tbar i').style.width=(tTotal?100*tLeft/tTotal:0)+'%';
+ document.querySelector('#tbar i').style.background=tLeft<=10&&tRun?'#d62828':tLeft<=60&&tRun?'#c77c00':'#2e7d4f';
+ $('tGo').textContent=tRun?'Pause':(tLeft<tTotal&&tLeft>0?'Weiter':'Start');
+ $('tGo').classList.toggle('p',tRun);
+}
+function tStep(){
+ if(!tRun)return;
+ tLeft=(tEnd-Date.now())/1000;
+ if(tLeft<=0){tLeft=0;tRun=false;gong();$('pTimer').classList.remove('done');void $('pTimer').offsetWidth;$('pTimer').classList.add('done')}
+ showTimer();
+}
+setInterval(tStep,200);
+$('tGo').onclick=()=>{
+ audio();$('pTimer').classList.remove('done');
+ if(tRun){tRun=false;tLeft=(tEnd-Date.now())/1000}
+ else{if(tLeft<=0)tLeft=tTotal;if(tLeft<=0)return;tRun=true;tEnd=Date.now()+tLeft*1000}
+ showTimer();
+};
+$('tReset').onclick=()=>{tRun=false;tLeft=tTotal;$('pTimer').classList.remove('done');showTimer()};
+$('tSound').onclick=()=>{tSound=!tSound;$('tSound').textContent=tSound?'Gong an':'Gong aus';$('tSound').setAttribute('aria-pressed',tSound)};
+$('pTimer').addEventListener('click',e=>{
+ const b=e.target.closest('[data-tset],[data-tadd]');if(!b)return;
+ if(tRun)tLeft=(tEnd-Date.now())/1000;
+ if(b.dataset.tset){tTotal=tLeft=+b.dataset.tset}
+ else{tLeft=Math.max(0,Math.min(5999,tLeft+ +b.dataset.tadd));if(!tRun)tTotal=tLeft;else tTotal=Math.max(tTotal,tLeft)}
+ if(tRun)tEnd=Date.now()+tLeft*1000;
+ $('pTimer').classList.remove('done');showTimer();
+});
+showTimer();
+
+/* ===== Lautstärke-Ampel ===== */
+let mic=null,an=null,abuf=null,aLevel=0,aState='g',aHold=0,aRaf=0;
+const lamps={r:document.querySelector('.amp .r'),y:document.querySelector('.amp .y'),g:document.querySelector('.amp .g')};
+function thresholds(){const s=+$('aSens').value/100;const y=62-s*45;return[y,y+16]} // Pegel 0–100
+function setLamp(k){aState=k;for(const c in lamps)lamps[c].classList.toggle('on',c===k)}
+function ampLoop(){
+ an.getFloatTimeDomainData(abuf);
+ let sum=0;for(let i=0;i<abuf.length;i++)sum+=abuf[i]*abuf[i];
+ const db=20*Math.log10(Math.sqrt(sum/abuf.length)+1e-8); // ca. −100 … 0
+ const lv=Math.max(0,Math.min(100,(db+70)*100/60));
+ aLevel=aLevel*.85+lv*.15;
+ const [ty,tr]=thresholds();
+ document.querySelector('#alev i').style.width=aLevel+'%';
+ const bs=document.querySelectorAll('#alev b');bs[0].style.left=ty+'%';bs[1].style.left=tr+'%';
+ const now=performance.now();
+ const want=aLevel>=tr?'r':aLevel>=ty?'y':'g';
+ const rank={g:0,y:1,r:2};
+ if(rank[want]>=rank[aState]){if(want!==aState)setLamp(want);aHold=now+(want==='r'?2500:1200)}
+ else if(now>aHold)setLamp(want);
+ aRaf=requestAnimationFrame(ampLoop);
+}
+async function startMic(){
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomedia');
+  mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const a=audio();const src=a.createMediaStreamSource(mic);
+  an=a.createAnalyser();an.fftSize=2048;abuf=new Float32Array(an.fftSize);src.connect(an);
+  $('aGo').textContent='Mikrofon stoppen';$('aGo').style.background='#8a3b00';
+  $('amsg').textContent='Läuft. Der Ton wird nur im Browser ausgewertet, nicht aufgenommen oder verschickt.';
+  ampLoop();
+ }catch(err){
+  $('amsg').textContent='Kein Zugriff aufs Mikrofon. Bitte im Browser erlauben. In der Vorschau in Claude ist das Mikrofon gesperrt: dann den GitHub-Link öffnen.';
+ }
+}
+function stopMic(){
+ cancelAnimationFrame(aRaf);if(mic)mic.getTracks().forEach(t=>t.stop());mic=null;
+ $('aGo').textContent='Mikrofon starten';$('aGo').style.background='#2e7d4f';
+ document.querySelector('#alev i').style.width='0';setLamp('g');
+}
+$('aGo').onclick=()=>mic?stopMic():startMic();
+$('aSens').addEventListener('input',()=>{if(!mic){const [ty,tr]=thresholds();const bs=document.querySelectorAll('#alev b');bs[0].style.left=ty+'%';bs[1].style.left=tr+'%'}});
+$('aSens').dispatchEvent(new Event('input'));
 
 syncUI();resize();
 document.fonts&&document.fonts.ready.then(redraw);
