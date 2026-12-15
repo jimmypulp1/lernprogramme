@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Digitale Tafel</title>
 <meta name="claude:search" content="Eine digitale Tafel für den Unterricht im Browser. Man schreibt und zeichnet mit Stift, Kreidefarben, Formen, Text und Radierer auf grüner Tafel, weißem Whiteboard, Karo- oder Linienpapier, blättert durch mehrere Seiten und kann alles rückgängig machen. Sieht aus wie eine Schultafel mit Holzleiste, ähnlich einem interaktiven Whiteboard oder Smartboard.">
 <style>
@@ -186,12 +187,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 
 <style>
 /* Haftnotizen */
 #notes{position:absolute;inset:0;pointer-events:none;z-index:3}
-.note{position:absolute;pointer-events:auto;width:200px;min-height:150px;background:var(--nc,#fff59d);box-shadow:0 6px 16px rgba(0,0,0,.35);border-radius:3px;display:flex;flex-direction:column;resize:both;overflow:hidden;touch-action:none}
+.note{position:absolute;pointer-events:auto;width:200px;min-height:56px;height:150px;background:var(--nc,#fff59d);box-shadow:0 6px 16px rgba(0,0,0,.35);border-radius:3px;display:flex;flex-direction:column;resize:both;overflow:hidden;touch-action:none}
 .note .nh{height:30px;flex:none;display:flex;align-items:center;gap:4px;padding:0 4px;background:rgba(0,0,0,.07);cursor:move}
 .note .nh i{width:18px;height:18px;border-radius:50%;border:2px solid rgba(0,0,0,.25);cursor:pointer;flex:none}
 .note .nh span{flex:1}
 .note .nh button{min-width:28px;height:28px;background:transparent;font-size:18px;padding:0}
-.note .nt{flex:1;padding:8px 10px;font:22px/1.2 'Segoe Print','Bradley Hand','Comic Sans MS',cursive;color:#222;outline:0;overflow:auto;touch-action:auto;-webkit-user-select:text;user-select:text}
+.note .nt{white-space:pre-wrap;flex:1;padding:8px 10px;font:22px/1.2 'Segoe Print','Bradley Hand','Comic Sans MS',cursive;color:#222;outline:0;overflow:auto;touch-action:auto;-webkit-user-select:text;user-select:text}
 .note .nt:empty::before{content:"Text …";opacity:.4}
 /* Gruppen */
 #pGrp .pb{align-items:stretch;justify-content:flex-start;gap:8px;text-align:left;overflow:auto}
@@ -1005,7 +1006,7 @@ function dragEl(handle,el,onMove,onEnd){
 /* --- Haftnotizen (pro Seite) --- */
 let nz=1;
 const NCOL=['#fff59d','#ffcc80','#f8bbd0','#b3e5fc','#c5e1a5'];
-function addNote(){
+function addNote(o){
  const pg=pages[pi];pg.notes=pg.notes||[];
  const n=document.createElement('div');n.className='note';
  const k=pg.notes.length%5;n.style.setProperty('--nc',NCOL[k]);
@@ -1016,6 +1017,8 @@ function addNote(){
  n.querySelectorAll('.nh i').forEach(i=>i.onclick=()=>n.style.setProperty('--nc',i.style.background));
  n.querySelector('.nh button').onclick=()=>{n.remove();pg.notes=pg.notes.filter(x=>x!==n)};
  n.addEventListener('pointerdown',()=>{n.style.zIndex=++nz});
+ if(o){if(o.x!=null)n.style.left=o.x+'px';if(o.y!=null)n.style.top=o.y+'px';if(o.w)n.style.width=o.w+'px';if(o.h)n.style.height=o.h+'px';
+  if(o.col)n.style.setProperty('--nc',o.col);n.querySelector('.nt').textContent=o.text||'';return n}
  setTimeout(()=>n.querySelector('.nt').focus(),0);
 }
 $('noteBtn').onclick=()=>{addNote();closeMore()};
@@ -1094,7 +1097,7 @@ function snapProj(sn,q){const [A,B]=[sn.A,sn.B],dx=B[0]-A[0],dy=B[1]-A[1],t=Math
 
 /* --- Reaktionsgleichung --- */
 const EQS=['H2 + O2 -> H2O','Na + Cl2 -> NaCl','Mg + O2 -> MgO','Fe + O2 -> Fe2O3','Al + O2 -> Al2O3','N2 + H2 -> NH3','CH4 + O2 -> CO2 + H2O','C3H8 + O2 -> CO2 + H2O','C2H5OH + O2 -> CO2 + H2O','Mg + HCl -> MgCl2 + H2','Fe2O3 + C -> Fe + CO2','NaOH + H2SO4 -> Na2SO4 + H2O','Ca(OH)2 + HCl -> CaCl2 + H2O','C6H12O6 + O2 -> CO2 + H2O','KMnO4 + HCl -> KCl + MnCl2 + Cl2 + H2O'];
-$('eqSel').innerHTML=EQS.map((q,i)=>`<option value="${i}">${q.replace(/(\d+)/g,m=>m.split('').map(d=>'₀₁₂₃₄₅₆₇₈₉'[d]).join('')).replace('->','→')}</option>`).join('');
+const eqOpts=()=>$('eqSel').innerHTML=EQS.map((q,i)=>`<option value="${i}">${q.replace(/(\d+)/g,m=>m.split('').map(d=>'₀₁₂₃₄₅₆₇₈₉'[d]).join('')).replace('->','→')}</option>`).join('');
 function parseF(f){let i=0;const rd=()=>{const o={};while(i<f.length&&f[i]!==')'){let part;if(f[i]==='('){i++;part=rd();i++}else{const m=/^[A-Z][a-z]?/.exec(f.slice(i));if(!m)throw new Error('Formel');part={[m[0]]:1};i+=m[0].length}
   const n=/^\d+/.exec(f.slice(i));const k=n?+n[0]:1;if(n)i+=n[0].length;for(const e in part)o[e]=(o[e]||0)+part[e]*k}return o};const r=rd();if(i!==f.length)throw new Error('Formel');return r}
 let EQ=null;
@@ -1191,6 +1194,61 @@ const _sN=syncUI;syncUI=function(){_sN();showNotes()};
 
 syncUI();resize();
 document.fonts&&document.fonts.ready.then(redraw);
+
+/* ===== Stunden-Dateien laden: tafel/?s=klasse/stunde ===== */
+(async()=>{
+ const q=new URLSearchParams(location.search).get('s');if(!q)return;
+ if(!/^[a-z0-9-]+\/[a-z0-9-]+$/.test(q)){toast('Ungültiger Stunden-Name in der Adresse.');return}
+ const kl=q.split('/')[0],base=`../stunden/${q}/`;
+ const getJ=async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);return r.json()};
+ let K={},S;
+ try{K=await getJ(`../stunden/${kl}/klasse.json`)}catch(_){}
+ try{S=await getJ(base+'stunde.json')}catch(_){toast('Diese Stunde wurde nicht gefunden.');return}
+ // Hintergrund
+ const bgv=S.hintergrund||K.hintergrund;
+ if(bgv&&[...$('bgsel').options].some(o=>o.value===bgv)){$('bgsel').value=bgv;$('bgsel').dispatchEvent(new Event('change'))}
+ // Hilfsfunktionen
+ const sc=Math.max(.6,Math.min(1.6,W/1250)),X=v=>(+v||0)/100*W,Y=v=>(+v||0)/100*H;
+ const SIZE={klein:26,mittel:36,gross:52,riesig:72};
+ const col=n=>{const d=isDark(),P=COLORS[d?'dark':'light'],m=d?{weiss:0,schwarz:0,gelb:1,rot:2,blau:3,gruen:4,orange:5,lila:3}:{schwarz:0,weiss:0,blau:1,rot:2,gruen:3,lila:4,orange:5,gelb:5};return P[m[n]??0]};
+ const NC={gelb:'#fff59d',orange:'#ffcc80',rosa:'#f8bbd0',blau:'#b3e5fc',gruen:'#c5e1a5'};
+ const SHAPE={linie:'line',pfeil:'arrow',rechteck:'rect',ellipse:'ellipse'};
+ const okFile=f=>typeof f==='string'&&/^[\w.-]+$/.test(f)&&!f.startsWith('.');
+ const loadImg=src=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src});
+ // Seiten aufbauen
+ const seiten=Array.isArray(S.seiten)&&S.seiten.length?S.seiten:[{elemente:[]}];
+ pages=seiten.map(()=>({items:[],redo:[],notes:[]}));
+ for(let i=0;i<seiten.length;i++){
+  pi=i;const it=pages[i].items;
+  for(const e of seiten[i].elemente||[]){
+   try{
+    if(e.typ==='text')it.push({t:'text',c:col(e.farbe),s:Math.round((SIZE[e.groesse]||SIZE.mittel)*sc),x:X(e.x),y:Y(e.y),str:String(e.text||''),p:[]});
+    else if(SHAPE[e.typ])it.push({t:SHAPE[e.typ],c:col(e.farbe),w:WIDTHS[Math.max(0,Math.min(3,(e.staerke||2)-1))],p:[[X(e.von[0]),Y(e.von[1])],[X(e.bis[0]),Y(e.bis[1])]]});
+    else if(e.typ==='bild'&&okFile(e.datei)){const src=base+e.datei,im=await loadImg(src);imgs.set(src,im);const w=X(e.b||40);it.push({t:'img',src,x:X(e.x),y:Y(e.y),w,h:w*im.naturalHeight/im.naturalWidth,p:[]})}
+    else if(e.typ==='notiz')addNote({x:X(e.x),y:Y(e.y),w:e.b?X(e.b):null,h:e.h?Y(e.h):null,col:NC[e.farbe]||NC.gelb,text:String(e.text||'')});
+   }catch(err){console.warn('Element übersprungen',e,err)}
+  }
+ }
+ pi=0;
+ // Start-Einstellungen
+ const st=S.start||{},n=st.schueler||K.schueler;
+ if(n){$('rMax').value=n;rReset();$('gN').value=n}
+ if(st.gruppen_je){$('gMode').value='size';$('gK').value=st.gruppen_je}
+ const extra=[...(S.gleichungen||[]),...(K.gleichungen||[])].filter(x=>typeof x==='string');
+ if(extra.length){EQS.unshift(...extra.filter(x=>!EQS.includes(x)));eqOpts()}
+ try{if(st.gleichung)loadEq(st.gleichung);else if(extra.length){loadEq(extra[0]);$('eqSel').value='0'}}catch(_){}
+ if(st.timer_min){tRun=false;tTotal=tLeft=Math.round(st.timer_min*60);showTimer()}
+ if(st.pse)pseShow(+st.pse);
+ if(st.werkzeug&&TOOLS.some(t=>t[0]===st.werkzeug))tool=st.werkzeug;
+ const WIN={timer:'pTimer',uhr:'pClock',zufall:'pRand',ampel:'pAmp',pse:'pPSE',sounds:'pSnd',gruppen:'pGrp',gleichung:'pEq'};
+ let oy=16;(st.fenster||[]).forEach(f=>{if(!WIN[f])return;const el=$(WIN[f]);togglePanel(WIN[f],true);
+  el.style.left=Math.max(0,W-el.offsetWidth-16)+'px';el.style.top=Math.max(0,H-el.offsetHeight-oy)+'px';oy+=40});
+ if(st.lineal)toggleInst('ruler');if(st.geodreieck)toggleInst('geo');
+ // Titel anzeigen
+ const name=[K.name,S.titel].filter(Boolean).join(' · ');
+ if(name){document.title=name+' · Tafel';const l=document.createElement('div');l.className='d';l.style.marginTop='2px';l.textContent=name;$('pageinfo').before(l)}
+ redraw();syncUI();
+})();
 }
 </script>
 </body>

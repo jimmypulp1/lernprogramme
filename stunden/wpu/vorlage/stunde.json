@@ -1,0 +1,104 @@
+{
+ "titel": "Vorlage NaWi",
+ "seiten": [
+  {
+   "elemente": [
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 6,
+     "text": "Thema der Stunde",
+     "groesse": "riesig",
+     "farbe": "gelb"
+    },
+    {
+     "typ": "notiz",
+     "x": 5,
+     "y": 24,
+     "b": 32,
+     "h": 26,
+     "farbe": "gelb",
+     "text": "Problemfrage: …"
+    },
+    {
+     "typ": "notiz",
+     "x": 55,
+     "y": 24,
+     "b": 30,
+     "h": 26,
+     "farbe": "blau",
+     "text": "Vermutungen"
+    }
+   ]
+  },
+  {
+   "elemente": [
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 6,
+     "text": "Versuch",
+     "groesse": "gross",
+     "farbe": "gelb"
+    },
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 18,
+     "text": "Beobachtung",
+     "groesse": "mittel",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "rechteck",
+     "von": [
+      5,
+      26
+     ],
+     "bis": [
+      47,
+      85
+     ],
+     "farbe": "weiss",
+     "staerke": 1
+    },
+    {
+     "typ": "text",
+     "x": 53,
+     "y": 18,
+     "text": "Deutung",
+     "groesse": "mittel",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "rechteck",
+     "von": [
+      53,
+      26
+     ],
+     "bis": [
+      95,
+      85
+     ],
+     "farbe": "weiss",
+     "staerke": 1
+    }
+   ]
+  },
+  {
+   "elemente": [
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 6,
+     "text": "Merksatz",
+     "groesse": "gross",
+     "farbe": "gelb"
+    }
+   ]
+  }
+ ],
+ "start": {
+  "timer_min": 10
+ }
+}

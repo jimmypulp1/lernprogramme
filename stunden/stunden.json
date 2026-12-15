@@ -1,0 +1,45 @@
+{
+ "klassen": [
+  {
+   "id": "7b",
+   "name": "Deutsch 7b",
+   "stunden": []
+  },
+  {
+   "id": "9b-deutsch",
+   "name": "Deutsch 9b",
+   "stunden": []
+  },
+  {
+   "id": "10c",
+   "name": "Deutsch 10c",
+   "stunden": []
+  },
+  {
+   "id": "9b-chemie",
+   "name": "Chemie 9b",
+   "stunden": []
+  },
+  {
+   "id": "wpu",
+   "name": "WPU NaWi",
+   "stunden": []
+  },
+  {
+   "id": "chemie-gk",
+   "name": "Chemie GK",
+   "stunden": []
+  },
+  {
+   "id": "chemie-lk",
+   "name": "Chemie LK",
+   "stunden": [
+    {
+     "ordner": "2026-12-16-beispiel-redox-magnesium",
+     "titel": "Beispiel: Verbrennung von Magnesium",
+     "datum": "2026-12-16"
+    }
+   ]
+  }
+ ]
+}

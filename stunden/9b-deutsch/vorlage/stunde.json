@@ -1,0 +1,83 @@
+{
+ "titel": "Vorlage Deutsch",
+ "seiten": [
+  {
+   "elemente": [
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 6,
+     "text": "Thema der Stunde",
+     "groesse": "riesig",
+     "farbe": "gelb"
+    },
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 22,
+     "text": "Leitfrage:",
+     "groesse": "gross",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "notiz",
+     "x": 60,
+     "y": 30,
+     "b": 26,
+     "h": 28,
+     "farbe": "gelb",
+     "text": "Einstieg: Was fällt euch auf?"
+    }
+   ]
+  },
+  {
+   "elemente": [
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 6,
+     "text": "Erarbeitung",
+     "groesse": "gross",
+     "farbe": "gelb"
+    },
+    {
+     "typ": "notiz",
+     "x": 5,
+     "y": 22,
+     "b": 30,
+     "h": 30,
+     "farbe": "blau",
+     "text": "Arbeitsauftrag:\n1. …\n2. …"
+    }
+   ]
+  },
+  {
+   "elemente": [
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 6,
+     "text": "Sicherung",
+     "groesse": "gross",
+     "farbe": "gelb"
+    },
+    {
+     "typ": "linie",
+     "von": [
+      5,
+      20
+     ],
+     "bis": [
+      95,
+      20
+     ],
+     "farbe": "weiss",
+     "staerke": 1
+    }
+   ]
+  }
+ ],
+ "start": {
+  "timer_min": 10
+ }
+}

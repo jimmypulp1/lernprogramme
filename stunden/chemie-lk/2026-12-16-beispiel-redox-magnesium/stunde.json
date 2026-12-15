@@ -1,0 +1,220 @@
+{
+ "titel": "Beispiel: Verbrennung von Magnesium",
+ "datum": "2026-12-16",
+ "seiten": [
+  {
+   "elemente": [
+    {
+     "typ": "text",
+     "x": 4,
+     "y": 5,
+     "text": "Verbrennung von Magnesium –\neine Redoxreaktion?",
+     "groesse": "riesig",
+     "farbe": "gelb"
+    },
+    {
+     "typ": "notiz",
+     "x": 4,
+     "y": 34,
+     "b": 30,
+     "h": 26,
+     "farbe": "gelb",
+     "text": "Problemfrage:\nWas passiert mit den Elektronen, wenn Magnesium verbrennt?"
+    },
+    {
+     "typ": "notiz",
+     "x": 40,
+     "y": 34,
+     "b": 24,
+     "h": 26,
+     "farbe": "blau",
+     "text": "Vermutungen:"
+    },
+    {
+     "typ": "notiz",
+     "x": 68,
+     "y": 34,
+     "b": 24,
+     "h": 26,
+     "farbe": "orange",
+     "text": "Vorwissen:\nOxidation = Reaktion mit Sauerstoff?"
+    }
+   ]
+  },
+  {
+   "elemente": [
+    {
+     "typ": "text",
+     "x": 4,
+     "y": 5,
+     "text": "Versuch: Magnesiumband an der Luft verbrennen",
+     "groesse": "gross",
+     "farbe": "gelb"
+    },
+    {
+     "typ": "text",
+     "x": 4,
+     "y": 18,
+     "text": "Beobachtung",
+     "groesse": "mittel",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "rechteck",
+     "von": [
+      4,
+      26
+     ],
+     "bis": [
+      47,
+      86
+     ],
+     "farbe": "weiss",
+     "staerke": 1
+    },
+    {
+     "typ": "text",
+     "x": 53,
+     "y": 18,
+     "text": "Deutung",
+     "groesse": "mittel",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "rechteck",
+     "von": [
+      53,
+      26
+     ],
+     "bis": [
+      96,
+      86
+     ],
+     "farbe": "weiss",
+     "staerke": 1
+    }
+   ]
+  },
+  {
+   "elemente": [
+    {
+     "typ": "text",
+     "x": 4,
+     "y": 5,
+     "text": "Deutung: Elektronenübertragung",
+     "groesse": "gross",
+     "farbe": "gelb"
+    },
+    {
+     "typ": "text",
+     "x": 6,
+     "y": 22,
+     "text": "Oxidation:",
+     "groesse": "gross",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "text",
+     "x": 37,
+     "y": 22,
+     "text": "Mg  →  Mg²⁺ + 2 e⁻",
+     "groesse": "gross",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "text",
+     "x": 6,
+     "y": 40,
+     "text": "Reduktion:",
+     "groesse": "gross",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "text",
+     "x": 37,
+     "y": 40,
+     "text": "O₂ + 4 e⁻  →  2 O²⁻",
+     "groesse": "gross",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "linie",
+     "von": [
+      6,
+      55
+     ],
+     "bis": [
+      80,
+      55
+     ],
+     "farbe": "weiss",
+     "staerke": 1
+    },
+    {
+     "typ": "text",
+     "x": 6,
+     "y": 60,
+     "text": "Redoxreaktion:",
+     "groesse": "gross",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "text",
+     "x": 37,
+     "y": 60,
+     "text": "2 Mg + O₂  →  2 MgO",
+     "groesse": "gross",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "notiz",
+     "x": 35,
+     "y": 20,
+     "b": 46,
+     "h": 12,
+     "farbe": "gelb",
+     "text": "wegziehen zum Aufdecken"
+    },
+    {
+     "typ": "notiz",
+     "x": 35,
+     "y": 38,
+     "b": 46,
+     "h": 12,
+     "farbe": "gelb",
+     "text": "wegziehen zum Aufdecken"
+    },
+    {
+     "typ": "notiz",
+     "x": 35,
+     "y": 58,
+     "b": 46,
+     "h": 12,
+     "farbe": "gelb",
+     "text": "wegziehen zum Aufdecken"
+    },
+    {
+     "typ": "text",
+     "x": 6,
+     "y": 80,
+     "text": "Oxidation = Elektronenabgabe · Reduktion = Elektronenaufnahme",
+     "groesse": "mittel",
+     "farbe": "gruen"
+    }
+   ]
+  }
+ ],
+ "gleichungen": [
+  "Mg + O2 -> MgO",
+  "Al + O2 -> Al2O3",
+  "Fe + O2 -> Fe3O4",
+  "Na + Cl2 -> NaCl"
+ ],
+ "start": {
+  "timer_min": 5,
+  "fenster": [
+   "timer"
+  ],
+  "pse": 12
+ }
+}
