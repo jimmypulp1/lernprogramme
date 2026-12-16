@@ -574,7 +574,10 @@ ink.addEventListener('pointerdown',e=>{
  if(penOnly&&e.pointerType==='touch')return;
  if(cur)return; // schon ein Strich im Gange (z. B. zweiter Finger)
  const p=pos(e);
- if(tool==='text'){commitText();openText(p);e.preventDefault();return}
+ if(tool==='text'){
+  const hit=textHit(p);
+  if(hit){commitText();tdrag={it:hit,id:e.pointerId,p0:p,x0:hit.x,y0:hit.y,moved:false};try{ink.setPointerCapture(e.pointerId)}catch(_){};ink.style.cursor='grabbing';e.preventDefault();return}
+  commitText();openText(p);e.preventDefault();return}
  try{ink.setPointerCapture(e.pointerId)}catch(_){}
  const w=WIDTHS[wi]*(tool==='eraser'?3:tool==='marker'?3:1);
  const usePr=e.pointerType==='pen'&&tool==='pen';
@@ -597,22 +600,39 @@ const end=e=>{if(!cur||e.pointerId!==cur.id)return;const it=cur;cur=null;delete 
 ink.addEventListener('pointerup',end);ink.addEventListener('pointercancel',end);
 
 /* Text */
-let tpos=null;
+let tpos=null,tcol=null,tdrag=null,tedit=null;
+// Textfeld unter dem Punkt finden (oberstes zuerst)
+function textBox(it){ix.save();ix.font=`${it.s}px 'Patrick Hand','Segoe Print','Comic Sans MS',cursive`;const ls=it.str.split('\n');const w=Math.max(...ls.map(l=>ix.measureText(l).width));ix.restore();return{x:it.x,y:it.y,w,h:ls.length*it.s*1.15}}
+function textHit(p){const it=pages[pi].items;for(let i=it.length-1;i>=0;i--){const t=it[i];if(t.t!=='text')continue;const b=textBox(t),m=8;if(p[0]>=b.x-m&&p[0]<=b.x+b.w+m&&p[1]>=b.y-m&&p[1]<=b.y+b.h+m)return t}return null}
+// Text-Werkzeug: vorhandenen Text ziehen = verschieben, kurz antippen = bearbeiten
+ink.addEventListener('pointermove',e=>{
+ if(tdrag&&e.pointerId===tdrag.id){const q=pos(e),dx=q[0]-tdrag.p0[0],dy=q[1]-tdrag.p0[1];
+  if(!tdrag.moved&&Math.hypot(dx,dy)>5)tdrag.moved=true;
+  if(tdrag.moved){tdrag.it.x=Math.max(0,Math.min(W-20,tdrag.x0+dx));tdrag.it.y=Math.max(0,Math.min(H-20,tdrag.y0+dy));redraw()}return}
+ if(tool==='text'&&!cur&&e.pointerType!=='touch')ink.style.cursor=textHit(pos(e))?'move':'text';
+});
+const tdragEnd=e=>{if(!tdrag||e.pointerId!==tdrag.id)return;const d=tdrag;tdrag=null;ink.style.cursor='text';
+ if(!d.moved&&e.type==='pointerup'){const items=pages[pi].items,k=items.indexOf(d.it);if(k>=0){items.splice(k,1);redraw();openText([d.it.x-5,d.it.y-4],d.it)}}
+ syncUI()};
+ink.addEventListener('pointerup',tdragEnd);ink.addEventListener('pointercancel',tdragEnd);
 function textSize(){return [22,32,46,64][wi]}
-function openText(p){
- tpos=p;const s=textSize();
- Object.assign(txt.style,{display:'block',left:p[0]+'px',top:p[1]+'px',fontSize:s+'px',color:color(),width:'260px',height:(s*1.4+8)+'px'});
+function openText(p,old){
+ tpos=p;tedit=old||null;const s=old?old.s:textSize();tcol=old?old.c:color();
+ const w=old?Math.max(260,textBox(old).w+40):260;
+ Object.assign(txt.style,{display:'block',left:p[0]+'px',top:p[1]+'px',fontSize:s+'px',color:tcol,width:w+'px',height:(s*1.4+8)+'px'});
  txt.style.borderColor=isDark()?'rgba(255,255,255,.6)':'rgba(0,0,0,.4)';
- txt.value='';setTimeout(()=>txt.focus(),0);
+ txt.value=old?old.str:'';
+ if(old){txt.style.height='auto';txt.style.height=(txt.scrollHeight+4)+'px'}
+ setTimeout(()=>{txt.focus();if(old)txt.setSelectionRange(txt.value.length,txt.value.length)},0);
 }
 function commitText(){
  if(txt.style.display!=='block')return;
- const v=txt.value.replace(/\s+$/,'');txt.style.display='none';
- if(v)push({t:'text',c:txt.style.color,s:parseFloat(txt.style.fontSize),x:tpos[0]+5,y:tpos[1]+4,str:v,p:[]});
+ const v=txt.value.replace(/\s+$/,'');txt.style.display='none';tedit=null;
+ if(v)push({t:'text',c:tcol||txt.style.color,s:parseFloat(txt.style.fontSize),x:tpos[0]+5,y:tpos[1]+4,str:v,p:[]});
  redraw();
 }
 txt.addEventListener('input',()=>{txt.style.height='auto';txt.style.height=(txt.scrollHeight+4)+'px'});
-txt.addEventListener('keydown',e=>{if(e.key==='Escape'){txt.value='';commitText()}if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))commitText()});
+txt.addEventListener('keydown',e=>{if(e.key==='Escape'){txt.value=tedit?tedit.str:'';commitText()}if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))commitText()});
 txt.addEventListener('blur',()=>setTimeout(commitText,0));
 
 /* Undo / Seiten / Löschen */
