@@ -1,0 +1,82 @@
+{
+ "titel": "Märchen (Blanko-Tafel)",
+ "datum": "2026-12-17",
+ "hintergrund": "black",
+ "seiten": [
+  {
+   "elemente": [
+    {
+     "typ": "bild",
+     "datei": "ecke-mond.svg",
+     "x": 2,
+     "y": 2,
+     "b": 15
+    },
+    {
+     "typ": "bild",
+     "datei": "ecke-ranke.svg",
+     "x": 1,
+     "y": 74,
+     "b": 12
+    },
+    {
+     "typ": "bild",
+     "datei": "ecke-schloss.svg",
+     "x": 86,
+     "y": 72,
+     "b": 12
+    }
+   ]
+  },
+  {
+   "elemente": [
+    {
+     "typ": "bild",
+     "datei": "ecke-mond.svg",
+     "x": 2,
+     "y": 2,
+     "b": 15
+    },
+    {
+     "typ": "bild",
+     "datei": "ecke-ranke.svg",
+     "x": 1,
+     "y": 74,
+     "b": 12
+    },
+    {
+     "typ": "bild",
+     "datei": "ecke-schloss.svg",
+     "x": 86,
+     "y": 72,
+     "b": 12
+    }
+   ]
+  },
+  {
+   "elemente": [
+    {
+     "typ": "bild",
+     "datei": "ecke-mond.svg",
+     "x": 2,
+     "y": 2,
+     "b": 15
+    },
+    {
+     "typ": "bild",
+     "datei": "ecke-ranke.svg",
+     "x": 1,
+     "y": 74,
+     "b": 12
+    },
+    {
+     "typ": "bild",
+     "datei": "ecke-schloss.svg",
+     "x": 86,
+     "y": 72,
+     "b": 12
+    }
+   ]
+  }
+ ]
+}

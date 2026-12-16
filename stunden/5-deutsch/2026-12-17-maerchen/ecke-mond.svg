@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="220" viewBox="0 0 320 220">
+ <defs>
+  <radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6c9" stop-opacity=".55"/><stop offset="1" stop-color="#fff6c9" stop-opacity="0"/></radialGradient>
+  <symbol id="s" viewBox="-10 -10 20 20"><path d="M0,-10 L2.4,-2.4 L10,0 L2.4,2.4 L0,10 L-2.4,2.4 L-10,0 L-2.4,-2.4 Z"/></symbol>
+ </defs>
+ <circle cx="88" cy="92" r="80" fill="url(#g)"/>
+ <path d="M112,34 A60,60 0 1 0 140,140 A48,48 0 1 1 112,34 Z" fill="#f3d27a" stroke="#fff3c2" stroke-width="2"/>
+ <g fill="#fff3c2">
+  <use href="#s" x="168" y="30" width="26" height="26"/>
+  <use href="#s" x="210" y="72" width="16" height="16"/>
+  <use href="#s" x="250" y="26" width="20" height="20"/>
+  <use href="#s" x="182" y="118" width="12" height="12"/>
+  <use href="#s" x="22" y="168" width="14" height="14"/>
+  <use href="#s" x="290" y="96" width="10" height="10"/>
+ </g>
+ <g fill="#cbb8f2"><circle cx="232" cy="130" r="3"/><circle cx="150" cy="180" r="2.5"/><circle cx="272" cy="58" r="2"/><circle cx="60" cy="196" r="2"/><circle cx="300" cy="150" r="2.5"/></g>
+</svg>

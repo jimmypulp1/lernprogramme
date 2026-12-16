@@ -1,6 +1,17 @@
 {
  "klassen": [
   {
+   "id": "5-deutsch",
+   "name": "Deutsch 5",
+   "stunden": [
+    {
+     "ordner": "2026-12-17-maerchen",
+     "titel": "Märchen (Blanko-Tafel)",
+     "datum": "2026-12-17"
+    }
+   ]
+  },
+  {
    "id": "7b",
    "name": "Deutsch 7b",
    "stunden": []

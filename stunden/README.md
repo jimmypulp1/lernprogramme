@@ -24,7 +24,7 @@ Die digitale Tafel (`tafel/index.html`) kann vorbereitete Stunden laden:
 
 Ordnernamen: nur Kleinbuchstaben, Ziffern und Bindestriche (keine Umlaute: ae, oe, ue, ss).
 
-Lerngruppen: `7b` (Deutsch 7b), `9b-deutsch`, `10c` (Deutsch), `9b-chemie`, `wpu` (WPU NaWi), `chemie-gk`, `chemie-lk`.
+Lerngruppen: `5-deutsch` (Deutsch 5), `7b` (Deutsch 7b), `9b-deutsch`, `10c` (Deutsch), `9b-chemie`, `wpu` (WPU NaWi), `chemie-gk`, `chemie-lk`.
 
 ## klasse.json
 

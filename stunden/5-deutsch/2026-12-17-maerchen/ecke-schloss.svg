@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="280" viewBox="0 0 320 280">
+ <symbol id="s" viewBox="-10 -10 20 20"><path d="M0,-10 L2.4,-2.4 L10,0 L2.4,2.4 L0,10 L-2.4,2.4 L-10,0 L-2.4,-2.4 Z"/></symbol>
+ <g fill="none" stroke="#f3d27a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Hügel -->
+  <path d="M10,272 Q90,232 170,244 T312,236"/>
+  <!-- linker Turm -->
+  <path d="M60,250 V130 H100 V250"/>
+  <path d="M54,130 L80,72 L106,130 Z"/>
+  <path d="M80,72 V44 L100,52 L80,60"/>
+  <path d="M74,170 h12 v22 h-12 z"/>
+  <!-- Mittelbau -->
+  <path d="M100,250 V160 h20 v-14 h16 v14 h16 v-14 h16 v14 h16 v-14 h16 v14 h20 V250"/>
+  <path d="M168,250 v-40 a18,18 0 0 1 36,0 v40" />
+  <!-- Hauptturm -->
+  <path d="M150,160 V96 H222 V160"/>
+  <path d="M144,96 L186,22 L228,96 Z"/>
+  <path d="M186,22 V2 L208,10 L186,18"/>
+  <path d="M178,116 a8,8 0 0 1 16,0 v16 h-16 z"/>
+  <!-- rechter Turm -->
+  <path d="M236,250 V140 H272 V250"/>
+  <path d="M230,140 L254,92 L278,140 Z"/>
+  <path d="M248,176 h12 v20 h-12 z"/>
+ </g>
+ <g fill="#fff3c2">
+  <use href="#s" x="16" y="40" width="18" height="18"/>
+  <use href="#s" x="284" y="40" width="22" height="22"/>
+  <use href="#s" x="120" y="40" width="12" height="12"/>
+  <use href="#s" x="292" y="180" width="12" height="12"/>
+ </g>
+ <g fill="#cbb8f2"><circle cx="30" cy="110" r="3"/><circle cx="250" cy="20" r="2.5"/><circle cx="300" cy="120" r="2"/></g>
+</svg>
