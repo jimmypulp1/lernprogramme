@@ -25,6 +25,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 
 #board canvas{position:absolute;inset:0;width:100%;height:100%}
 #ink{cursor:crosshair}
 #txt{position:absolute;display:none;background:rgba(255,255,255,.08);border:2px dashed rgba(255,255,255,.6);outline:0;resize:both;font-family:'Patrick Hand','Segoe Print','Comic Sans MS',cursive;line-height:1.15;padding:2px 4px;min-width:120px;min-height:1.6em;overflow:hidden}
+#tsz{position:absolute;display:none;z-index:21;gap:6px;padding:4px;background:#5e3818;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.4);touch-action:none}
+#tsz button{width:46px;height:38px;border:0;border-radius:8px;background:#f3e7d3;color:#2a1a0c;font:700 15px Inter,system-ui,sans-serif;cursor:pointer;display:flex;align-items:baseline;justify-content:center;gap:1px;padding-top:7px}
+#tsz button:active{background:#ffd23f}
 #pageinfo{position:absolute;right:14px;top:10px;color:rgba(255,255,255,.55);font:600 13px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;pointer-events:none}
 </style>
 <div id="app">
@@ -32,6 +35,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 
   <canvas id="bg"></canvas>
   <canvas id="ink"></canvas>
   <textarea id="txt" spellcheck="false"></textarea>
+  <div id="tsz" aria-label="Schriftgröße"><button data-d="-1" title="Schrift kleiner" aria-label="Schrift kleiner"><span style="font-size:13px">A</span>−</button><button data-d="1" title="Schrift größer" aria-label="Schrift größer"><span style="font-size:19px">A</span>+</button></div>
   <div id="pageinfo">Seite 1 / 1</div>
 
 <style>
@@ -709,19 +713,34 @@ function openText(p,old){
  const w=old?Math.max(260,textBox(old).w+40):260;
  Object.assign(txt.style,{display:'block',left:p[0]+'px',top:p[1]+'px',fontSize:s+'px',color:tcol,width:w+'px',height:(s*1.4+8)+'px'});
  txt.style.borderColor=isDark()?'rgba(255,255,255,.6)':'rgba(0,0,0,.4)';
- txt.value=old?old.str:'';
+ txt.value=old?old.str:'';requestAnimationFrame(placeTsz);
  if(old){txt.style.height='auto';txt.style.height=(txt.scrollHeight+4)+'px'}
  setTimeout(()=>{txt.focus();if(old)txt.setSelectionRange(txt.value.length,txt.value.length)},0);
 }
 function commitText(){
  if(txt.style.display!=='block')return;
- const v=txt.value.replace(/\s+$/,'');txt.style.display='none';tedit=null;
+ const v=txt.value.replace(/\s+$/,'');txt.style.display='none';tedit=null;tsz.style.display='none';
  if(v)push({t:'text',c:tcol||txt.style.color,s:parseFloat(txt.style.fontSize),x:tpos[0]+5,y:tpos[1]+4,str:v,p:[]});
  redraw();
 }
 txt.addEventListener('input',()=>{txt.style.height='auto';txt.style.height=(txt.scrollHeight+4)+'px'});
 txt.addEventListener('keydown',e=>{if(e.key==='Escape'){txt.value=tedit?tedit.str:'';commitText()}if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))commitText()});
-txt.addEventListener('blur',()=>setTimeout(commitText,0));
+txt.addEventListener('blur',()=>setTimeout(()=>{if(Date.now()-tszT<500){txt.focus();return}commitText()},0));
+/* Schriftgröße im offenen Textfeld */
+const TSIZES=[16,22,32,46,64,90,120],tsz=$('tsz');let tszT=0;
+function placeTsz(){if(txt.style.display!=='block'){tsz.style.display='none';return}
+ tsz.style.display='flex';const l=parseFloat(txt.style.left),t=parseFloat(txt.style.top),th=txt.offsetHeight;
+ tsz.style.left=Math.max(4,Math.min(W-tsz.offsetWidth-4,l))+'px';
+ tsz.style.top=(t>56?t-50:Math.min(H-50,t+th+6))+'px'}
+function setTextSize(d){const cur=parseFloat(txt.style.fontSize);let k=TSIZES.findIndex(v=>v>=cur-.5);if(k<0)k=TSIZES.length-1;
+ if(d<0&&TSIZES[k]>cur+.5)k--; // Zwischengröße: erst auf die nächstkleinere
+ const nk=Math.max(0,Math.min(TSIZES.length-1,k+d)),ns=TSIZES[nk];if(ns===cur)return;
+ const wNow=parseFloat(txt.style.width)||260;
+ txt.style.fontSize=ns+'px';txt.style.width=Math.max(120,Math.min(W-parseFloat(txt.style.left)-8,wNow*ns/cur))+'px';
+ txt.style.height='auto';txt.style.height=(txt.scrollHeight+4)+'px';placeTsz()}
+['pointerdown','mousedown','touchstart'].forEach(ev=>tsz.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();tszT=Date.now();
+ if(ev==='pointerdown'){const b=e.target.closest('button');if(b)setTextSize(+b.dataset.d)}},{passive:false}));
+txt.addEventListener('input',placeTsz);
 
 /* Undo / Seiten / Löschen */
 function undo(){const p=pages[pi];if(p.items.length){p.redo.push(p.items.pop());redraw();syncUI()}}
