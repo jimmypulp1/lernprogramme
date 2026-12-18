@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkstatt: Willkommen und Abschied</title>
+<style>
+:root{--ber:#6D2E46;--rose:#A26769;--cream:#F6EEF0;--ink:#222;--ok:#1E7B4A;--bad:#B03A2E;--line:#E3D3D9;--bg:#fff;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--ink:#eee;--bg:#1b1b1d;--card:#262629;--cream:#33292d;--line:#4a3a40;--ber:#E5A9BE;--rose:#D39AA5;--ok:#6fd39b;--bad:#ff8a7a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,"Segoe UI",Calibri,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:.5rem .8rem}
+.hrow{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;max-width:860px;margin:0 auto}
+.htitle{font-weight:700;color:var(--ber);flex:1;min-width:10rem}
+.prog{max-width:860px;margin:.4rem auto 0;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ber);width:0;transition:width .3s}
+main{max-width:860px;margin:0 auto;padding:1rem .9rem 4rem}
+h1{font-family:Cambria,Georgia,serif;color:var(--ber);font-size:1.7rem;margin:.4rem 0 .6rem}
+h2{font-family:Cambria,Georgia,serif;color:var(--ber);font-size:1.3rem;margin:.2rem 0 .6rem}
+.station{font-size:.85rem;font-weight:700;color:var(--rose);text-transform:uppercase;letter-spacing:.04em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem;margin:.8rem 0}
+.soft{background:var(--cream)}
+.heft{border:2px dashed var(--ber);background:var(--cream)}
+.heft::before{content:"✍️ Ins Heft schreiben";display:block;font-weight:700;color:var(--ber);margin-bottom:.4rem}
+button{font:inherit;cursor:pointer}
+.btn{min-height:46px;padding:.55rem 1.1rem;border-radius:10px;border:2px solid var(--ber);background:var(--ber);color:#fff;font-weight:700}
+@media (prefers-color-scheme:dark){.btn{color:#1b1b1d}}
+.btn.sec{background:transparent;color:var(--ber)}
+.btn.small{min-height:40px;padding:.3rem .8rem;font-size:.9rem}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+.opt{display:block;width:100%;text-align:left;min-height:48px;padding:.6rem .9rem;margin:.4rem 0;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.opt.ok{border-color:var(--ok);background:rgba(30,123,74,.1)}
+.opt.bad{border-color:var(--bad);background:rgba(176,58,46,.08)}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}
+.chip{min-height:44px;padding:.4rem .8rem;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.chip.ok{border-color:var(--ok);background:rgba(30,123,74,.12)}
+.chip.bad{border-color:var(--bad)}
+.fb{margin-top:.5rem;font-size:.95rem}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.item{border-top:1px solid var(--line);padding:.8rem 0}
+.item:first-child{border-top:0}
+.quote{font-family:Cambria,Georgia,serif;font-style:italic}
+.muster{border-left:0;background:var(--cream);border-radius:10px;padding:.8rem 1rem;font-family:Cambria,Georgia,serif}
+.check label{display:flex;gap:.6rem;align-items:flex-start;padding:.35rem 0;min-height:40px}
+.check input{width:24px;height:24px;flex:none;margin-top:.1rem}
+.tip{display:none;margin-top:.5rem}
+.tip.show{display:block}
+.weg{display:inline-block;border:2px solid var(--ber);border-radius:8px;padding:.05rem .5rem;font-weight:700;color:var(--ber);font-size:.85rem}
+select{font:inherit;min-height:44px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:.3rem;max-width:100%}
+table.hd{width:100%;border-collapse:collapse}
+table.hd td{padding:.4rem .2rem;vertical-align:middle;border-top:1px solid var(--line)}
+.lueck{line-height:2}
+.lueck span{display:inline-block;min-width:7em;border-bottom:2px solid var(--rose)}
+.wort{font-size:.92rem}
+/* Gedicht overlay */
+#poem{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:20;padding:1rem;overflow:auto}
+#poem.show{display:block}
+#poem .inner{background:var(--card);max-width:620px;margin:0 auto;border-radius:12px;padding:1rem 1.2rem}
+.pl{display:flex;gap:.8rem;font-family:Cambria,Georgia,serif}
+.pl b{width:1.8rem;text-align:right;color:var(--rose);font-weight:400;font-family:inherit;flex:none}
+.sgap{height:.8rem}
+.note{font-size:.82rem;color:var(--rose);margin-top:2rem}
+.big{font-size:1.15rem}
+.done li{margin:.3rem 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <span class="htitle">Willkommen und Abschied – Werkstatt</span>
+    <span id="wegBadge" class="weg" style="display:none"></span>
+    <button class="btn sec small" id="btnPoem">📜 Gedicht</button>
+    <button class="btn sec small" id="btnWeg" style="display:none">Weg wechseln</button>
+  </div>
+  <div class="prog"><i id="bar"></i></div>
+</header>
+<main id="app"></main>
+<div id="poem"><div class="inner" id="poemInner"></div></div>
+
+<script>
+/* ---------- Gedicht ---------- */
+const POEM=[["Es schlug mein Herz, geschwind zu Pferde!","Es war getan fast eh gedacht.","Der Abend wiegte schon die Erde,","Und an den Bergen hing die Nacht;","Schon stand im Nebelkleid die Eiche,","Ein aufgetürmter Riese, da,","Wo Finsternis aus dem Gesträuche","Mit hundert schwarzen Augen sah."],
+["Der Mond von einem Wolkenhügel","Sah kläglich aus dem Duft hervor,","Die Winde schwangen leise Flügel,","Umsausten schauerlich mein Ohr;","Die Nacht schuf tausend Ungeheuer,","Doch frisch und fröhlich war mein Mut:","In meinen Adern welches Feuer!","In meinem Herzen welche Glut!"],
+["Dich sah ich, und die milde Freude","Floss von dem süßen Blick auf mich;","Ganz war mein Herz an deiner Seite","Und jeder Atemzug für dich.","Ein rosenfarbnes Frühlingswetter","Umgab das liebliche Gesicht,","Und Zärtlichkeit für mich – ihr Götter!","Ich hofft es, ich verdient es nicht!"],
+["Doch ach, schon mit der Morgensonne","Verengt der Abschied mir das Herz:","In deinen Küssen welche Wonne!","In deinem Auge welcher Schmerz!","Ich ging, du standst und sahst zur Erden,","Und sahst mir nach mit nassem Blick:","Und doch, welch Glück, geliebt zu werden!","Und lieben, Götter, welch ein Glück!"]];
+function poemHTML(from=1,to=4){let n=0,h='';POEM.forEach((s,i)=>{s.forEach(l=>{n++;if(i+1>=from&&i+1<=to)h+=`<div class="pl"><b>${n}</b><span>${l}</span></div>`;});if(i+1>=from&&i+1<to)h+='<div class="sgap"></div>';});return h;}
+document.getElementById('poemInner').innerHTML='<h2>Willkommen und Abschied</h2><p style="margin-top:-.4rem"><i>Johann Wolfgang Goethe (1771, überarbeitet 1789)</i></p>'+poemHTML()+'<p style="font-size:.85rem"><i>Duft: hier Dunst, Nebel</i></p><div class="row"><button class="btn" onclick="togglePoem()">Schließen</button></div>';
+function togglePoem(){document.getElementById('poem').classList.toggle('show');}
+document.getElementById('btnPoem').onclick=togglePoem;
+document.getElementById('poem').onclick=e=>{if(e.target.id==='poem')togglePoem();};
+
+/* ---------- Speicher (nur auf diesem Gerät) ---------- */
+const KEY='waWerkstatt_v1';let S={weg:0,step:0,done:{}};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x)S=x;}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+/* ---------- Bausteine ---------- */
+const app=document.getElementById('app');
+const esc=s=>s;
+function el(h){const d=document.createElement('div');d.innerHTML=h;return d;}
+function shuffle(a){return a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);}
+
+// Mehrere Fragen auf einer Seite; weiter, wenn alle gelöst
+function multi(container,items,onDone){
+  let solved=0;
+  const box=el('<div class="card"></div>').firstChild;container.appendChild(box);
+  items.forEach((it,idx)=>{
+    const d=el(`<div class="item"><div>${it.prompt}</div><div class="chips"></div><div class="fb"></div>${it.tip?`<button class="btn sec small" style="margin-top:.4rem">💡 Tipp</button><div class="tip">${it.tip}</div>`:''}</div>`).firstChild;
+    box.appendChild(d);
+    const chips=d.querySelector('.chips'),fb=d.querySelector('.fb');let tries=0,fin=false;
+    if(it.tip){d.querySelector('button').onclick=()=>d.querySelector('.tip').classList.toggle('show');}
+    (it.keep?it.options:shuffle(it.options)).forEach(o=>{
+      const b=document.createElement('button');b.className='chip';b.textContent=o;chips.appendChild(b);
+      b.onclick=()=>{if(fin)return;const ok=(Array.isArray(it.correct)?it.correct:[it.correct]).includes(o);
+        if(ok){b.classList.add('ok');fb.className='fb ok';fb.innerHTML='✔ '+(it.why||'Richtig!');fin=true;solved++;check();}
+        else{tries++;b.classList.add('bad');fb.className='fb bad';
+          if(tries>=2){fb.innerHTML='Lösung: <b>'+(Array.isArray(it.correct)?it.correct[0]:it.correct)+'</b>. '+(it.why||'');fin=true;solved++;
+            [...chips.children].forEach(c=>{if((Array.isArray(it.correct)?it.correct:[it.correct]).includes(c.textContent))c.classList.add('ok');});check();}
+          else fb.innerHTML='✘ '+(it.hint||'Noch nicht. Lies die Stelle noch einmal genau.');}
+      };});
+  });
+  function check(){if(solved===items.length)onDone();}
+}
+// Schreibpunkt
+function write(container,o,onDone){
+  const w=el(`<div class="card heft">${o.task}${o.scaffold?'<div style="margin-top:.6rem">'+o.scaffold+'</div>':''}</div>
+   <div class="row"><button class="btn">Ich habe ins Heft geschrieben</button></div>
+   <div class="after" style="display:none">
+     <div class="card"><b>Vergleiche mit dem Muster</b> (es gibt nicht nur eine richtige Lösung):<div class="muster" style="margin-top:.5rem">${o.muster}</div></div>
+     <div class="card check"><b>Checkliste – hake ab, was in deinem Text steckt:</b>${o.check.map(c=>`<label><input type="checkbox"><span>${c}</span></label>`).join('')}
+     <p style="margin:.6rem 0 0">Fehlt etwas? <b>Ergänze oder verbessere deinen Text mit einem Farbstift.</b></p></div>
+   </div>`);
+  container.appendChild(w);
+  const b=w.querySelector('.btn');
+  b.onclick=()=>{b.disabled=true;w.querySelector('.after').style.display='block';onDone(true);w.querySelector('.after').scrollIntoView({behavior:'smooth',block:'start'});};
+}
+
+/* ---------- Inhalte ---------- */
+const WEGNAME={1:'Weg 1',2:'Weg 2',3:'Weg 3'};
+const HEADS=['Aufbruch in die Nacht','Ritt durch die unheimliche Nacht','Wiedersehen mit der Geliebten','Abschied am Morgen'];
+
+const CHECK_INHALT=['Einleitungssatz mit Titel, Autor, Entstehungsjahr, Textsorte (Liebesgedicht)','Thema benannt – nicht nur Inhalt nacherzählt','Inhaltsangabe im Präsens','„Das lyrische Ich …“ statt „Goethe …“','Etwa ein Satz pro Strophe','Keine Zitate in der Inhaltsangabe'];
+const MUSTER_INHALT='In dem Liebesgedicht „Willkommen und Abschied“ von Johann Wolfgang Goethe, das 1771 entstand und 1789 überarbeitet wurde, wird die leidenschaftliche Liebe zwischen dem Glück des Wiedersehens und dem Schmerz des Abschieds thematisiert. In der ersten Strophe bricht das lyrische Ich am Abend spontan zu Pferd auf, während die Nacht hereinbricht. In der zweiten Strophe reitet es durch die unheimliche Nacht, bleibt aber mutig und voller Leidenschaft. In der dritten Strophe trifft es die Geliebte und erlebt großes Glück. In der vierten Strophe müssen sich die beiden am Morgen trennen; trotz des Abschiedsschmerzes empfindet das lyrische Ich es als Glück, zu lieben und geliebt zu werden.';
+const CHECK_FORM=['Merkmal benannt (z. B. vierhebiger Jambus, Ausrufe)','Beleg mit Versangabe (z. B. V. 1 oder V. 27 f.)','Funktion erklärt: „…, wodurch …“ oder „…, was zeigt, dass …“','Lyrisches Ich statt Autor'];
+const MUSTER_FORM='Das Gedicht ist durchgehend in einem vierhebigen Jambus verfasst (z. B. V. 1), wodurch ein gleichmäßiger, vorantreibender Rhythmus entsteht, der an den Hufschlag des Pferdes und an das klopfende Herz des lyrischen Ichs erinnert.<br><br>In der letzten Strophe häufen sich die Ausrufe (V. 27, 28, 31, 32), was zeigt, wie aufgewühlt das lyrische Ich beim Abschied ist, weil es Glück und Schmerz zugleich empfindet.';
+const CHECK_BILD=['Stilmittel benannt (z. B. Personifikation)','Zitat mit Versangabe','Deutung: Wie wirkt die Stelle?','Funktion: Was zeigt das über das lyrische Ich bzw. seine Liebe?'];
+const MUSTER_BILD='In V. 7 f. wird die Finsternis personifiziert, die „mit hundert schwarzen Augen“ (V. 8) aus dem Gebüsch blickt. Dadurch erscheint die nächtliche Natur bedrohlich und unheimlich. Das lyrische Ich lässt sich davon aber nicht aufhalten („Doch frisch und fröhlich war mein Mut“, V. 14), was zeigt, wie stark seine Leidenschaft für die Geliebte ist.';
+
+const STIL_ITEMS=[
+ {prompt:'<span class="quote">„Der Abend wiegte schon die Erde“</span> (V. 3)',correct:'Personifikation',why:'Der Abend handelt wie ein Mensch (er wiegt die Erde wie ein Kind).'},
+ {prompt:'<span class="quote">„Ein aufgetürmter Riese“</span> (V. 6) – gemeint ist die Eiche',correct:'Metapher',why:'Die Eiche wird ohne „wie“ als Riese bezeichnet: ein Bild.'},
+ {prompt:'<span class="quote">„Wo Finsternis aus dem Gesträuche / Mit hundert schwarzen Augen sah“</span> (V. 7 f.)',correct:['Personifikation','Hyperbel'],why:'Die Finsternis „sieht“ wie ein Lebewesen (Personifikation); „hundert Augen“ ist zugleich übertrieben.'},
+ {prompt:'<span class="quote">„Die Nacht schuf tausend Ungeheuer“</span> (V. 13)',correct:['Hyperbel','Personifikation'],why:'„Tausend“ ist stark übertrieben (Hyperbel); die Nacht „erschafft“ etwas (Personifikation).'},
+ {prompt:'<span class="quote">„In meinen Adern welches Feuer!“</span> (V. 15)',correct:'Metapher',why:'Kein echtes Feuer: Das Bild steht für die glühende Leidenschaft.'}
+];
+const MERK='<div class="card soft wort"><b>Merkhilfe</b><br><b>Personifikation:</b> Etwas Nicht-Menschliches handelt oder fühlt wie ein Mensch.<br><b>Metapher:</b> ein Bild ohne „wie“ (Feuer für Leidenschaft).<br><b>Hyperbel:</b> starke Übertreibung.<br><b>Vergleich:</b> ein Bild mit „wie“ oder „als“.</div>';
+
+function buildSteps(w){
+ const st=[];
+ const add=(station,render)=>st.push({station,render});
+ /* ===== Station 1: Einleitung + Inhalt ===== */
+ if(w<3) add(1,(c,next)=>{
+   c.appendChild(el(`<h2>Worum geht es in den Strophen?</h2><p>Ordne jeder Strophe die passende Überschrift zu. Tipp: Öffne oben das 📜 Gedicht.</p>`));
+   const t=el(`<div class="card"><table class="hd">${[1,2,3,4].map(i=>`<tr><td><b>Strophe ${i}</b><br><small>V. ${i*8-7}–${i*8}</small></td><td><select data-i="${i-1}"><option value="">– wählen –</option>${shuffle(HEADS).map(h=>`<option>${h}</option>`).join('')}</select></td></tr>`).join('')}</table><div class="fb"></div><div class="row"><button class="btn">Prüfen</button></div></div>`);
+   c.appendChild(t);let tries=0;
+   t.querySelector('.btn').onclick=()=>{const sel=[...t.querySelectorAll('select')];const ok=sel.every(s=>s.value===HEADS[s.dataset.i]);const fb=t.querySelector('.fb');
+     if(ok){fb.className='fb ok';fb.textContent='✔ Genau: Aufbruch → Ritt → Wiedersehen → Abschied.';next();}
+     else{tries++;fb.className='fb bad';sel.forEach(s=>s.style.borderColor=s.value===HEADS[s.dataset.i]?'var(--ok)':'var(--bad)');
+       if(tries>=2){sel.forEach(s=>s.value=HEADS[s.dataset.i]);fb.textContent='Hier ist die Lösung. Lies die Strophen dazu noch einmal kurz.';next();}else fb.textContent='Rot markierte Strophen stimmen noch nicht.';}};
+ });
+ if(w<3) add(1,(c,next)=>{
+   c.appendChild(el(`<h2>Thema oder Inhalt?</h2><p>In den Einleitungssatz gehört das <b>Thema</b>, also worum es im Kern geht. Nicht der Inhalt.</p>`));
+   multi(c,[{prompt:'Welche Formulierung nennt das <b>Thema</b> des Gedichts?',keep:true,options:['Ein junger Mann reitet nachts zu seiner Freundin.','die leidenschaftliche Liebe zwischen dem Glück des Wiedersehens und dem Schmerz des Abschieds','die Angst vor der Dunkelheit im Wald'],correct:'die leidenschaftliche Liebe zwischen dem Glück des Wiedersehens und dem Schmerz des Abschieds',hint:'Diese Antwort erzählt nur Inhalt nach oder trifft nur einen kleinen Teil.',why:'Das Thema ist allgemeiner als der Inhalt.'}],next);
+ });
+ add(1,(c,next)=>{
+   c.appendChild(el(`<h2>Schreibpunkt 1: Einleitung und Inhaltsangabe</h2>`));
+   if(w===3)c.appendChild(el(`<div class="card soft"><b>Erinnerung:</b> Der Einleitungssatz nennt Titel, Autor, Entstehungsjahr, Textsorte und <b>Thema</b> (nicht den Inhalt). Die Inhaltsangabe fasst jede Strophe in etwa einem Satz zusammen: Präsens, „das lyrische Ich“, keine Zitate.</div>`));
+   const sc={1:`<div class="lueck">In dem Liebesgedicht „Willkommen und Abschied“ von <span></span>, das <span></span> entstand und 1789 überarbeitet wurde, wird <span></span> thematisiert.<br>In der ersten Strophe bricht das lyrische Ich <span></span> auf.<br>In der zweiten Strophe reitet es <span></span>, bleibt aber <span></span>.<br>In der dritten Strophe <span></span>.<br>In der vierten Strophe <span></span>.</div><p class="wort"><b>Wortspeicher:</b> Johann Wolfgang Goethe · 1771 · die leidenschaftliche Liebe zwischen Wiedersehensglück und Abschiedsschmerz · am Abend zu Pferd · durch die unheimliche Nacht · mutig · trifft es die Geliebte · müssen sich die beiden am Morgen trennen</p>`,
+     2:`<p><b>Satzanfänge:</b><br>In dem Liebesgedicht „…“ von …, das … entstand, wird … thematisiert.<br>In der ersten Strophe …<br>Anschließend … / In der dritten Strophe …<br>Am Ende …</p>`,
+     3:''};
+   write(c,{task:w===1?'Schreibe den Text ab und fülle die Lücken. Nutze den Wortspeicher.':(w===2?'Schreibe den Einleitungssatz und eine Inhaltsangabe (4–5 Sätze).':'Schreibe den Einleitungssatz und eine knappe Inhaltsangabe (4–5 Sätze) ohne Hilfen.'),scaffold:sc[w],muster:MUSTER_INHALT,check:CHECK_INHALT},next);
+ });
+ /* ===== Station 2: Form + Funktion ===== */
+ add(2,(c,next)=>{
+   c.appendChild(el(`<h2>Form und Funktion</h2><p>Ein Formmerkmal zu nennen reicht nicht. Du musst erklären, <b>was es bewirkt</b>.</p>`));
+   let items;
+   if(w===1) items=[
+     {prompt:'<b>Satz 1 – Merkmal:</b> Welches Metrum hat das Gedicht? <span class="quote">„es SCHLUG mein HERZ ge-SCHWIND zu PFER-de“</span>',keep:true,options:['vierhebiger Jambus','vierhebiger Trochäus','Daktylus'],correct:'vierhebiger Jambus',hint:'Der Vers beginnt unbetont (es), dann betont (SCHLUG): x X.',why:'Unbetont – betont (xX), vier Hebungen pro Vers.'},
+     {prompt:'<b>Satz 1 – Funktion:</b> Was bewirkt der gleichmäßige Jambus?',keep:true,options:['Er erzeugt einen vorantreibenden Rhythmus wie Hufschlag oder Herzklopfen.','Er zeigt, dass das Gedicht alt ist.','Er macht das Gedicht langweilig.'],correct:'Er erzeugt einen vorantreibenden Rhythmus wie Hufschlag oder Herzklopfen.',hint:'Denk an die Handlung: ein schneller Ritt, ein aufgeregtes Herz.'},
+     {prompt:'<b>Satz 2 – Merkmal:</b> In welcher Strophe stehen die meisten Ausrufezeichen?',keep:true,options:['Strophe 1','Strophe 2','Strophe 4'],correct:'Strophe 4',hint:'Zähle die Ausrufezeichen im Gedicht (📜).',why:'Strophe 4 hat vier Ausrufe (V. 27, 28, 31, 32).'},
+     {prompt:'<b>Satz 2 – Funktion:</b> Was zeigen die vielen Ausrufe am Ende?',keep:true,options:['Das lyrische Ich ist beim Abschied aufgewühlt: Glück und Schmerz zugleich.','Das lyrische Ich ist wütend auf die Geliebte.','Das lyrische Ich ist gelangweilt.'],correct:'Das lyrische Ich ist beim Abschied aufgewühlt: Glück und Schmerz zugleich.',hint:'Lies V. 27–32: „Wonne“ und „Schmerz“.'}];
+   else if(w===2) items=[
+     {prompt:'Das Gedicht ist in einem vierhebigen Jambus verfasst. <b>Welche Funktion passt?</b>',options:['vorantreibender Rhythmus wie Hufschlag oder Herzklopfen','zeigt, dass das Gedicht aus dem 18. Jahrhundert stammt','macht das Gedicht schwer verständlich'],correct:'vorantreibender Rhythmus wie Hufschlag oder Herzklopfen',hint:'Die Funktion muss zum Inhalt passen: Ritt, Aufregung.'},
+     {prompt:'In Strophe 4 häufen sich die Ausrufe (V. 27, 28, 31, 32). <b>Was zeigt das?</b>',options:['starke Gefühle beim Abschied: Glück und Schmerz','Das lyrische Ich ruft nach seinem Pferd.','Das Gedicht wird leiser.'],correct:'starke Gefühle beim Abschied: Glück und Schmerz',hint:'Lies V. 27 f.: „Wonne“ und „Schmerz“.'}];
+   else items=[
+     {prompt:'<b>vierhebiger Jambus</b> (durchgehend) →',options:['vorantreibender Rhythmus (Ritt, Herzklopfen)','Gefühlsausbruch','Spannungsbogen der Handlung'],correct:'vorantreibender Rhythmus (Ritt, Herzklopfen)'},
+     {prompt:'<b>Häufung von Ausrufen</b> in Strophe 4 →',options:['vorantreibender Rhythmus (Ritt, Herzklopfen)','Gefühlsausbruch','Spannungsbogen der Handlung'],correct:'Gefühlsausbruch'},
+     {prompt:'<b>Aufbau</b> Nacht → Wiedersehen → Morgen →',options:['vorantreibender Rhythmus (Ritt, Herzklopfen)','Gefühlsausbruch','Spannungsbogen der Handlung'],correct:'Spannungsbogen der Handlung'},
+     {prompt:'<b>Kreuzreim</b> (abab) – was gilt?',options:['Kann man nennen, eine besondere Funktion hat er hier kaum.','Er zeigt die Zerrissenheit des lyrischen Ichs.'],correct:'Kann man nennen, eine besondere Funktion hat er hier kaum.',why:'Deute nur, was sich begründen lässt.'}];
+   multi(c,items,next);
+ });
+ add(2,(c,next)=>{
+   c.appendChild(el(`<h2>Schreibpunkt 2: zwei Form-Funktion-Sätze</h2>`));
+   const sc={1:`<p><b>Satzschablonen:</b><br>Das Gedicht ist durchgehend in einem <span class="lueck"><span></span></span> verfasst (z. B. V. 1), wodurch <span class="lueck"><span></span></span>.<br>In der letzten Strophe häufen sich die <span class="lueck"><span></span></span> (V. 27, 28, 31, 32), was zeigt, dass das lyrische Ich <span class="lueck"><span></span></span>.</p>`,
+     2:`<p><b>Satzanfänge:</b><br>Das Gedicht ist durchgehend in … verfasst (V. …), wodurch …<br>Auffällig ist die Häufung von … in Strophe … (V. …), was zeigt, dass …</p>`,3:''};
+   write(c,{task:w===3?'Schreibe zwei Sätze zur Form (Metrum und ein weiteres Merkmal deiner Wahl) – jeweils mit Beleg und Funktion. Profi: Verbinde sie zu einem kleinen Absatz.':'Schreibe zwei Sätze zur Form: einen zum Metrum, einen zu den Ausrufen – jeweils mit Beleg und Funktion.',scaffold:sc[w],muster:MUSTER_FORM,check:CHECK_FORM},next);
+ });
+ /* ===== Station 3: Sprachliche Bilder ===== */
+ add(3,(c,next)=>{
+   c.appendChild(el(`<h2>Bilder-Detektiv</h2><p>Welches Stilmittel steckt in der Stelle? Die Stellen findest du in Strophe 1 und 2.</p>`));
+   if(w===1)c.appendChild(el(MERK));
+   const opts=w===1?['Personifikation','Metapher','Hyperbel']:['Personifikation','Metapher','Hyperbel','Vergleich'];
+   const its=STIL_ITEMS.map(i=>Object.assign({},i,{options:opts,keep:true,hint:'Noch nicht. '+(w===1?'Schau in die Merkhilfe.':'Tipp nutzen?'),tip:w===2?MERK.replace('card soft wort','wort'):null}));
+   multi(c,w===1?its.slice(0,4):its,next);
+ });
+ add(3,(c,next)=>{
+   c.appendChild(el(`<h2>Was bewirken die Bilder?</h2>`));
+   multi(c,[{prompt:'Wie erscheint die Natur in Strophe 1–2, und wie reagiert das lyrische Ich darauf?',keep:true,options:['Die Natur wirkt bedrohlich und unheimlich – das lyrische Ich bleibt trotzdem mutig und voller Leidenschaft.','Die Natur wirkt friedlich – das lyrische Ich ist müde.','Die Natur wirkt bedrohlich – das lyrische Ich kehrt ängstlich um.'],correct:'Die Natur wirkt bedrohlich und unheimlich – das lyrische Ich bleibt trotzdem mutig und voller Leidenschaft.',hint:'Lies V. 14–16.',why:'Je bedrohlicher die Nacht, desto deutlicher zeigt sich die Stärke seiner Liebe.'}],next);
+ });
+ add(3,(c,next)=>{
+   c.appendChild(el(`<h2>Schreibpunkt 3: ein Bild im Dreischritt</h2><div class="card soft"><b>Dreischritt:</b> 1. Stilmittel + Zitat mit Vers → 2. Deutung: Wie wirkt die Stelle? → 3. Funktion: Was zeigt das über das lyrische Ich bzw. seine Liebe?</div>`));
+   const sc={1:`<p><b>Satzschablone</b> (zur Stelle V. 13):<br>In V. 13 wird die Nacht <span class="lueck"><span></span></span>, die „tausend Ungeheuer“ (V. 13) erschafft. Dadurch wirkt die Nacht <span class="lueck"><span></span></span>. Das lyrische Ich bleibt jedoch mutig (vgl. V. 14), was zeigt, dass <span class="lueck"><span></span></span>.</p>`,
+     2:`<p><b>Wähle eine Stelle aus dem Bilder-Detektiv.</b> Satzanfänge:<br>In V. … wird … personifiziert / wird … als … bezeichnet: „…“ (V. …).<br>Dadurch wirkt …<br>Das zeigt, dass das lyrische Ich …</p>`,3:''};
+   write(c,{task:w===3?'Untersuche zwei sprachliche Bilder aus Strophe 1–2 im Dreischritt. Profi: Stelle dem ein Bild aus V. 15 f. gegenüber (Feuer, Glut).':(w===1?'Schreibe den Text ab und fülle die Lücken.':'Schreibe zu einer Stelle drei Sätze im Dreischritt.'),scaffold:sc[w],muster:MUSTER_BILD,check:CHECK_BILD},next);
+ });
+ /* ===== Bonus ===== */
+ add(4,(c,next)=>{
+   c.appendChild(el(`<h2>Bonus: Sturm und Drang</h2>
+   <div class="card soft">Goethe schrieb das Gedicht 1771 als junger Student in Straßburg. Es gehört zum <b>Sturm und Drang</b> (ca. 1765–1785). Junge Autoren lehnten sich gegen strenge Regeln und reine Vernunft auf. Wichtig waren ihnen:
+   <ul><li><b>Gefühl</b> und Leidenschaft statt Verstand,</li><li>die <b>Natur</b> als Spiegel der Seele,</li><li>der freie, schöpferische Mensch (das „Genie“).</li></ul></div>`));
+   multi(c,[
+     {prompt:'Was stand im Sturm und Drang im Mittelpunkt?',options:['Gefühl und Leidenschaft','Vernunft und Regeln','Religion und Gehorsam'],correct:'Gefühl und Leidenschaft'},
+     {prompt:'Welche Rolle spielt die Natur im Gedicht?',options:['Sie spiegelt die Gefühle des lyrischen Ichs.','Sie wird wissenschaftlich beschrieben.','Sie kommt nicht vor.'],correct:'Sie spiegelt die Gefühle des lyrischen Ichs.'},
+     {prompt:'Welche Verse zeigen besonders die Leidenschaft?',options:['V. 15 f. („Feuer“, „Glut“)','V. 10 („kläglich“)','V. 4 („Nacht“)'],correct:'V. 15 f. („Feuer“, „Glut“)'}],next);
+ });
+ add(4,(c,next)=>{
+   c.appendChild(el(`<h2>Bonus-Schreibpunkt: Der Schluss</h2><p>Lies V. 31 f. Die Wörter „Glück“ und „geliebt werden / lieben“ stehen <b>über Kreuz</b> (Glück – geliebt werden / lieben – Glück). So eine Kreuzstellung heißt <b>Chiasmus</b>.</p>`));
+   write(c,{task:'Schreibe zwei Sätze: (1) zum Chiasmus in V. 31 f. mit Funktion, (2) warum das Gedicht zum Sturm und Drang passt.',muster:'Am Ende stehen sich „welch Glück, geliebt zu werden“ (V. 31) und „lieben, […] welch ein Glück“ (V. 32) in einem Chiasmus gegenüber, wodurch deutlich wird, dass für das lyrische Ich trotz des Abschieds das Glück der gegenseitigen Liebe überwiegt. Das Gedicht passt zum Sturm und Drang, weil es die leidenschaftlichen Gefühle des lyrischen Ichs in den Mittelpunkt stellt und die Natur diese Gefühle spiegelt.',check:['Chiasmus benannt und mit Versangabe zitiert','Funktion erklärt (Glück der Liebe überwiegt)','Mindestens ein Epochenmerkmal genannt und am Gedicht gezeigt']},next);
+ });
+ return st;
+}
+
+/* ---------- Ablauf ---------- */
+const STATIONS={1:'Station 1 · Einleitung & Inhalt',2:'Station 2 · Form & Funktion',3:'Station 3 · Sprachliche Bilder',4:'Bonus'};
+let steps=[];
+function bar(){const p=S.weg?Math.min(100,100*S.step/steps.length):0;document.getElementById('bar').style.width=p+'%';
+ const wb=document.getElementById('wegBadge');wb.style.display=S.weg?'inline-block':'none';wb.textContent=WEGNAME[S.weg]||'';
+ document.getElementById('btnWeg').style.display=S.weg?'inline-block':'none';}
+function render(){
+ app.innerHTML='';window.scrollTo(0,0);bar();
+ if(!S.weg) return S.check?chooseWeg():start();
+ if(S.step>=steps.length) return finish();
+ if(S.step>=steps.filter(s=>s.station<4).length && !S.bonus) return finish();
+ const s=steps[S.step];
+ app.appendChild(el(`<div class="station">${STATIONS[s.station]} · Schritt ${S.step+1} von ${S.bonus?steps.length:steps.filter(x=>x.station<4).length}</div>`));
+ const box=document.createElement('div');app.appendChild(box);
+ const nav=el(`<div class="row"><button class="btn sec" id="back">← Zurück</button><button class="btn" id="next" disabled>Weiter →</button></div>`);
+ s.render(box,()=>{document.getElementById('next').disabled=false;});
+ app.appendChild(nav);
+ document.getElementById('back').onclick=()=>{if(S.step>0){S.step--;save();render();}};
+ document.getElementById('next').onclick=()=>{S.step++;save();render();};
+}
+function start(){
+ app.innerHTML=`<h1>Werkstatt: „Willkommen und Abschied“</h1>
+ <div class="card soft big">Am Ende steht in deinem Heft eine <b>kleine Gedichtanalyse</b>:<ol><li>Einleitung und Inhaltsangabe</li><li>zwei Sätze zur Form – mit Funktion</li><li>ein sprachliches Bild im Dreischritt</li></ol></div>
+ <div class="card"><b>So arbeitest du:</b><ul><li>Allein und ruhig, ca. 60 Minuten.</li><li>Lege dein Heft und das Arbeitsblatt bereit. Überschrift im Heft: <b>Analyse: Willkommen und Abschied</b> mit Datum.</li><li>An den <b>✍️ Schreibpunkten</b> schreibst du ins Heft, nicht ins iPad.</li><li>Danach vergleichst du mit dem Muster und verbesserst mit einem Farbstift.</li><li>Das Gedicht kannst du jederzeit oben über <b>📜 Gedicht</b> öffnen.</li></ul></div>
+ <p>Zuerst ein kurzer Check (3 Fragen). Danach bekommst du einen Vorschlag, welcher Weg zu dir passt.</p>
+ <div class="row"><button class="btn" id="go">Check starten</button></div>
+ <p class="note">Dieses Programm speichert deinen Stand nur auf diesem Gerät und sendet keine Daten.</p>`;
+ document.getElementById('go').onclick=diag;
+}
+function diag(){
+ app.innerHTML='<div class="station">Kurzer Check</div><h2>Drei Fragen – einfach ehrlich antworten</h2>';
+ const qs=[
+  {q:'Welches Metrum hat dieser Vers? <span class="quote">„es SCHLUG mein HERZ ge-SCHWIND zu PFER-de“</span>',o:['Jambus','Trochäus','Daktylus','weiß ich nicht'],c:'Jambus'},
+  {q:'Welches Stilmittel steckt in <span class="quote">„Wo Finsternis aus dem Gesträuche / Mit hundert schwarzen Augen sah“</span>?',o:['Personifikation','Vergleich','Alliteration','weiß ich nicht'],c:'Personifikation'},
+  {q:'Welcher Satz nennt eine <b>Funktion</b>?',o:['Das Gedicht hat einen Kreuzreim.','In V. 15 steht ein Ausruf.','Die Ausrufe in V. 15 f. zeigen, wie leidenschaftlich das lyrische Ich ist.','weiß ich nicht'],c:'Die Ausrufe in V. 15 f. zeigen, wie leidenschaftlich das lyrische Ich ist.'}];
+ const ans=[];
+ const box=document.createElement('div');app.appendChild(box);
+ qs.forEach((q,i)=>{const d=el(`<div class="card"><div>${i+1}. ${q.q}</div></div>`).firstChild;box.appendChild(d);
+  q.o.forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o;d.appendChild(b);
+   b.onclick=()=>{[...d.querySelectorAll('.opt')].forEach(x=>x.style.borderColor='');b.style.borderColor='var(--ber)';ans[i]=(o===q.c);
+     if(ans.filter(x=>x!==undefined).length===3)document.getElementById('dgo').disabled=false;};});});
+ app.appendChild(el('<div class="row"><button class="btn" id="dgo" disabled>Auswerten</button></div>'));
+ document.getElementById('dgo').onclick=()=>{const p=ans.filter(Boolean).length;S.check=p===3?3:(p===2?2:1);save();chooseWeg();};
+}
+function chooseWeg(){
+ app.innerHTML='';bar();
+ const rec=S.check||2;
+ app.appendChild(el(`<div class="station">Wähle deinen Weg</div><h2>Welcher Weg passt zu dir?</h2>
+ ${S.check?`<p>Nach deinem Check empfehlen wir dir <b>${WEGNAME[rec]}</b>. Du darfst aber selbst wählen und später jederzeit wechseln.</p>`:'<p>Du kannst jederzeit wechseln. Du landest dann am Anfang deiner aktuellen Station.</p>'}
+ <p>Alle Wege führen zum <b>gleichen Ziel</b>. Sie unterscheiden sich nur darin, wie viel Hilfe du bekommst.</p>`));
+ const info={1:'Mit Lückensätzen, Wortspeicher und Auswahlantworten. Viel Unterstützung.',2:'Mit Satzanfängen und Tipps zum Aufklappen.',3:'Freies Formulieren mit Checkliste. Dazu Profi-Aufgaben.'};
+ [1,2,3].forEach(w=>{const b=el(`<button class="opt"><b>${WEGNAME[w]}</b>${w===rec&&S.check?' ⭐ empfohlen':''}<br><small>${info[w]}</small></button>`).firstChild;app.appendChild(b);
+  b.onclick=()=>{const cur=S.weg&&steps[S.step]?steps[S.step].station:1;S.weg=w;steps=buildSteps(w);S.step=steps.findIndex(s=>s.station===cur);if(S.step<0)S.step=0;save();render();};});
+}
+document.getElementById('btnWeg').onclick=chooseWeg;
+function finish(){
+ bar();document.getElementById('bar').style.width='100%';
+ const bonusLeft=!S.bonus;
+ app.innerHTML=`<h1>Geschafft! 🎉</h1>
+ <div class="card big">In deinem Heft steht jetzt:<ul class="done"><li>✔ Einleitung und Inhaltsangabe</li><li>✔ zwei Form-Funktion-Sätze</li><li>✔ ein sprachliches Bild im Dreischritt</li>${S.bonus?'<li>✔ Bonus: Chiasmus und Sturm und Drang</li>':''}</ul>
+ Bearbeitet mit <b>${WEGNAME[S.weg]}</b>.</div>
+ <div class="card soft">Lies deinen ganzen Text noch einmal durch: Stimmen Präsens, Versangaben und „das lyrische Ich“?<br>Trage auf dem Arbeitsblatt ein, wie es dir ging.</div>
+ <div class="row">${bonusLeft?'<button class="btn" id="bon">Bonus: Sturm und Drang →</button>':''}<button class="btn sec" id="rst">Von vorn beginnen</button></div>`;
+ if(bonusLeft)document.getElementById('bon').onclick=()=>{S.bonus=true;S.step=steps.findIndex(s=>s.station===4);save();render();};
+ document.getElementById('rst').onclick=()=>{if(confirmReset()){S={weg:0,step:0,done:{}};save();render();}};
+}
+function confirmReset(){return window.confirm('Wirklich von vorn beginnen?');}
+if(S.weg)steps=buildSteps(S.weg);
+render();
+</script>
+</body>
+</html>
