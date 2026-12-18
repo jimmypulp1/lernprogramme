@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkstatt: Willkommen und Abschied – Stunde</title>
+<style>
+:root{--ber:#6D2E46;--rose:#A26769;--cream:#F6EEF0;--ink:#2B2B2B;--red:#C0392B}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#222;font-family:Calibri,"Segoe UI",Arial,sans-serif;color:var(--ink);overflow:hidden}
+#stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.slide{display:none;width:min(100vw,177.78vh);height:min(56.25vw,100vh);background:#fff;position:relative;padding:4.5% 5% 7% 5%;font-size:min(2.2vw,3.9vh)}
+.slide.active{display:flex;flex-direction:column}
+.slide.dark{background:var(--ber);color:#fff}
+.slide.soft{background:var(--cream)}
+h1,h2,.serif{font-family:Cambria,Georgia,serif}
+h1{font-size:3.4em;color:#fff}
+h2{font-size:1.75em;color:var(--ber);margin-bottom:.8em}
+.badge{position:absolute;top:5%;right:5%;border:2px solid var(--rose);background:var(--cream);color:var(--ber);font-weight:bold;padding:.25em .8em;border-radius:.5em;font-size:.75em}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.big{font-family:Cambria,Georgia,serif;font-size:3.6em;font-weight:bold;color:var(--ber)}
+.dark .big{color:#fff}
+.quote{font-family:Cambria,Georgia,serif;font-style:italic;font-size:1.9em;text-align:center;margin:1em 0 1.2em}
+.line{position:relative;height:4px;background:var(--ber);margin:0 4%}
+.line:before,.line:after{content:"";position:absolute;top:-9px;border:11px solid transparent}
+.line:before{left:-14px;border-right-color:var(--ber)}.line:after{right:-14px;border-left-color:var(--ber)}
+.ends{display:flex;justify-content:space-between;margin:.6em 3% 0;font-weight:bold;color:var(--ber)}
+.muted{color:var(--rose)}
+.grid{display:grid;gap:3%;flex:1}
+.g4{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr}
+.card{background:var(--cream);border:2px solid var(--rose);border-radius:.6em;padding:.6em .7em;position:relative}
+.card .n{font-family:Cambria,Georgia,serif;font-size:1.4em;font-weight:bold;color:var(--rose)}
+.card .t{position:absolute;top:.6em;right:.7em;color:var(--rose);font-size:.85em}
+.card b{display:block;color:var(--ber);margin:.3em 0 .2em;font-size:1.05em}
+.card small{font-size:.75em}
+.card.pause{background:#eee;border-color:#ccc}
+ol,ul{margin-left:1.3em;line-height:1.45}
+li{margin-bottom:.35em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:5%;flex:1}
+.box{background:var(--cream);border:2px solid var(--rose);border-radius:.6em;padding:.8em 1em}
+.box b{color:var(--ber)}
+.corners{display:grid;grid-template-columns:repeat(4,1fr);gap:2%;margin-bottom:1em}
+.corner{border:2px solid var(--ber);border-radius:.6em;text-align:center;padding:.4em}
+.corner span{display:block;font-family:Cambria,Georgia,serif;font-size:1.8em;font-weight:bold}
+.corner:nth-child(odd){background:var(--ber);color:#fff}
+.corner:nth-child(even){background:var(--cream);color:var(--ber)}
+.tl{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;position:relative;margin:1.2em 0 1.4em}
+.tl:before{content:"";position:absolute;left:0;right:0;top:2.05em;height:4px;background:var(--ber)}
+.tl div{position:relative}.tl .y{font-weight:bold;color:var(--ber)}.tl .h{font-size:1.5em;color:var(--ber);line-height:1.2;background:#fff;display:inline-block;padding:0 .2em}
+.tl .e{font-weight:bold;font-size:.8em}.tl .a{font-size:.75em;color:var(--rose)}
+.lead{border:2px solid var(--rose);background:var(--cream);border-radius:.6em;text-align:center;padding:.5em;font-family:Cambria,Georgia,serif;font-style:italic;font-weight:bold;color:var(--ber);font-size:1.3em}
+.merk{background:var(--ber);color:#fff;border-radius:.5em;padding:.5em .8em;font-weight:bold;margin-bottom:.8em}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:3%;margin:1em 0 1.2em}
+.steps div{background:#8A4560;border:1px solid #C98A99;border-radius:.5em;padding:.6em}
+.steps b{display:block;color:#F3D9E0}
+.heart{color:var(--rose);font-size:3em}
+/* Timer */
+.timer{position:absolute;left:5%;right:5%;bottom:4%;display:flex;align-items:center;gap:1em}
+.bar{flex:1;height:.55em;background:#E8DADF;border-radius:.3em;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--ber);transition:width .9s linear}
+.clock{font-family:Cambria,Georgia,serif;font-weight:bold;font-size:1.6em;color:var(--ber);min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.dark .clock{color:#fff}.dark .bar{background:#8A4560}.dark .bar i{background:#F3D9E0}
+.clock.done{color:var(--red);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.tbtn{border:2px solid var(--ber);background:#fff;color:var(--ber);border-radius:.4em;font-size:.75em;padding:.25em .7em;cursor:pointer;font-weight:bold}
+.hint{position:fixed;bottom:6px;right:10px;color:#888;font-size:12px;opacity:.6}
+#nav{position:fixed;bottom:6px;left:10px;color:#888;font-size:12px;opacity:.6}
+</style>
+<style>.qr{background:#fff;padding:.4em;border-radius:.4em;border:2px solid var(--line,#E8DADF)}.goal li{margin-bottom:.3em}.rule{display:grid;grid-template-columns:1fr 1fr;gap:4%;flex:1}.mini{font-size:.8em}.card small{font-size:.9em}section.soft[data-min] p{font-size:1.15em}</style></head>
+<body>
+<div id="stage">
+<section class="slide dark">
+  <div class="center" style="align-items:flex-start;text-align:left">
+    <div class="heart" style="color:#C98A99">♥</div>
+    <h1 style="font-size:3em">Werkstatt:<br>„Willkommen und Abschied“</h1>
+    <p style="font-size:1.3em;font-style:italic;color:#F3D9E0;margin-top:.4em">Eine kleine Gedichtanalyse – in deinem Tempo</p>
+    <p style="color:#F3D9E0;margin-top:2.5em;font-size:.8em">Deutsch 9b · Fr 18.12.2026 · 5./6. Stunde</p>
+  </div>
+</section>
+
+<section class="slide"><h2>Unsere Doppelstunde heute</h2>
+  <div class="grid" style="grid-template-columns:1fr 3fr 1fr 1fr;grid-template-rows:1fr;max-height:55%">
+    <div class="card"><span class="n">1</span><span class="t">10′</span><b>Start</b><small>Ziel, Auftrag, iPads</small></div>
+    <div class="card" style="background:#fff;border-width:3px;border-color:var(--ber)"><span class="n">2</span><span class="t">65′</span><b>Werkstatt im Lernprogramm</b><small>Einzelarbeit: Check → dein Weg → Station 1–3 → Bonus<br>Drei Schreibpunkte im Heft</small></div>
+    <div class="card"><span class="n">3</span><span class="t">10′</span><b>Abschluss</b><small>Selbsteinschätzung, Hefte abgeben</small></div>
+    <div class="card"><span class="n">4</span><span class="t">5′</span><b>Ausblick</b><small>Di 22.12.</small></div>
+  </div>
+  <p class="muted" style="font-style:italic;margin-top:1em">Ziel: Am Ende steht in deinem Heft eine kleine Gedichtanalyse.</p>
+</section>
+
+<section class="slide"><span class="badge">Einzelarbeit</span><h2>Dein Arbeitsauftrag</h2>
+  <div class="rule">
+    <div class="box"><b>Das schreibst du ins Heft</b>
+      <ol class="goal" style="margin-top:.5em">
+        <li>Einleitungssatz mit <b>Thema</b> und Inhaltsangabe</li>
+        <li>zwei Sätze <b>Form + Funktion</b> (Metrum, Ausrufe)</li>
+        <li>ein <b>sprachliches Bild</b> im Dreischritt</li>
+      </ol>
+      <p class="mini" style="margin-top:.6em">Überschrift: <b>Analyse: Willkommen und Abschied</b> + Datum</p></div>
+    <div><b style="color:var(--ber)">So arbeitest du</b>
+      <ul style="margin-top:.4em">
+        <li>allein und ruhig – ich führe parallel Gespräche</li>
+        <li>An den ✍️ Schreibpunkten: <b>ins Heft</b>, nicht ins iPad</li>
+        <li>danach Muster und Checkliste → mit <b>Farbstift</b> verbessern</li>
+        <li>Hängst du fest? Erst <b>💡 Tipp</b>, dann <b>Weg wechseln</b></li>
+        <li>Fertig? <b>Bonus</b> bearbeiten</li>
+      </ul></div>
+  </div>
+</section>
+
+<section class="slide"><span class="badge">Los geht’s</span><h2>Scanne den Code mit der Kamera des iPads</h2>
+  <div class="two" style="grid-template-columns:auto 1fr;align-items:center">
+    <img class="qr" src="data:image/png;base64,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" alt="QR-Code zum Lernprogramm" style="height:52vh;max-height:60vh;max-width:40vw">
+    <div>
+      <p style="font-size:1.15em"><b>1.</b> Kamera-App öffnen<br><b>2.</b> Code scannen und Link antippen<br><b>3.</b> „Check starten“</p>
+      <p class="mini muted" style="margin-top:1.2em;word-break:break-all">jimmypulp1.github.io/lernprogramme/<br>deutsch-9/willkommen-abschied-werkstatt</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide soft" data-min="65"><span class="badge">Werkstatt · Einzelarbeit</span><h2>Werkstatt läuft</h2>
+  <div class="two" style="grid-template-columns:1fr auto;align-items:start">
+    <div>
+      <p style="margin-bottom:.4em"><b>Schreibpunkte im Heft:</b></p>
+      <p>☐ 1 Einleitung + Inhaltsangabe<br>☐ 2 Form + Funktion<br>☐ 3 Bild im Dreischritt<br>☐ Bonus: Sturm und Drang</p>
+      <p class="muted" style="margin-top:.8em">💡 Tipp → Weg wechseln → weiterschreiben</p>
+    </div>
+    <img class="qr" src="data:image/png;base64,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" alt="QR-Code" style="height:28vh">
+  </div>
+</section>
+
+<section class="slide"><span class="badge">Abschluss</span><h2>Wie lief es?</h2>
+  <p>Schreibe unter deine Analyse und setze jeweils ein Zeichen: <b>✔</b> sicher · <b>~</b> teilweise · <b>?</b> noch nicht</p>
+  <div class="box" style="margin-top:.8em">
+    <ul>
+      <li>Ich kann einen Einleitungssatz mit Thema formulieren.</li>
+      <li>Ich kann eine Inhaltsangabe zu einem Gedicht schreiben.</li>
+      <li>Ich kann ein Formmerkmal mit seiner Funktion erklären.</li>
+      <li>Ich kann ein sprachliches Bild im Dreischritt deuten.</li>
+    </ul>
+    <p style="margin-top:.5em">Das fällt mir noch schwer: …</p></div>
+  <p style="margin-top:1em;font-weight:bold;color:var(--ber)">Danach: Heft aufgeschlagen bei der Analyse abgeben.</p>
+</section>
+
+<section class="slide dark"><h2 style="color:#fff">Wie geht es weiter?</h2>
+  <div class="steps">
+    <div><b>Di 22.12.</b>Rückmeldung zu euren Analysen</div>
+    <div><b>Di 22.12.</b>Sturm und Drang · winterliche Sehnsucht</div>
+    <div><b>Januar</b>Eine Analyse Schritt für Schritt</div>
+    <div><b>Mi 20.01.</b>Klassenarbeit: Gedichtanalyse</div></div>
+  <p style="color:#F3D9E0;margin-top:1em">Schönes Wochenende! ♥</p></section>
+
+</div>
+<div id="nav"></div>
+<div class="hint">← → blättern · Leertaste: Timer Start/Pause · R: Timer neu · F: Vollbild</div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];let cur=0,tick=null,left=0,total=0,running=false;
+// Timer-Leisten einbauen
+slides.forEach(s=>{const sec=s.dataset.min?s.dataset.min*60:(s.dataset.sec?+s.dataset.sec:0);if(!sec)return;s.dataset.total=sec;
+ if(s.dataset.sec&&!s.dataset.min){return;} // Wechselfolie: kein sichtbarer Timer nötig
+ const t=document.createElement('div');t.className='timer';const nx=s.querySelector('.badge')&&/Runde [12] von/.test(s.querySelector('.badge').textContent)?'⏭ Nächste Runde':'⏭ Weiter';t.innerHTML='<button class="tbtn">⏸ Pause</button><button class="tbtn nbtn">'+nx+'</button><div class="bar"><i></i></div><div class="clock"></div>';s.appendChild(t);
+ t.querySelector('.nbtn').onclick=e=>{e.stopPropagation();go(cur+1);};
+ t.querySelector('.tbtn').onclick=e=>{e.stopPropagation();toggle();};});
+let ac=null;function gong(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();[0,0.35,0.7].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=660;g.gain.setValueAtTime(0.0001,ac.currentTime+d);g.gain.exponentialRampToValueAtTime(0.5,ac.currentTime+d+0.02);g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+d+0.9);o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+1);});}catch(e){}}
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function render(){const s=slides[cur],c=s.querySelector('.clock'),b=s.querySelector('.bar i'),btn=s.querySelector('.tbtn:not(.nbtn)');if(!c)return;
+ c.textContent=left>0?fmt(left):'Zeit ist um!';c.classList.toggle('done',left<=0);b.style.width=(100*left/total)+'%';btn.textContent=running?'⏸ Pause':'▶ Start';}
+function start(){clearInterval(tick);running=true;tick=setInterval(()=>{if(!running)return;left--;if(left<=0){left=0;running=false;clearInterval(tick);render();const s=slides[cur];if(s.hasAttribute('data-auto')){if(s.dataset.min)gong();setTimeout(()=>go(cur+1),s.dataset.min?1200:0);}else gong();return;}render();},1000);render();}
+function toggle(){if(!slides[cur].dataset.total)return;if(left<=0){left=total;}running=!running;if(running)start();else render();}
+function go(i){if(i<0||i>=slides.length)return;clearInterval(tick);running=false;slides[cur].classList.remove('active');cur=i;const s=slides[cur];s.classList.add('active');
+ document.getElementById('nav').textContent=(cur+1)+' / '+slides.length;total=+s.dataset.total||0;left=total;if(total){start();}}
+document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown','ArrowDown'].includes(e.key)){e.preventDefault();go(cur+1);}else if(['ArrowLeft','PageUp','ArrowUp'].includes(e.key)){e.preventDefault();go(cur-1);}
+ else if(e.key===' '){e.preventDefault();toggle();}else if(e.key==='r'||e.key==='R'){left=total;running=true;start();}
+ else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}});
+document.getElementById('stage').addEventListener('click',e=>{if(e.target.closest('.tbtn'))return;go(e.clientX<innerWidth/4?cur-1:cur+1);});
+go(0);
+</script>
+</body>
+</html>
