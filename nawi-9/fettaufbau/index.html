@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Warum ist Butter fest und Öl flüssig? – NaWi 9</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2430;--mut:#5b6575;--acc:#1f6feb;--ok:#1a7f37;--bad:#c62828;--warn:#9a6700;--line:#d8dde5;--btn:#eef2f7;--hl:#fff4cc}
+@media (prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1b2029;--ink:#e8ecf2;--mut:#9aa4b2;--acc:#5aa2ff;--ok:#4cc26b;--bad:#ff6b6b;--warn:#e3b341;--line:#2e3542;--btn:#252c38;--hl:#3a3420}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{padding:10px 14px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
+h1{font-size:1.05rem;margin:0 0 6px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+nav button{flex:0 0 auto;min-height:40px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--btn);color:var(--ink);font-size:.85rem}
+nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+nav button.done::after{content:" ✓";color:var(--ok);font-weight:700}
+nav button.on.done::after{color:#fff}
+main{max-width:1100px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:1.15rem;margin:.1rem 0 .4rem}
+h3{font-size:1rem;margin:.8rem 0 .3rem}
+p{margin:.35rem 0}
+.lead{color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:900px){.grid2{grid-template-columns:1.15fr 1fr}}
+.view{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:none;background:var(--card)}
+.view canvas{display:block;width:100%;height:52vh;min-height:320px;max-height:560px;cursor:grab}
+.vtools{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.vtools button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1.1rem}
+.vhint{position:absolute;left:8px;bottom:8px;font-size:.72rem;color:var(--mut);background:var(--card);padding:2px 8px;border-radius:8px}
+.overlay{position:absolute;left:8px;top:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-weight:700;display:none}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
+.chip{min-height:48px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--btn);color:var(--ink);font-size:.95rem;text-align:left;cursor:pointer}
+.chip:disabled{opacity:.4;cursor:default}
+.chip.sel{border-color:var(--acc);background:rgba(31,111,235,.12)}
+.chip.right{border-color:var(--ok)}
+.chip.wrong{border-color:var(--bad)}
+.fb{padding:8px 10px;border-radius:10px;margin:8px 0;font-size:.95rem;min-height:2.4em}
+.fb.ok{background:rgba(26,127,55,.12);color:var(--ok)}
+.fb.bad{background:rgba(198,40,40,.12);color:var(--bad)}
+.fb.info{background:rgba(31,111,235,.08)}
+.btn{min-height:46px;padding:10px 16px;border-radius:10px;border:none;background:var(--acc);color:#fff;font-size:1rem;font-weight:600;margin:6px 6px 0 0;cursor:pointer}
+.btn2{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--btn);color:var(--ink);font-size:.95rem;margin:6px 6px 0 0;cursor:pointer}
+.btn:disabled,.btn2:disabled{opacity:.45;cursor:default}
+.heft{border:2px dashed var(--warn);border-radius:12px;padding:10px 12px;margin:12px 0;background:var(--hl)}
+.heft b.t{color:var(--warn)}
+.muster{display:none;border-left:4px solid var(--ok);padding:6px 10px;margin-top:8px;background:rgba(26,127,55,.07);border-radius:0 8px 8px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+td select{width:100%}
+select{white-space:normal}
+select,input[type=text]{font-size:16px;min-height:44px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+input[type=text]{width:9em}
+td input[type=text]{width:3.8em}
+td{word-break:break-word;hyphens:auto}
+table{border-collapse:collapse;width:100%;margin:6px 0;font-size:.95rem}
+td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--btn)}
+.seq{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.seqitem{padding:8px 10px;border-radius:10px;background:rgba(26,127,55,.10);border:1px solid var(--ok)}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+@media (max-width:600px){.cols{grid-template-columns:1fr}}
+.col{border:2px solid var(--line);border-radius:12px;padding:8px;min-height:90px;background:var(--btn);cursor:pointer}
+.col h4{margin:0 0 6px;font-size:.95rem}
+.col .placed{font-size:.88rem;padding:6px 8px;border-radius:8px;margin:4px 0;background:var(--card);border:1px solid var(--ok)}
+.sent{cursor:pointer;border-radius:4px;padding:1px 2px}
+.sent.mark{background:rgba(198,40,40,.18);text-decoration:underline wavy var(--bad)}
+.sent.found{background:rgba(26,127,55,.18)}
+.sent.miss{background:rgba(198,40,40,.25)}
+.text{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:var(--card)}
+.gap{display:inline-block;min-width:7.5em;min-height:34px;padding:2px 8px;margin:2px;border-bottom:2px solid var(--acc);border-radius:4px;cursor:pointer;background:var(--btn);vertical-align:middle;text-align:center}
+.gap.filled{background:rgba(31,111,235,.12)}
+.gap.ok{border-color:var(--ok);background:rgba(26,127,55,.15)}
+.gap.no{border-color:var(--bad);background:rgba(198,40,40,.15)}
+.gap.act{outline:2px solid var(--acc)}
+.small{font-size:.82rem;color:var(--mut)}
+.bar{height:8px;background:var(--btn);border-radius:6px;overflow:hidden;margin:6px 0}
+.bar>div{height:100%;background:var(--acc)}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--btn);font-size:.8rem;margin-right:4px}
+ul.check{list-style:none;padding:0}ul.check li{margin:4px 0}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.8rem;color:var(--mut)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+</style></head><body><header><h1>Warum ist Butter fest und Öl flüssig?</h1><nav id="nav"></nav></header><main id="main"></main>
+<p class="small" style="text-align:center;padding:0 12px 16px">NaWi-Projektkurs Jg. 9 · Simulationen und Messwerte sind vereinfacht (gerundete Richtwerte). Dieses Programm speichert und sendet keine Daten – dein Fortschritt geht beim Schließen verloren.</p>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const num=s=>parseFloat(String(s).trim().replace(',','.'));
+const done={};let cur='start';let tickers=[],lastT=0;
+function loop(ts){const dt=Math.min(.05,(ts-lastT)/1000||0);lastT=ts;tickers.forEach(f=>f(dt));requestAnimationFrame(loop)}
+function nav(){$('#nav').innerHTML=ST.map(s=>`<button class="${s.id===cur?'on':''} ${done[s.id]?'done':''}" data-id="${s.id}">${s.t}</button>`).join('');document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.id))}
+function markDone(id){if(!done[id]){done[id]=true;nav()}}
+function go(id){cur=id;nav();tickers=[];const m=$('#main');m.innerHTML='';const c=document.createElement('div');m.appendChild(c);R[id](c);scrollTo(0,0);const b=document.querySelector('#nav button.on');if(b)b.scrollIntoView({inline:'center',block:'nearest'})}
+const next=id=>`<button class="btn" onclick="go('${id}')">Weiter ›</button>`;
+function heft(task,muster,id){return`<div class="heft"><b class="t">✎ Ins Heft:</b> ${task}<div class="row"><label><input type="checkbox" id="hk_${id}" style="width:22px;height:22px;vertical-align:middle"> Ich habe es ins Heft geschrieben.</label></div><button class="btn2" id="hm_${id}" disabled>Musterlösung zum Vergleichen</button><div class="muster" id="ms_${id}">${muster}</div></div>`}
+function heftBind(id){const k=$('#hk_'+id),b=$('#hm_'+id);k.onchange=()=>{b.disabled=!k.checked};b.onclick=()=>{$('#ms_'+id).style.display='block'}}
+function addHeft(el,task,muster,id,nx){el.insertAdjacentHTML('beforeend',heft(task,muster,id)+(nx?next(nx):''));heftBind(id)}
+function mc(el,q,opts,ai,expl,onDone){const ord=shuffle(opts.map((_,i)=>i));let tries=0;const box=document.createElement('div');box.className='q';box.innerHTML=`<p><b>${q}</b></p>${ord.map(i=>`<button class="chip" style="display:block;width:100%;margin:6px 0" data-i="${i}">${opts[i]}</button>`).join('')}<div class="fb info">Wähle eine Antwort.</div>`;el.appendChild(box);
+  const fb=box.querySelector('.fb');box.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===ai){b.classList.add('right');fb.className='fb ok';fb.innerHTML='Richtig! '+expl;box.querySelectorAll('.chip').forEach(x=>x.disabled=true);onDone&&onDone(tries===0)}
+   else{b.classList.add('wrong');b.disabled=true;tries++;fb.className='fb bad';if(tries>=2){fb.innerHTML='Richtig ist: „'+opts[ai]+'“. '+expl;box.querySelectorAll('.chip').forEach(x=>{x.disabled=true;if(+x.dataset.i===ai)x.classList.add('right')});onDone&&onDone(false)}else fb.textContent='Noch nicht – überlege noch einmal.'}})}
+function mcSeries(el,list,fin){let n=0;list.forEach(q=>mc(el,q[0],q[1],q[2],q[3],()=>{if(++n===list.length)fin()}))}
+/* Karten in Spalten sortieren: cards=[[text,colKey,erklaerung]], cols=[[key,titel]] */
+function sorter(el,cards,cols,hintWrong,fin){const order=shuffle(cards.map((_,i)=>i));const place={};let sel=null,errs=0;
+ el.insertAdjacentHTML('beforeend',`<div class="tray srt-cards" style="grid-template-columns:1fr"></div><div class="cols" style="grid-template-columns:repeat(${Math.min(cols.length,3)},1fr)">${cols.map(c=>`<div class="col" data-c="${c[0]}"><h4>${c[1]}</h4><div></div></div>`).join('')}</div><div class="fb info srt-fb">Tippe zuerst eine Karte an, dann die passende Spalte.</div>`);
+ const cardsEl=el.querySelector('.srt-cards'),fb=el.querySelector('.srt-fb');
+ const draw=()=>{cardsEl.innerHTML=order.filter(i=>place[i]===undefined).map(i=>`<button class="chip ${sel===i?'sel':''}" data-i="${i}">${cards[i][0]}</button>`).join('');
+  cardsEl.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;draw()});
+  el.querySelectorAll('.col').forEach(c=>{c.querySelector('div').innerHTML=Object.keys(place).filter(i=>place[i]===c.dataset.c).map(i=>`<div class="placed">${cards[i][0]}${cards[i][2]?`<br><span class="small">${cards[i][2]}</span>`:''}</div>`).join('')})};
+ el.querySelectorAll('.col').forEach(c=>c.onclick=()=>{if(sel===null)return;if(cards[sel][1]===c.dataset.c){place[sel]=c.dataset.c;fb.className='fb ok';fb.innerHTML='Richtig. '+(cards[sel][2]||'');sel=null;draw();if(Object.keys(place).length===cards.length){fb.innerHTML=`<b>Alles sortiert!</b> (${errs} Fehlversuche)`;fin&&fin()}}
+  else{errs++;fb.className='fb bad';fb.innerHTML=hintWrong?hintWrong(cards[sel],c.dataset.c):'Noch nicht – überlege noch einmal.';}});draw()}
+/* Lückentext: txt mit {Wort}, extra=Ablenker */
+function gapText(el,txt,extra,fin){const gaps=[];const html=txt.replace(/\{([^}]+)\}/g,(_,w)=>{gaps.push(w);return`<span class="gap" data-g="${gaps.length-1}">&nbsp;</span>`});
+ const bank=shuffle([...gaps,...extra]);const fill={};let act=0,at=0;
+ el.insertAdjacentHTML('beforeend',`<div class="text gt">${html}</div><div class="tray gtb"></div><button class="btn gtc">Prüfen</button><button class="btn2 gtx">Leeren</button><div class="fb info gtf">Tippe eine Lücke an und dann das passende Wort.</div>`);
+ const T=el.querySelector('.gt'),B=el.querySelector('.gtb'),F=el.querySelector('.gtf');
+ const draw=()=>{T.querySelectorAll('.gap').forEach(g=>{const i=+g.dataset.g;g.innerHTML=fill[i]?esc(fill[i]):'&nbsp;';g.classList.toggle('filled',!!fill[i]);g.classList.toggle('act',i===act);g.onclick=()=>{if(fill[i])delete fill[i];act=i;g.classList.remove('ok','no');draw()}});
+  const cnt={};Object.values(fill).forEach(w=>cnt[w]=(cnt[w]||0)+1);const avail={};bank.forEach(w=>avail[w]=(avail[w]||0)+1);
+  B.innerHTML=bank.map((w,k)=>`<button class="chip" data-k="${k}" ${(cnt[w]||0)>=avail[w]?'disabled':''}>${esc(w)}</button>`).join('');
+  B.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{fill[act]=bank[+b.dataset.k];for(let j=1;j<=gaps.length;j++){const n=(act+j)%gaps.length;if(!fill[n]){act=n;break}}draw()})};draw();
+ el.querySelector('.gtx').onclick=()=>{Object.keys(fill).forEach(k=>delete fill[k]);act=0;T.querySelectorAll('.gap').forEach(g=>g.classList.remove('ok','no'));draw()};
+ el.querySelector('.gtc').onclick=()=>{at++;let ok=0;T.querySelectorAll('.gap').forEach(g=>{const i=+g.dataset.g,r=fill[i]===gaps[i];g.classList.toggle('ok',r);g.classList.toggle('no',!r);if(r)ok++});
+  if(ok===gaps.length||at>=3){if(ok<gaps.length){gaps.forEach((w,i)=>fill[i]=w);draw();T.querySelectorAll('.gap').forEach(g=>g.classList.add('ok'))}F.className='fb ok';F.textContent=ok===gaps.length?'Alle Lücken richtig!':'Hier ist die Lösung – lies den Text noch einmal in Ruhe.';fin&&fin();el.querySelector('.gtc').disabled=true}
+  else{F.className='fb bad';F.textContent=`${ok} von ${gaps.length} richtig. Rot markierte Lücken antippen und neu füllen.`}}}
+/* Reihenfolge antippen */
+function orderTask(el,items,fin){const pool=shuffle(items.map((_,i)=>i));const seq=[];let err=0;
+ el.insertAdjacentHTML('beforeend','<div class="seq ot-s"></div><div class="tray ot-p" style="grid-template-columns:1fr"></div><div class="fb info ot-f">Womit beginnt es?</div>');
+ const S=el.querySelector('.ot-s'),P=el.querySelector('.ot-p'),F=el.querySelector('.ot-f');
+ const draw=()=>{S.innerHTML=seq.map((i,k)=>`<div class="seqitem">${k+1}. ${items[i]}</div>`).join('');P.innerHTML=pool.filter(i=>!seq.includes(i)).map(i=>`<button class="chip" data-i="${i}">${items[i]}</button>`).join('');
+  P.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===seq.length){seq.push(i);F.className='fb ok';F.textContent='Richtig.';draw();if(seq.length===items.length){F.innerHTML='<b>Reihenfolge komplett!</b>';fin&&fin()}}else{err++;F.className='fb bad';F.textContent=err%3===0?`Tipp: Als Nächstes kommt „${items[seq.length]}“.`:'Das kommt später.'}})};draw()}
+function endPage(el,checks,task,muster){const st=ST.filter(s=>!['start','ende'].includes(s.id));const n=st.filter(s=>done[s.id]).length;
+ el.innerHTML=`<div class="card"><h2>Abschluss</h2><p>Du hast <b>${n} von ${st.length}</b> Stationen abgeschlossen.</p><div class="bar"><div style="width:${n/st.length*100}%"></div></div>
+ <ul class="check">${st.map(s=>`<li>${done[s.id]?'✅':'⬜'} <a href="#" onclick="go('${s.id}');return false">${s.t}</a></li>`).join('')}</ul>
+ <h3>Selbsteinschätzung</h3><ul class="check">${checks.map(t=>`<li><label><input type="checkbox" style="width:20px;height:20px;vertical-align:middle"> ${t}</label></li>`).join('')}</ul>${heft(task,muster,'ende')}</div>`;heftBind('ende')}
+
+const ST=[{id:'start',t:'Start'},{id:'schmelz',t:'1 Schmelzlabor'},{id:'bau',t:'2 Fettmolekül bauen'},{id:'sim',t:'3 Teilchen-Simulation'},{id:'daten',t:'4 Daten deuten'},{id:'luecke',t:'5 Lückentext'},{id:'ende',t:'Abschluss'}];
+const R={};
+R.start=el=>{el.innerHTML=`<div class="card"><h2>🎄 Warum ist Butter fest und Öl flüssig?</h2>
+<p>Plätzchen backen: Die Butter kommt hart aus dem Kühlschrank, das Sonnenblumenöl ist immer flüssig, und Kokosfett schmilzt schon in der warmen Hand. Alles sind Fette – warum verhalten sie sich so verschieden?</p>
+<p>In diesem Lernpfad</p><ul><li>bestimmst du im virtuellen Wasserbad, wann verschiedene Fette schmelzen,</li><li>baust du Fettmoleküle aus ihren Bausteinen,</li><li>untersuchst du in einer Teilchen-Simulation, warum manche Fette fest sind,</li><li>und deutest echte Daten – mit einer kniffligen Ausnahme.</li></ul>
+<p>An jeder Station gibt es eine <span class="badge" style="background:var(--hl)">✎ Ins Heft</span>-Aufgabe. Erst aufschreiben, dann die Musterlösung ansehen.</p><p class="small">Dauer: etwa 40 Minuten. Alle Temperaturen sind gerundete Richtwerte – je nach Sorte weichen sie etwas ab.</p>${next('schmelz')}</div>`};
+
+/* ---------- 1 Schmelzlabor ---------- */
+const FETTE=[{n:'Sonnenblumenöl',a:-17,b:-10},{n:'Kokosfett',a:22,b:26},{n:'Butter',a:28,b:38},{n:'Schweineschmalz',a:32,b:42},{n:'Stearinsäure (Reinstoff)',a:69,b:69}];
+function tubeSVG(T,f){const frac=T<f.a?0:T>=f.b?1:(f.b===f.a?1:(T-f.a)/(f.b-f.a));const h=120,liq=h*frac,sol=h-liq;
+ return`<svg viewBox="0 0 60 190" width="56"><defs><pattern id="hs" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#eee6c8"/><line x1="0" y1="0" x2="0" y2="6" stroke="#b8a76a" stroke-width="3"/></pattern></defs>
+ <rect x="12" y="10" width="36" height="170" rx="17" fill="none" stroke="currentColor" stroke-width="2.5"/><clipPath id="c${f.n.length}"><rect x="14" y="12" width="32" height="166" rx="15"/></clipPath>
+ <g clip-path="url(#c${f.n.length})"><rect x="14" y="${178-h}" width="32" height="${sol}" fill="url(#hs)"/><rect x="14" y="${178-h+sol}" width="32" height="${liq+2}" fill="#f2d65a" opacity=".85"/></g></svg>`}
+R.schmelz=el=>{let T=20;el.innerHTML=`<div class="card"><h2>1 · Schmelzlabor</h2><p class="lead">Die Reagenzgläser stehen in einem Wasserbad. Stelle die Temperatur ein und beobachte genau: Bei welcher Temperatur <b>beginnt</b> ein Fett zu schmelzen, wann ist es <b>vollständig</b> flüssig?</p>
+<div class="info" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span><span class="dot" style="background:repeating-linear-gradient(45deg,#eee6c8 0 3px,#b8a76a 3px 6px)"></span>fest</span><span><span class="dot" style="background:#f2d65a"></span>flüssig</span><span class="small">Tipp: Mit den Knöpfen gehst du in 1-°C-Schritten.</span></div>
+<div class="row"><button class="btn2" id="tm">−1</button><input type="range" id="tr" min="-25" max="80" value="20" style="flex:1 1 200px"><button class="btn2" id="tp">+1</button><b id="tv" style="min-width:5em;font-size:1.3rem">20 °C</b></div>
+<div id="tubes" class="row" style="justify-content:space-around;align-items:flex-end"></div>
+<h3>Messtabelle</h3><table><tr><th>Fett</th><th>Schmelzbeginn (°C)</th><th>vollständig flüssig (°C)</th></tr>${FETTE.map((f,i)=>`<tr><td>${f.n}</td><td><input type="text" inputmode="decimal" id="a${i}"></td><td><input type="text" inputmode="decimal" id="b${i}"></td></tr>`).join('')}</table>
+<button class="btn" id="chk">Werte prüfen</button><div class="fb info" id="sfb">Trage deine Beobachtungen ein. Toleranz: ±2 °C.</div><div id="sq"></div></div>`;
+ const draw=()=>{$('#tv').textContent=T+' °C';$('#tr').value=T;$('#tubes').innerHTML=FETTE.map(f=>`<div style="text-align:center;width:72px">${tubeSVG(T,f)}<div class="small">${f.n}</div></div>`).join('')};draw();
+ $('#tr').oninput=e=>{T=+e.target.value;draw()};$('#tm').onclick=()=>{T=Math.max(-25,T-1);draw()};$('#tp').onclick=()=>{T=Math.min(80,T+1);draw()};
+ let at=0;$('#chk').onclick=()=>{at++;let ok=0;FETTE.forEach((f,i)=>{[['a',f.a],['b',f.b]].forEach(([k,v])=>{const e=$('#'+k+i),g=Math.abs(num(e.value)-v)<=2;e.style.borderColor=g?'var(--ok)':'var(--bad)';if(g)ok++})});const F=$('#sfb');
+  if(ok===10||at>=3){if(ok<10)FETTE.forEach((f,i)=>{$('#a'+i).value=f.a;$('#b'+i).value=f.b});F.className='fb ok';F.textContent=ok===10?'Alle Werte stimmen!':'Hier sind die Werte – vergleiche sie mit deinen.';$('#chk').disabled=true;
+   mcSeries($('#sq'),[['Was fällt beim Vergleich der Fette mit der Stearinsäure auf?',['Die Fette schmelzen über einen Temperaturbereich, die Stearinsäure bei einer festen Temperatur.','Alle schmelzen bei genau einer Temperatur.','Die Stearinsäure schmilzt am langsamsten.'],0,'Reinstoffe haben eine feste Schmelztemperatur.'],
+    ['Was folgt daraus für die Fette?',['Fette sind Reinstoffe.','Fette sind Gemische aus verschiedenen Fettmolekülen, die bei unterschiedlichen Temperaturen schmelzen.','Fette enthalten Wasser.'],1,'Erst schmelzen die Moleküle mit niedriger Schmelztemperatur, zuletzt die mit hoher – das ergibt den Schmelzbereich.']],()=>{
+    addHeft($('#sq'),'Übertrage die Messtabelle. Formuliere zwei Ergebnissätze: einen zur Reihenfolge der Fette und einen zur Frage „Schmelzbereich oder Schmelztemperatur?“.','<p>Sonnenblumenöl ist schon bei −10 °C flüssig, Kokosfett schmilzt ab ca. 22 °C, Butter ab ca. 28 °C, Schmalz ab ca. 32 °C.</p><p>Fette schmelzen nicht bei einer bestimmten Temperatur, sondern in einem Schmelzbereich. Das zeigt, dass Fette Gemische aus verschiedenen Fettmolekülen sind – der Reinstoff Stearinsäure schmilzt dagegen scharf bei 69 °C.</p>','schmelz','bau');markDone('schmelz')})}
+  else{F.className='fb bad';F.textContent=`${ok} von 10 Werten passen. Rot markierte noch einmal beobachten – geh in 1-°C-Schritten vor.`}}};
+
+/* ---------- 2 Fettmolekül bauen ---------- */
+const FS={stear:{n:'Stearinsäure',c:18,k:0},palm:{n:'Palmitinsäure',c:16,k:0},laurin:{n:'Laurinsäure',c:12,k:0},oel:{n:'Ölsäure',c:18,k:1},linol:{n:'Linolsäure',c:18,k:2}};
+function chainPath(x,y,fs){let p=`M${x} ${y}`,ang=0,cx=x,cy=y;const segs=fs.c-1,dbl=[];const kinkAt=fs.k===1?[8]:fs.k===2?[8,11]:[];const L=8;let pts=[[cx,cy]];
+ for(let i=0;i<segs;i++){if(kinkAt.includes(i)){ang+=0.55;dbl.push(i)}const dy=(i%2?-1:1)*4;cx+=L*Math.cos(ang)-dy*Math.sin(ang)*0;cy+=L*Math.sin(ang)+(i%2?-4:4)*Math.cos(ang);pts.push([cx,cy])}
+ let s=`<polyline points="${pts.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#c99a00" stroke-width="2.6" stroke-linejoin="round"/>`;
+ dbl.forEach(i=>{const[a,b]=[pts[i],pts[i+1]];const nx=-(b[1]-a[1]),ny=b[0]-a[0],l=Math.hypot(nx,ny);s+=`<line x1="${a[0]+nx/l*3}" y1="${a[1]+ny/l*3}" x2="${b[0]+nx/l*3}" y2="${b[1]+ny/l*3}" stroke="#c62828" stroke-width="2"/>`});return s}
+function fatSVG(sel){let s=`<svg viewBox="0 0 260 160" width="100%" style="max-width:420px"><rect x="10" y="20" width="34" height="120" rx="6" fill="#1f6feb22" stroke="#1f6feb"/><text x="27" y="15" font-size="10" text-anchor="middle" fill="currentColor">Glycerin</text>`;
+ [40,80,120].forEach((y,i)=>{s+=`<circle cx="27" cy="${y}" r="5" fill="#1f6feb"/>`;if(sel[i]){s+=`<line x1="32" y1="${y}" x2="50" y2="${y}" stroke="#666" stroke-width="2"/>`+chainPath(50,y,FS[sel[i]])}else s+=`<text x="40" y="${y+4}" font-size="11" fill="#888">– OH (frei)</text>`});
+ return s+'</svg>'}
+R.bau=el=>{let sel=[null,null,null],task=0;const TASKS=[{t:'Baue ein beliebiges Fettmolekül: Hänge an jede der drei Stellen des Glycerins eine Fettsäure.',ok:s=>s.every(Boolean),hint:'Alle drei Stellen müssen besetzt sein.'},
+ {t:'Baue ein Fettmolekül, wie es typisch in <b>Butter</b> oder <b>Schmalz</b> vorkommt: fest bei Raumtemperatur – nur <b>gesättigte</b> Fettsäuren (ohne Doppelbindung).',ok:s=>s.every(x=>x&&FS[x].k===0),hint:'Gesättigte Fettsäuren haben keine Doppelbindung und keinen Knick.'},
+ {t:'Baue ein Fettmolekül, wie es typisch in <b>Sonnenblumenöl</b> vorkommt: mindestens zwei <b>ungesättigte</b> Fettsäuren.',ok:s=>s.every(Boolean)&&s.filter(x=>FS[x].k>0).length>=2,hint:'Ungesättigte Fettsäuren enthalten Doppelbindungen (rot) – dort hat die Kette einen Knick.'}];
+ el.innerHTML=`<div class="card"><h2>2 · Ein Fettmolekül bauen</h2><div class="info"><p>Ein Fettmolekül besteht aus einem <b>Glycerin</b>-Baustein, an den <b>drei Fettsäuren</b> gebunden sind. Fettsäuren sind lange Ketten aus Kohlenstoff-Atomen (in der Zeichnung: jede Ecke ein C-Atom).</p>
+<p><b>Gesättigte</b> Fettsäuren haben nur Einfachbindungen und sind gerade. <b>Ungesättigte</b> Fettsäuren haben eine oder mehrere <span style="color:var(--bad)">Doppelbindungen</span> – an jeder entsteht ein Knick.</p></div>
+<p id="task" style="font-weight:600"></p><div id="mol"></div><p class="small">Tippe auf eine Fettsäure, dann auf „an Stelle 1/2/3“. Antippen einer besetzten Stelle leert sie.</p>
+<div class="tray" id="fsb"></div><div class="row" id="slots"></div><button class="btn" id="bchk">Prüfen</button><div class="fb info" id="bfb"></div><div id="bq"></div></div>`;
+ let pick=null;const draw=()=>{$('#task').innerHTML=`Auftrag ${task+1} von 3: `+TASKS[task].t;$('#mol').innerHTML=fatSVG(sel);
+  $('#fsb').innerHTML=Object.entries(FS).map(([k,f])=>`<button class="chip ${pick===k?'sel':''}" data-k="${k}"><b>${f.n}</b><br><span class="small">${f.c} C-Atome · ${f.k===0?'gesättigt':f.k+' Doppelbindung'+(f.k>1?'en':'')}</span></button>`).join('')+`<button class="chip ${pick==='x'?'sel':''}" data-k="x"><b>Glucose</b><br><span class="small">Zucker</span></button>`;
+  $('#slots').innerHTML=[0,1,2].map(i=>`<button class="btn2" data-i="${i}">an Stelle ${i+1}${sel[i]?': '+FS[sel[i]].n:''}</button>`).join('');
+  document.querySelectorAll('#fsb .chip').forEach(b=>b.onclick=()=>{pick=b.dataset.k;draw()});
+  document.querySelectorAll('#slots .btn2').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(pick==='x'){$('#bfb').className='fb bad';$('#bfb').textContent='Glucose ist ein Zucker, keine Fettsäure – sie gehört nicht in ein Fettmolekül.';return}if(!pick||sel[i]===pick){sel[i]=null}else sel[i]=pick;draw()})};draw();
+ $('#bchk').onclick=()=>{const T=TASKS[task],F=$('#bfb');if(T.ok(sel)){F.className='fb ok';F.innerHTML=['Prima – ein vollständiges Fettmolekül! Weil die drei Ketten nebeneinander liegen, nennt man diese Darstellung auch „Kamm-Modell“.','Richtig: Lauter gerade Ketten – sie können sich dicht aneinanderlegen.','Richtig: Die Knicke an den Doppelbindungen sperren die Ketten auseinander.'][task];
+   if(task<2){task++;sel=[null,null,null];setTimeout(draw,1400)}else{$('#bchk').disabled=true;
+    mcSeries($('#bq'),[['Was unterscheidet eine gesättigte von einer ungesättigten Fettsäure?',['Ungesättigte Fettsäuren enthalten mindestens eine C=C-Doppelbindung, an der die Kette einen Knick hat.','Ungesättigte Fettsäuren sind kürzer.','Gesättigte Fettsäuren enthalten Wasser.'],0,'„Gesättigt“ heißt: Jedes C-Atom trägt so viele H-Atome wie möglich – es gibt keine Doppelbindungen.'],
+     ['Warum gibt es so viele verschiedene Fette?',['Weil Glycerin in vielen Formen vorkommt.','Weil an das Glycerin viele verschiedene Fettsäuren in unterschiedlichen Kombinationen gebunden sein können.','Weil Fette unterschiedlich viel Wasser enthalten.'],1,'Ein natürliches Fett ist ein Gemisch vieler solcher Kombinationen – daher der Schmelzbereich.']],()=>{
+     addHeft($('#bq'),'Zeichne vereinfacht ein Fettmolekül im Kamm-Modell mit einer gesättigten und zwei ungesättigten Fettsäuren. Beschrifte: Glycerin-Baustein, gesättigte Fettsäure, ungesättigte Fettsäure, Doppelbindung.','<p>Zeichnung: senkrechter Glycerin-Baustein links, daran drei waagerechte Zickzack-Ketten. Eine Kette gerade (gesättigt), zwei mit Knick und markierter Doppelbindung (ungesättigt).</p><p>Merksatz: Fettmoleküle bestehen aus einem Glycerin-Baustein und drei Fettsäuren. Gesättigte Fettsäuren sind gerade, ungesättigte haben an jeder Doppelbindung einen Knick.</p>','bau','sim');markDone('bau')})}}
+  else{F.className='fb bad';F.textContent='Noch nicht. '+T.hint}}};
+
+/* ---------- 3 Teilchen-Simulation ---------- */
+R.sim=el=>{el.innerHTML=`<div class="card"><h2>3 · Teilchen-Simulation</h2><p class="lead">Hier siehst du Fettsäure-Ketten in einem Fett. Verändere den Anteil der ungesättigten Fettsäuren und die Temperatur. Beobachte, wie dicht die Ketten liegen und ob das Fett fest oder flüssig ist.</p>
+<canvas id="sc" style="width:100%;height:300px;border:1px solid var(--line);border-radius:12px;background:var(--card)"></canvas>
+<p><label>Anteil ungesättigter Fettsäuren: <b id="uv">0 %</b><br><input type="range" id="u" min="0" max="100" step="10" value="0" style="width:100%"></label></p>
+<p><label>Temperatur: <b id="tv">20 °C</b><br><input type="range" id="t" min="-20" max="60" value="20" style="width:100%"></label></p>
+<div class="fb info" id="simfb"></div><div id="simq"></div></div>`;
+ const cv=$('#sc'),ctx=cv.getContext('2d');const rs=()=>{const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);return r};let box=rs();
+ let U=0,T=20;const N=24;const mol=[];for(let i=0;i<N;i++)mol.push({kink:false,x:0,y:0,a:0,vx:0,vy:0,va:0,ph:Math.random()*6});
+ const mp=()=>Math.round(45-65*U/100);const setKinks=()=>{const k=Math.round(N*U/100);shuffle(mol.map((_,i)=>i)).forEach((i,n)=>mol[i].kink=n<k)};setKinks();
+ const upd=()=>{$('#uv').textContent=U+' %';$('#tv').textContent=T+' °C';const m=mp(),liq=T>m;const F=$('#simfb');F.className='fb info';
+  F.innerHTML=`Geschätzte Schmelztemperatur: <b>ca. ${m} °C</b> · Zustand bei ${T} °C: <b>${liq?'flüssig':'fest'}</b> · Abstand der Ketten: <b>${U<30?'sehr dicht':U<70?'mittel':'locker'}</b>`};upd();
+ $('#u').oninput=e=>{U=+e.target.value;setKinks();upd();sawU.add(U>=70?'h':U<=20?'l':'m')};$('#t').oninput=e=>{T=+e.target.value;upd()};const sawU=new Set();
+ let SC=1;const drawChain=(x,y,a,kink)=>{ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(SC,SC);ctx.beginPath();let px=0,py=0;ctx.moveTo(0,0);for(let i=0;i<14;i++){let ang=(kink&&i>=7)?0.6:0;px+=6*Math.cos(ang);py+=6*Math.sin(ang)+(i%2?-3:3)*Math.cos(ang);ctx.lineTo(px,py)}
+  ctx.strokeStyle=kink?'#d97706':'#c99a00';ctx.lineWidth=2.4;ctx.stroke();ctx.fillStyle='#1f6feb';ctx.beginPath();ctx.arc(0,0,4,0,6.3);ctx.fill();ctx.restore()};
+ tickers=[dt=>{const W=box.width,H=box.height;ctx.clearRect(0,0,W,H);const m=mp(),liq=T>m;SC=Math.min(W/430,1.7);const gap=(13+U/100*16)*SC;const cols=4,rows=6;const amp=Math.max(0.3,(T+20)/80*3);
+  mol.forEach((o,i)=>{const r=Math.floor(i/cols),c=i%cols;const tx=W/2-cols*52*SC+c*105*SC+10,ty=H/2-rows*gap/2+r*gap+ (o.kink?6:0);o.ph+=dt*(2+T/10);
+   if(liq){o.vx+=(Math.random()-.5)*amp*0.6;o.vy+=(Math.random()-.5)*amp*0.6;o.va+=(Math.random()-.5)*0.05;o.vx*=0.96;o.vy*=0.96;o.va*=0.95;o.x+=o.vx;o.y+=o.vy;o.a+=o.va;if(o.x<10||o.x>W-95*SC)o.vx*=-1;if(o.y<10||o.y>H-20)o.vy*=-1;o.x=Math.max(10,Math.min(W-95*SC,o.x));o.y=Math.max(10,Math.min(H-20,o.y))}
+   else{o.x+=(tx-o.x)*0.08;o.y+=(ty-o.y)*0.08;o.a+=(0-o.a)*0.08;o.x+=Math.sin(o.ph)*amp*0.15;o.y+=Math.cos(o.ph*1.3)*amp*0.15}
+   drawChain(o.x,o.y,o.a,o.kink)});
+  ctx.fillStyle='#8a94a3';ctx.font='12px system-ui';ctx.fillText(liq?'flüssig: Ketten bewegen sich frei':'fest: Ketten liegen geordnet nebeneinander',10,H-8)}];
+ mol.forEach((o,i)=>{o.x=60+(i%4)*95;o.y=40+Math.floor(i/4)*20});
+ const q=$('#simq');q.innerHTML='<p class="small">Probiere mindestens 0 %, 50 % und 100 % ungesättigte Fettsäuren aus. Dann beantworte die Fragen.</p>';
+ mcSeries(q,[['Was beobachtest du, wenn der Anteil ungesättigter Fettsäuren steigt?',['Die Ketten liegen lockerer, die Schmelztemperatur sinkt.','Die Ketten liegen dichter, die Schmelztemperatur steigt.','Es ändert sich nichts.'],0,'Je mehr ungesättigte Fettsäuren, desto niedriger die Schmelztemperatur.'],
+  ['Erkläre: Warum schmilzt ein Fett mit vielen ungesättigten Fettsäuren schon bei niedriger Temperatur?',['Die Doppelbindungen sind besonders schwach und brechen beim Erwärmen.','Die Knicke verhindern, dass sich die Ketten dicht aneinanderlegen. Die Anziehungskräfte zwischen den Molekülen sind deshalb schwächer und werden schon bei geringer Wärme überwunden.','Ungesättigte Fettsäuren enthalten Wasser.'],1,'Dichte Packung = starke Anziehung = hohe Schmelztemperatur.']],()=>{
+  addHeft(q,'Formuliere einen Je-desto-Satz zum Anteil ungesättigter Fettsäuren und zur Schmelztemperatur. Erkläre ihn auf der Teilchenebene in 2–3 Sätzen und skizziere „dicht gepackt“ und „locker gepackt“ nebeneinander.','<p>Je höher der Anteil an ungesättigten Fettsäuren, desto niedriger ist die Schmelztemperatur eines Fettes.</p><p>Gesättigte Fettsäuren sind gerade und können sich dicht nebeneinanderlegen; zwischen ihnen wirken starke Anziehungskräfte. Ungesättigte Fettsäuren haben Knicke, die Ketten liegen locker, die Anziehungskräfte sind schwächer – schon wenig Wärme reicht, um sie zu überwinden: Das Fett ist bei Raumtemperatur flüssig.</p>','sim','daten');markDone('sim')})};
+
+/* ---------- 4 Daten deuten ---------- */
+R.daten=el=>{el.innerHTML=`<div class="card"><h2>4 · Echte Daten deuten</h2><p class="lead">Die Tabelle zeigt, wie viel Prozent der Fettsäuren gesättigt sind (gerundete Durchschnittswerte).</p>
+<table><tr><th>Fett</th><th>gesättigte Fettsäuren</th><th>Schmelzbereich</th></tr><tr><td>Sonnenblumenöl</td><td>ca. 11 %</td><td>unter −10 °C</td></tr><tr><td>Olivenöl</td><td>ca. 15 %</td><td>flüssig bei Raumtemperatur</td></tr><tr><td>Schweineschmalz</td><td>ca. 40 %</td><td>ca. 32–42 °C</td></tr><tr><td>Butter</td><td>ca. 65 %</td><td>ca. 28–38 °C</td></tr><tr><td>Kokosfett</td><td>ca. 90 %</td><td>ca. 22–26 °C</td></tr></table>
+<h3>a) Fest oder flüssig bei 20 °C?</h3><div id="d1"></div><div id="d2"></div></div>`;
+ sorter($('#d1'),[['Sonnenblumenöl','fl'],['Olivenöl','fl'],['Schweineschmalz','fe'],['Butter','fe'],['Kokosfett','fe','knapp – in der warmen Hand schmilzt es']],[['fe','🧊 fest'],['fl','💧 flüssig']],()=>'Schau in die Spalte Schmelzbereich: Liegt 20 °C darunter oder darüber?',()=>{
+  const q=$('#d2');q.innerHTML='<h3>b) Die Regel – und eine Ausnahme</h3>';
+  mcSeries(q,[['Welche Regel lässt sich für Sonnenblumenöl, Olivenöl, Schmalz und Butter ablesen?',['Je höher der Anteil gesättigter Fettsäuren, desto höher der Schmelzbereich.','Je höher der Anteil gesättigter Fettsäuren, desto niedriger der Schmelzbereich.','Es gibt keinen Zusammenhang.'],0,'Das passt zur Teilchen-Simulation: Gerade Ketten liegen dicht.'],
+   ['Profi-Frage: Kokosfett hat die meisten gesättigten Fettsäuren, schmilzt aber früher als Butter und Schmalz. Wie lässt sich das erklären? (Tipp: Im Kokosfett ist vor allem Laurinsäure mit 12 C-Atomen enthalten, in Butter und Schmalz Palmitin- und Stearinsäure mit 16 und 18 C-Atomen.)',['Kokosfett enthält Wasser.','Die Fettsäuren im Kokosfett sind kürzer. Kürzere Ketten berühren sich auf kürzerer Länge – die Anziehungskräfte sind schwächer.','Kokosfett hat besonders viele Doppelbindungen.'],1,'Neben der Anzahl der Doppelbindungen beeinflusst auch die Kettenlänge die Schmelztemperatur: Je länger die Ketten, desto stärker die Anziehung.']],()=>{
+   addHeft(q,'Erkläre in 3–4 Sätzen, warum Butter bei Raumtemperatur fest und Sonnenblumenöl flüssig ist. Profis ergänzen, warum Kokosfett eine Ausnahme von der einfachen Regel ist.','<p>Butter enthält viele gesättigte Fettsäuren (ca. 65 %), Sonnenblumenöl nur ca. 11 %. Die geraden Ketten der gesättigten Fettsäuren lagern sich dicht aneinander, die Anziehungskräfte sind stark – Butter ist bei 20 °C fest. Die geknickten Ketten im Sonnenblumenöl liegen locker, die Anziehungskräfte sind schwach – es ist flüssig.</p><p>Profi: Kokosfett besteht überwiegend aus kurzen gesättigten Fettsäuren (Laurinsäure, 12 C). Kurze Ketten ziehen sich schwächer an, deshalb schmilzt Kokosfett schon bei ca. 24 °C.</p>','daten','luecke');markDone('daten')})})};
+
+R.luecke=el=>{el.innerHTML=`<div class="card"><h2>5 · Lückentext: Aufbau der Fette</h2><p class="lead">Vier Wörter bleiben übrig.</p><div id="g1"></div><div id="g2"></div></div>`;
+ gapText($('#g1'),'Ein Fettmolekül besteht aus einem {Glycerin}-Baustein und drei {Fettsäuren}. Fettsäuren ohne Doppelbindung heißen {gesättigt}, ihre Ketten sind gerade. Fettsäuren mit einer oder mehreren {Doppelbindungen} heißen ungesättigt; ihre Ketten haben einen {Knick}. Natürliche Fette sind {Gemische} aus vielen verschiedenen Fettmolekülen. Deshalb haben sie keine feste Schmelztemperatur, sondern einen {Schmelzbereich}. Je mehr ungesättigte Fettsäuren ein Fett enthält, desto {niedriger} ist seine Schmelztemperatur, weil die Ketten nicht dicht aneinanderliegen und die {Anziehungskräfte} schwächer sind.',['Reinstoffe','höher','Glucose','Wasser'],()=>{addHeft($('#g2'),'Erstelle eine Mindmap „Fette“ mit den Ästen: Aufbau, gesättigt/ungesättigt, Schmelzverhalten, Beispiele.','<p>Aufbau: Glycerin + 3 Fettsäuren (Kamm-Modell) · gesättigt: keine Doppelbindung, gerade Kette / ungesättigt: Doppelbindung(en), Knick · Schmelzverhalten: Gemisch → Schmelzbereich; mehr ungesättigte FS → niedrigere Schmelztemperatur; kürzere Ketten → niedriger · Beispiele: Butter, Schmalz (fest), Sonnenblumen- und Olivenöl (flüssig), Kokosfett (Ausnahme).</p>','luecke','ende');markDone('luecke')})};
+
+R.ende=el=>endPage(el,['Ich kann den Aufbau eines Fettmoleküls beschreiben und zeichnen.','Ich kann gesättigte und ungesättigte Fettsäuren unterscheiden.','Ich kann erklären, warum Fette einen Schmelzbereich haben.','Ich kann mit dem Teilchenmodell erklären, warum Öl flüssig und Butter fest ist.','Ich kann Daten in einer Tabelle auswerten und eine Je-desto-Regel ableiten.'],
+ 'Weihnachtsaufgabe: Beim Plätzchenbacken soll man die Butter vorher aus dem Kühlschrank nehmen. Erkläre mit deinem Wissen über Schmelzbereiche, warum weiche Butter sich besser verarbeiten lässt – und warum man stattdessen nicht einfach Öl nehmen kann.','<p>Butter hat einen Schmelzbereich von etwa 28–38 °C. Bei Kühlschranktemperatur ist sie hart; bei Raumtemperatur sind schon einige Fettmoleküle mit niedriger Schmelztemperatur weich geworden – die Butter ist streichfähig und lässt sich mit Zucker und Mehl verkneten. Öl ist bei Raumtemperatur vollständig flüssig, weil es viele ungesättigte Fettsäuren enthält. Ein Teig aus Öl würde nicht die feste, mürbe Struktur bekommen.</p>');
+
+nav();go('start');requestAnimationFrame(loop);
+</script></body></html>

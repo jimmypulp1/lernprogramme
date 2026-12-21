@@ -1,0 +1,236 @@
+{
+ "titel": "Fette unterm Weihnachtsbaum",
+ "datum": "2026-12-21",
+ "hintergrund": "green",
+ "effekt": "schnee",
+ "seiten": [
+  {
+   "elemente": [
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 5,
+     "text": "Fette unterm Weihnachtsbaum",
+     "groesse": "riesig",
+     "farbe": "gelb"
+    },
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 21,
+     "text": "Unser Plan für heute:",
+     "groesse": "gross",
+     "farbe": "orange"
+    },
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 31,
+     "text": "1  Lernpfad „Fettbestimmung“ fertig machen\n2  Am iPad: zwei neue Lernpfade\n     A  Öl und Wasser – Emulgatoren\n     B  Warum ist Butter fest und Öl flüssig?\n     → wählt einen, Profis schaffen beide!\n3  ✎ Heftaufgaben: erst aufschreiben,\n     dann die Musterlösung ansehen",
+     "groesse": "mittel",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "bild",
+     "datei": "qr-fettbestimmung.png",
+     "x": 66,
+     "y": 30,
+     "b": 12
+    },
+    {
+     "typ": "text",
+     "x": 66,
+     "y": 54,
+     "text": "Lernpfad Fettbestimmung",
+     "groesse": "klein",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "bild",
+     "datei": "kolben-baum.svg",
+     "x": 88,
+     "y": 66,
+     "b": 9
+    },
+    {
+     "typ": "bild",
+     "datei": "molekuel-stern.svg",
+     "x": 3,
+     "y": 82,
+     "b": 6
+    },
+    {
+     "typ": "bild",
+     "datei": "kolben-kugel.svg",
+     "x": 91,
+     "y": 15,
+     "b": 4
+    }
+   ]
+  },
+  {
+   "elemente": [
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 5,
+     "text": "🧪 Zwei neue Lernpfade",
+     "groesse": "riesig",
+     "farbe": "gelb"
+    },
+    {
+     "typ": "text",
+     "x": 8,
+     "y": 19,
+     "text": "A  Öl und Wasser – Emulgatoren",
+     "groesse": "mittel",
+     "farbe": "orange"
+    },
+    {
+     "typ": "bild",
+     "datei": "qr-emulgatoren.png",
+     "x": 10,
+     "y": 26,
+     "b": 18
+    },
+    {
+     "typ": "text",
+     "x": 8,
+     "y": 61,
+     "text": "Teilchenmodell · fairer Test planen\nvirtuelles Labor · Mayonnaise",
+     "groesse": "klein",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "text",
+     "x": 48,
+     "y": 19,
+     "text": "B  Warum ist Butter fest und Öl flüssig?",
+     "groesse": "mittel",
+     "farbe": "orange"
+    },
+    {
+     "typ": "bild",
+     "datei": "qr-fettaufbau.png",
+     "x": 50,
+     "y": 26,
+     "b": 18
+    },
+    {
+     "typ": "text",
+     "x": 48,
+     "y": 61,
+     "text": "Schmelzlabor · Fettmolekül bauen\nTeilchen-Simulation · echte Daten",
+     "groesse": "klein",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "text",
+     "x": 14,
+     "y": 75,
+     "text": "✎ Erst ins Heft, dann vergleichen!",
+     "groesse": "gross",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "bild",
+     "datei": "kolben-baum.svg",
+     "x": 88,
+     "y": 66,
+     "b": 9
+    },
+    {
+     "typ": "bild",
+     "datei": "molekuel-stern.svg",
+     "x": 3,
+     "y": 82,
+     "b": 6
+    },
+    {
+     "typ": "bild",
+     "datei": "kolben-kugel.svg",
+     "x": 91,
+     "y": 15,
+     "b": 4
+    }
+   ]
+  },
+  {
+   "elemente": [
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 5,
+     "text": "Weihnachtsrätsel 🎄",
+     "groesse": "riesig",
+     "farbe": "gelb"
+    },
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 22,
+     "text": "Welcher Stoff hält in der\nWeihnachts-Mayonnaise\nÖl und Wasser zusammen?",
+     "groesse": "gross",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "text",
+     "x": 6,
+     "y": 52,
+     "text": "Lecithin aus dem Eigelb –\nein Emulgator!",
+     "groesse": "gross",
+     "farbe": "gruen"
+    },
+    {
+     "typ": "notiz",
+     "x": 4,
+     "y": 49,
+     "b": 42,
+     "h": 22,
+     "farbe": "rosa",
+     "text": "wegziehen zum Aufdecken"
+    },
+    {
+     "typ": "text",
+     "x": 55,
+     "y": 24,
+     "text": "Ausblick:\nMo 11.1.  Wiederholung\nMo 18.1.  Kursarbeit",
+     "groesse": "gross",
+     "farbe": "orange"
+    },
+    {
+     "typ": "text",
+     "x": 22,
+     "y": 79,
+     "text": "Frohe Weihnachten! 🎄",
+     "groesse": "riesig",
+     "farbe": "gelb"
+    },
+    {
+     "typ": "bild",
+     "datei": "kolben-baum.svg",
+     "x": 88,
+     "y": 66,
+     "b": 9
+    },
+    {
+     "typ": "bild",
+     "datei": "molekuel-stern.svg",
+     "x": 3,
+     "y": 82,
+     "b": 6
+    },
+    {
+     "typ": "bild",
+     "datei": "kolben-kugel.svg",
+     "x": 91,
+     "y": 15,
+     "b": 4
+    }
+   ]
+  }
+ ],
+ "start": {
+  "timer_min": 20
+ }
+}

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Öl und Wasser – Emulgatoren – NaWi 9</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2430;--mut:#5b6575;--acc:#1f6feb;--ok:#1a7f37;--bad:#c62828;--warn:#9a6700;--line:#d8dde5;--btn:#eef2f7;--hl:#fff4cc}
+@media (prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1b2029;--ink:#e8ecf2;--mut:#9aa4b2;--acc:#5aa2ff;--ok:#4cc26b;--bad:#ff6b6b;--warn:#e3b341;--line:#2e3542;--btn:#252c38;--hl:#3a3420}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{padding:10px 14px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
+h1{font-size:1.05rem;margin:0 0 6px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+nav button{flex:0 0 auto;min-height:40px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--btn);color:var(--ink);font-size:.85rem}
+nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+nav button.done::after{content:" ✓";color:var(--ok);font-weight:700}
+nav button.on.done::after{color:#fff}
+main{max-width:1100px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:1.15rem;margin:.1rem 0 .4rem}
+h3{font-size:1rem;margin:.8rem 0 .3rem}
+p{margin:.35rem 0}
+.lead{color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:900px){.grid2{grid-template-columns:1.15fr 1fr}}
+.view{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:none;background:var(--card)}
+.view canvas{display:block;width:100%;height:52vh;min-height:320px;max-height:560px;cursor:grab}
+.vtools{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.vtools button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1.1rem}
+.vhint{position:absolute;left:8px;bottom:8px;font-size:.72rem;color:var(--mut);background:var(--card);padding:2px 8px;border-radius:8px}
+.overlay{position:absolute;left:8px;top:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-weight:700;display:none}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
+.chip{min-height:48px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--btn);color:var(--ink);font-size:.95rem;text-align:left;cursor:pointer}
+.chip:disabled{opacity:.4;cursor:default}
+.chip.sel{border-color:var(--acc);background:rgba(31,111,235,.12)}
+.chip.right{border-color:var(--ok)}
+.chip.wrong{border-color:var(--bad)}
+.fb{padding:8px 10px;border-radius:10px;margin:8px 0;font-size:.95rem;min-height:2.4em}
+.fb.ok{background:rgba(26,127,55,.12);color:var(--ok)}
+.fb.bad{background:rgba(198,40,40,.12);color:var(--bad)}
+.fb.info{background:rgba(31,111,235,.08)}
+.btn{min-height:46px;padding:10px 16px;border-radius:10px;border:none;background:var(--acc);color:#fff;font-size:1rem;font-weight:600;margin:6px 6px 0 0;cursor:pointer}
+.btn2{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--btn);color:var(--ink);font-size:.95rem;margin:6px 6px 0 0;cursor:pointer}
+.btn:disabled,.btn2:disabled{opacity:.45;cursor:default}
+.heft{border:2px dashed var(--warn);border-radius:12px;padding:10px 12px;margin:12px 0;background:var(--hl)}
+.heft b.t{color:var(--warn)}
+.muster{display:none;border-left:4px solid var(--ok);padding:6px 10px;margin-top:8px;background:rgba(26,127,55,.07);border-radius:0 8px 8px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+td select{width:100%}
+select{white-space:normal}
+select,input[type=text]{font-size:16px;min-height:44px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+input[type=text]{width:9em}
+td input[type=text]{width:3.8em}
+td{word-break:break-word;hyphens:auto}
+table{border-collapse:collapse;width:100%;margin:6px 0;font-size:.95rem}
+td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--btn)}
+.seq{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.seqitem{padding:8px 10px;border-radius:10px;background:rgba(26,127,55,.10);border:1px solid var(--ok)}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+@media (max-width:600px){.cols{grid-template-columns:1fr}}
+.col{border:2px solid var(--line);border-radius:12px;padding:8px;min-height:90px;background:var(--btn);cursor:pointer}
+.col h4{margin:0 0 6px;font-size:.95rem}
+.col .placed{font-size:.88rem;padding:6px 8px;border-radius:8px;margin:4px 0;background:var(--card);border:1px solid var(--ok)}
+.sent{cursor:pointer;border-radius:4px;padding:1px 2px}
+.sent.mark{background:rgba(198,40,40,.18);text-decoration:underline wavy var(--bad)}
+.sent.found{background:rgba(26,127,55,.18)}
+.sent.miss{background:rgba(198,40,40,.25)}
+.text{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:var(--card)}
+.gap{display:inline-block;min-width:7.5em;min-height:34px;padding:2px 8px;margin:2px;border-bottom:2px solid var(--acc);border-radius:4px;cursor:pointer;background:var(--btn);vertical-align:middle;text-align:center}
+.gap.filled{background:rgba(31,111,235,.12)}
+.gap.ok{border-color:var(--ok);background:rgba(26,127,55,.15)}
+.gap.no{border-color:var(--bad);background:rgba(198,40,40,.15)}
+.gap.act{outline:2px solid var(--acc)}
+.small{font-size:.82rem;color:var(--mut)}
+.bar{height:8px;background:var(--btn);border-radius:6px;overflow:hidden;margin:6px 0}
+.bar>div{height:100%;background:var(--acc)}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--btn);font-size:.8rem;margin-right:4px}
+ul.check{list-style:none;padding:0}ul.check li{margin:4px 0}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.8rem;color:var(--mut)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+</style></head><body><header><h1>Öl und Wasser – Emulgatoren</h1><nav id="nav"></nav></header><main id="main"></main>
+<p class="small" style="text-align:center;padding:0 12px 16px">NaWi-Projektkurs Jg. 9 · Simulationen und Messwerte sind vereinfacht (gerundete Richtwerte). Dieses Programm speichert und sendet keine Daten – dein Fortschritt geht beim Schließen verloren.</p>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const num=s=>parseFloat(String(s).trim().replace(',','.'));
+const done={};let cur='start';let tickers=[],lastT=0;
+function loop(ts){const dt=Math.min(.05,(ts-lastT)/1000||0);lastT=ts;tickers.forEach(f=>f(dt));requestAnimationFrame(loop)}
+function nav(){$('#nav').innerHTML=ST.map(s=>`<button class="${s.id===cur?'on':''} ${done[s.id]?'done':''}" data-id="${s.id}">${s.t}</button>`).join('');document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.id))}
+function markDone(id){if(!done[id]){done[id]=true;nav()}}
+function go(id){cur=id;nav();tickers=[];const m=$('#main');m.innerHTML='';const c=document.createElement('div');m.appendChild(c);R[id](c);scrollTo(0,0);const b=document.querySelector('#nav button.on');if(b)b.scrollIntoView({inline:'center',block:'nearest'})}
+const next=id=>`<button class="btn" onclick="go('${id}')">Weiter ›</button>`;
+function heft(task,muster,id){return`<div class="heft"><b class="t">✎ Ins Heft:</b> ${task}<div class="row"><label><input type="checkbox" id="hk_${id}" style="width:22px;height:22px;vertical-align:middle"> Ich habe es ins Heft geschrieben.</label></div><button class="btn2" id="hm_${id}" disabled>Musterlösung zum Vergleichen</button><div class="muster" id="ms_${id}">${muster}</div></div>`}
+function heftBind(id){const k=$('#hk_'+id),b=$('#hm_'+id);k.onchange=()=>{b.disabled=!k.checked};b.onclick=()=>{$('#ms_'+id).style.display='block'}}
+function addHeft(el,task,muster,id,nx){el.insertAdjacentHTML('beforeend',heft(task,muster,id)+(nx?next(nx):''));heftBind(id)}
+function mc(el,q,opts,ai,expl,onDone){const ord=shuffle(opts.map((_,i)=>i));let tries=0;const box=document.createElement('div');box.className='q';box.innerHTML=`<p><b>${q}</b></p>${ord.map(i=>`<button class="chip" style="display:block;width:100%;margin:6px 0" data-i="${i}">${opts[i]}</button>`).join('')}<div class="fb info">Wähle eine Antwort.</div>`;el.appendChild(box);
+  const fb=box.querySelector('.fb');box.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===ai){b.classList.add('right');fb.className='fb ok';fb.innerHTML='Richtig! '+expl;box.querySelectorAll('.chip').forEach(x=>x.disabled=true);onDone&&onDone(tries===0)}
+   else{b.classList.add('wrong');b.disabled=true;tries++;fb.className='fb bad';if(tries>=2){fb.innerHTML='Richtig ist: „'+opts[ai]+'“. '+expl;box.querySelectorAll('.chip').forEach(x=>{x.disabled=true;if(+x.dataset.i===ai)x.classList.add('right')});onDone&&onDone(false)}else fb.textContent='Noch nicht – überlege noch einmal.'}})}
+function mcSeries(el,list,fin){let n=0;list.forEach(q=>mc(el,q[0],q[1],q[2],q[3],()=>{if(++n===list.length)fin()}))}
+/* Karten in Spalten sortieren: cards=[[text,colKey,erklaerung]], cols=[[key,titel]] */
+function sorter(el,cards,cols,hintWrong,fin){const order=shuffle(cards.map((_,i)=>i));const place={};let sel=null,errs=0;
+ el.insertAdjacentHTML('beforeend',`<div class="tray srt-cards" style="grid-template-columns:1fr"></div><div class="cols" style="grid-template-columns:repeat(${Math.min(cols.length,3)},1fr)">${cols.map(c=>`<div class="col" data-c="${c[0]}"><h4>${c[1]}</h4><div></div></div>`).join('')}</div><div class="fb info srt-fb">Tippe zuerst eine Karte an, dann die passende Spalte.</div>`);
+ const cardsEl=el.querySelector('.srt-cards'),fb=el.querySelector('.srt-fb');
+ const draw=()=>{cardsEl.innerHTML=order.filter(i=>place[i]===undefined).map(i=>`<button class="chip ${sel===i?'sel':''}" data-i="${i}">${cards[i][0]}</button>`).join('');
+  cardsEl.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;draw()});
+  el.querySelectorAll('.col').forEach(c=>{c.querySelector('div').innerHTML=Object.keys(place).filter(i=>place[i]===c.dataset.c).map(i=>`<div class="placed">${cards[i][0]}${cards[i][2]?`<br><span class="small">${cards[i][2]}</span>`:''}</div>`).join('')})};
+ el.querySelectorAll('.col').forEach(c=>c.onclick=()=>{if(sel===null)return;if(cards[sel][1]===c.dataset.c){place[sel]=c.dataset.c;fb.className='fb ok';fb.innerHTML='Richtig. '+(cards[sel][2]||'');sel=null;draw();if(Object.keys(place).length===cards.length){fb.innerHTML=`<b>Alles sortiert!</b> (${errs} Fehlversuche)`;fin&&fin()}}
+  else{errs++;fb.className='fb bad';fb.innerHTML=hintWrong?hintWrong(cards[sel],c.dataset.c):'Noch nicht – überlege noch einmal.';}});draw()}
+/* Lückentext: txt mit {Wort}, extra=Ablenker */
+function gapText(el,txt,extra,fin){const gaps=[];const html=txt.replace(/\{([^}]+)\}/g,(_,w)=>{gaps.push(w);return`<span class="gap" data-g="${gaps.length-1}">&nbsp;</span>`});
+ const bank=shuffle([...gaps,...extra]);const fill={};let act=0,at=0;
+ el.insertAdjacentHTML('beforeend',`<div class="text gt">${html}</div><div class="tray gtb"></div><button class="btn gtc">Prüfen</button><button class="btn2 gtx">Leeren</button><div class="fb info gtf">Tippe eine Lücke an und dann das passende Wort.</div>`);
+ const T=el.querySelector('.gt'),B=el.querySelector('.gtb'),F=el.querySelector('.gtf');
+ const draw=()=>{T.querySelectorAll('.gap').forEach(g=>{const i=+g.dataset.g;g.innerHTML=fill[i]?esc(fill[i]):'&nbsp;';g.classList.toggle('filled',!!fill[i]);g.classList.toggle('act',i===act);g.onclick=()=>{if(fill[i])delete fill[i];act=i;g.classList.remove('ok','no');draw()}});
+  const cnt={};Object.values(fill).forEach(w=>cnt[w]=(cnt[w]||0)+1);const avail={};bank.forEach(w=>avail[w]=(avail[w]||0)+1);
+  B.innerHTML=bank.map((w,k)=>`<button class="chip" data-k="${k}" ${(cnt[w]||0)>=avail[w]?'disabled':''}>${esc(w)}</button>`).join('');
+  B.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{fill[act]=bank[+b.dataset.k];for(let j=1;j<=gaps.length;j++){const n=(act+j)%gaps.length;if(!fill[n]){act=n;break}}draw()})};draw();
+ el.querySelector('.gtx').onclick=()=>{Object.keys(fill).forEach(k=>delete fill[k]);act=0;T.querySelectorAll('.gap').forEach(g=>g.classList.remove('ok','no'));draw()};
+ el.querySelector('.gtc').onclick=()=>{at++;let ok=0;T.querySelectorAll('.gap').forEach(g=>{const i=+g.dataset.g,r=fill[i]===gaps[i];g.classList.toggle('ok',r);g.classList.toggle('no',!r);if(r)ok++});
+  if(ok===gaps.length||at>=3){if(ok<gaps.length){gaps.forEach((w,i)=>fill[i]=w);draw();T.querySelectorAll('.gap').forEach(g=>g.classList.add('ok'))}F.className='fb ok';F.textContent=ok===gaps.length?'Alle Lücken richtig!':'Hier ist die Lösung – lies den Text noch einmal in Ruhe.';fin&&fin();el.querySelector('.gtc').disabled=true}
+  else{F.className='fb bad';F.textContent=`${ok} von ${gaps.length} richtig. Rot markierte Lücken antippen und neu füllen.`}}}
+/* Reihenfolge antippen */
+function orderTask(el,items,fin){const pool=shuffle(items.map((_,i)=>i));const seq=[];let err=0;
+ el.insertAdjacentHTML('beforeend','<div class="seq ot-s"></div><div class="tray ot-p" style="grid-template-columns:1fr"></div><div class="fb info ot-f">Womit beginnt es?</div>');
+ const S=el.querySelector('.ot-s'),P=el.querySelector('.ot-p'),F=el.querySelector('.ot-f');
+ const draw=()=>{S.innerHTML=seq.map((i,k)=>`<div class="seqitem">${k+1}. ${items[i]}</div>`).join('');P.innerHTML=pool.filter(i=>!seq.includes(i)).map(i=>`<button class="chip" data-i="${i}">${items[i]}</button>`).join('');
+  P.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===seq.length){seq.push(i);F.className='fb ok';F.textContent='Richtig.';draw();if(seq.length===items.length){F.innerHTML='<b>Reihenfolge komplett!</b>';fin&&fin()}}else{err++;F.className='fb bad';F.textContent=err%3===0?`Tipp: Als Nächstes kommt „${items[seq.length]}“.`:'Das kommt später.'}})};draw()}
+function endPage(el,checks,task,muster){const st=ST.filter(s=>!['start','ende'].includes(s.id));const n=st.filter(s=>done[s.id]).length;
+ el.innerHTML=`<div class="card"><h2>Abschluss</h2><p>Du hast <b>${n} von ${st.length}</b> Stationen abgeschlossen.</p><div class="bar"><div style="width:${n/st.length*100}%"></div></div>
+ <ul class="check">${st.map(s=>`<li>${done[s.id]?'✅':'⬜'} <a href="#" onclick="go('${s.id}');return false">${s.t}</a></li>`).join('')}</ul>
+ <h3>Selbsteinschätzung</h3><ul class="check">${checks.map(t=>`<li><label><input type="checkbox" style="width:20px;height:20px;vertical-align:middle"> ${t}</label></li>`).join('')}</ul>${heft(task,muster,'ende')}</div>`;heftBind('ende')}
+
+const ST=[{id:'start',t:'Start'},{id:'begr',t:'1 Wasser- oder fettliebend?'},{id:'modell',t:'2 Teilchenmodell'},{id:'plan',t:'3 Fairer Test'},{id:'labor',t:'4 Virtuelles Labor'},{id:'alltag',t:'5 Emulsionen im Alltag'},{id:'luecke',t:'6 Lückentext'},{id:'ende',t:'Abschluss'}];
+const R={};
+R.start=el=>{el.innerHTML=`<div class="card"><h2>🎄 Öl und Wasser – wie bringt man sie zusammen?</h2>
+<div class="row" style="align-items:flex-start;gap:14px"><svg viewBox="0 0 220 150" width="220" height="150" aria-hidden="true">
+<g><rect x="25" y="20" width="50" height="110" rx="6" fill="none" stroke="currentColor" stroke-width="3"/><rect x="28" y="40" width="44" height="30" fill="#f2cf4a"/><rect x="28" y="70" width="44" height="57" fill="#9cc7f0"/><text x="50" y="146" font-size="12" text-anchor="middle" fill="currentColor">Dressing</text></g>
+<g><rect x="135" y="20" width="50" height="110" rx="6" fill="none" stroke="currentColor" stroke-width="3"/><rect x="138" y="40" width="44" height="87" fill="#f6ecc0"/><text x="160" y="146" font-size="12" text-anchor="middle" fill="currentColor">Mayonnaise</text></g></svg>
+<div style="flex:1 1 260px"><p>Ein Salatdressing aus Öl und Essig trennt sich nach kurzer Zeit wieder in zwei Schichten. Mayonnaise besteht auch zum größten Teil aus Öl und Wasser – und bleibt trotzdem wochenlang cremig.</p><p><b>Was steckt dahinter?</b> In diesem Lernpfad erklärst du das mit dem Teilchenmodell, planst einen fairen Versuch und testest ihn im virtuellen Labor.</p></div></div>
+<p>Rückblick: Ihr habt Speiseöl mit Wasser, Heptan, Ethanol und Wasser mit Spülmittel geschüttelt. Nur Heptan hat das Öl <b>gelöst</b>. Mit Spülmittel entstand eine trübe Mischung, die lange hielt – eine <b>Emulsion</b>.</p>
+<p>An jeder Station gibt es eine <span class="badge" style="background:var(--hl)">✎ Ins Heft</span>-Aufgabe. Erst aufschreiben, dann die Musterlösung ansehen.</p><p class="small">Dauer: etwa 40 Minuten.</p>${next('begr')}</div>`};
+
+R.begr=el=>{el.innerHTML=`<div class="card"><h2>1 · Wasserliebend oder fettliebend?</h2>
+<div class="info"><p>Wasser-Teilchen sind <b>polar</b>: Sie haben eine leicht positiv und eine leicht negativ geladene Seite. Fett- und Heptan-Teilchen sind <b>unpolar</b>: Sie haben keine geladenen Seiten.</p><p>Es gilt: <b>Ähnliches mischt sich mit Ähnlichem.</b> Polare Stoffe mischen sich mit polaren, unpolare mit unpolaren.</p>
+<p>Fachbegriffe aus dem Griechischen: <i>hydor</i> = Wasser, <i>lipos</i> = Fett, <i>philos</i> = liebend, <i>phobos</i> = Furcht.</p></div>
+<p class="lead">Sortiere die Karten: Passt die Eigenschaft zu Wasser oder zu Fett?</p><div id="s1"></div><div id="h1"></div></div>`;
+ sorter($('#s1'),[['hydrophil („wasserliebend“)','w'],['lipophob („fettmeidend“)','w'],['polare Teilchen','w'],['löst sich gut in Wasser, z. B. Kochsalz, Zucker','w'],['lipophil („fettliebend“)','f'],['hydrophob („wassermeidend“)','f'],['unpolare Teilchen','f'],['löst sich gut in Heptan, z. B. Speiseöl','f']],[['w','💧 typisch für Wasser und wasserähnliche Stoffe'],['f','🧈 typisch für Fett und fettähnliche Stoffe']],
+ c=>'Prüfe die Wortbausteine: hydro = Wasser, lipo = Fett, phil = liebend, phob = meidend.',()=>{
+  const q=document.createElement('div');$('#h1').appendChild(q);
+  mcSeries(q,[['Ein Stoff ist hydrophob. Was folgt daraus?',['Er ist auch lipophil – er mischt sich mit Fett, nicht mit Wasser.','Er löst sich besonders gut in Wasser.','Er ist weder in Wasser noch in Fett löslich.'],0,'Hydrophob und lipophil beschreiben dieselbe Eigenschaft aus zwei Blickrichtungen.'],
+   ['Warum löst Heptan das Öl, Wasser aber nicht?',['Heptan ist wärmer als Wasser.','Heptan und Öl bestehen beide aus unpolaren Teilchen – Wasser aus polaren.','Öl ist schwerer als Heptan.'],1,'Ähnliches mischt sich mit Ähnlichem.']],()=>{
+   addHeft($('#h1'),'Lege eine Tabelle mit den Spalten „Wasser“ und „Fett“ an und ordne zu: polar/unpolar, hydrophil/hydrophob, lipophil/lipophob – mit je einem Beispielstoff.','<table><tr><th>Wasser (und z. B. Salz, Zucker)</th><th>Fett (und z. B. Öl, Heptan)</th></tr><tr><td>polar</td><td>unpolar</td></tr><tr><td>hydrophil</td><td>hydrophob</td></tr><tr><td>lipophob</td><td>lipophil</td></tr></table>','begr','modell');markDone('begr')})})};
+
+/* ---------- Tropfenmodell ---------- */
+function dropSVG(state,wInO){const cx=150,cy=150,R0=70;const inner=wInO?'#9cc7f0':'#f2cf4a',outer=wInO?'#f6e6a0':'#cfe3f7';
+ let s=`<svg viewBox="0 0 300 300" width="100%" style="max-width:340px;touch-action:manipulation"><rect width="300" height="300" rx="14" fill="${outer}"/><circle cx="${cx}" cy="${cy}" r="${R0}" fill="${inner}" stroke="#555" stroke-width="1.5"/>
+ <text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="15" fill="#333">${wInO?'Wasser':'Öl'}</text><text x="12" y="22" font-size="13" fill="#333">${wInO?'Öl ringsum':'Wasser ringsum'}</text>`;
+ for(let k=0;k<8;k++){const a=k*Math.PI/4+0.2,ca=Math.cos(a),sa=Math.sin(a);const st=state[k];
+  if(st===0){s+=`<circle cx="${cx+ca*92}" cy="${cy+sa*92}" r="16" fill="#ffffff88" stroke="#666" stroke-dasharray="4 3" data-k="${k}" style="cursor:pointer"/><text x="${cx+ca*92}" y="${cy+sa*92+5}" text-anchor="middle" font-size="16" fill="#666" pointer-events="none">+</text>`;continue}
+  const head=st===1?110:58,t1=st===1?98:70,t2=st===1?70:100;
+  let path='';for(let i=0;i<=6;i++){const r=t1+(t2-t1)*i/6,off=(i%2?5:-5);path+=(i?'L':'M')+(cx+ca*r-sa*off).toFixed(1)+' '+(cy+sa*r+ca*off).toFixed(1)}
+  s+=`<g data-k="${k}" style="cursor:pointer"><circle cx="${cx+ca*92}" cy="${cy+sa*92}" r="24" fill="transparent"/><path d="${path}" fill="none" stroke="#c99a00" stroke-width="4" stroke-linejoin="round"/><circle cx="${cx+ca*head}" cy="${cy+sa*head}" r="9" fill="#1f6feb" stroke="#fff" stroke-width="1.5"/></g>`}
+ return s+'</svg>'}
+function dropTask(el,wInO,fin){const state=Array(8).fill(0);let at=0;const want=wInO?2:1;
+ el.insertAdjacentHTML('beforeend',`<div class="row" style="align-items:flex-start;gap:16px"><div class="dz" style="flex:1 1 280px"></div><div style="flex:1 1 240px"><p class="small">Tippe auf einen Platz: Emulgator-Teilchen erscheint. Erneut tippen dreht es um. Dritter Tipp entfernt es.</p><p><span class="dot" style="background:#1f6feb;border-radius:50%"></span>hydrophiler Kopf<br><span class="dot" style="background:#c99a00"></span>lipophiler Schwanz</p><button class="btn2 dchk">Prüfen</button><div class="fb info dfb">Setze 8 Emulgator-Teilchen richtig um den Tropfen.</div></div></div>`);
+ const Z=el.querySelector('.dz'),F=el.querySelector('.dfb');const draw=()=>{Z.innerHTML=dropSVG(state,wInO);Z.querySelectorAll('[data-k]').forEach(g=>g.onclick=()=>{const k=+g.dataset.k;state[k]=(state[k]+1)%3;draw()})};draw();
+ el.querySelector('.dchk').onclick=()=>{at++;const ok=state.filter(s=>s===want).length,empty=state.filter(s=>s===0).length;
+  if(ok===8){F.className='fb ok dfb';F.innerHTML=wInO?'Genau! Die Köpfe zeigen ins Wasser, die Schwänze ins umgebende Öl.':'Genau! Die fettliebenden Schwänze stecken im Öltropfen, die wasserliebenden Köpfe zeigen ins Wasser. So „verpackt“ kann der Öltropfen im Wasser schweben.';el.querySelector('.dchk').disabled=true;fin&&fin();return}
+  F.className='fb bad dfb';F.innerHTML=(empty?`Es fehlen noch ${empty} Teilchen. `:'')+`${ok} von 8 richtig ausgerichtet. `+(at>=2?'Tipp: Der lipophile Schwanz will ins Fett, der hydrophile Kopf ins Wasser. Wo ist hier das Fett?':'')}}
+R.modell=el=>{el.innerHTML=`<div class="card"><h2>2 · Das Emulgator-Teilchen im Modell</h2>
+<div class="info"><p>Spülmittel, Eigelb (Lecithin) und Senf enthalten <b>Emulgatoren</b>. Ein Emulgator-Teilchen hat zwei verschiedene Enden: einen <b>hydrophilen Kopf</b> (polar) und einen langen <b>lipophilen Schwanz</b> (unpolar). Man nennt solche Teilchen <b>amphiphil</b> („beides liebend“).</p></div>
+<h3>a) Öltropfen in Wasser (z. B. Mayonnaise, Milch)</h3><div id="d1"></div><div id="d2"></div><div id="dq"></div></div>`;
+ dropTask($('#d1'),false,()=>{$('#d2').innerHTML='<h3>b) Profi: Wassertropfen in Öl (z. B. Butter, Margarine)</h3>';dropTask($('#d2'),true,()=>{
+  mcSeries($('#dq'),[['Warum fließen die eingepackten Öltropfen nicht wieder zu einer Ölschicht zusammen?',['Die Öltropfen sind zu schwer zum Aufsteigen.','Nach außen zeigen nur die hydrophilen Köpfe – die Tropfen sind von Wasser umgeben und stoßen sich gegenseitig ab, statt zu verschmelzen.','Der Emulgator löst das Öl im Wasser auf.'],1,'Der Emulgator stabilisiert die feine Verteilung – gelöst wird das Öl nicht.'],
+   ['Was ist der Unterschied zwischen einer Lösung und einer Emulsion?',['In einer Lösung sind die Teilchen einzeln verteilt (klar), in einer Emulsion schweben winzige Tröpfchen einer Flüssigkeit in einer anderen (trüb).','Es gibt keinen Unterschied.','Eine Emulsion ist immer fest.'],0,'Darum ist Öl in Heptan klar, Öl in Spülwasser aber trüb.']],()=>{
+   addHeft($('#dq'),'Zeichne einen Öltropfen in Wasser mit mindestens sechs Emulgator-Teilchen (Kopf und Schwanz farbig, Legende). Erkläre in zwei Sätzen, warum die Emulsion stabil bleibt.','<p>Zeichnung: Öltropfen, ringsum Emulgator-Teilchen, Schwänze zeigen ins Öl, Köpfe nach außen ins Wasser.</p><p>Die lipophilen Schwänze ragen in den Öltropfen, die hydrophilen Köpfe ins Wasser. Der Tropfen ist so von einer wasserfreundlichen Hülle umgeben und verschmilzt nicht mit anderen Tropfen – Öl und Wasser bleiben fein vermischt.</p>','modell','plan');markDone('modell')})})})};
+
+R.plan=el=>{el.innerHTML=`<div class="card"><h2>3 · Einen fairen Test planen</h2>
+<p class="lead">Forschungsfrage: <b>„Welcher Stoff hält Öl und Wasser am längsten vermischt?“</b> Getestet werden: nichts (Vergleichsprobe), Salz, Zucker, Senf, Spülmittel, Eigelb.</p>
+<div class="info">Bei einem <b>fairen Test</b> veränderst du nur <b>eine</b> Größe (unabhängige Variable) und misst, wie sich eine andere verändert (abhängige Variable). Alles andere hältst du gleich (Kontrollvariablen).</div><div id="p1"></div><div id="p2"></div></div>`;
+ sorter($('#p1'),[['Art des Zusatzstoffs','u'],['Zeit, bis sich wieder zwei Schichten gebildet haben','a'],['Menge Öl (z. B. 5 mL)','k'],['Menge Wasser (z. B. 5 mL)','k'],['Menge des Zusatzstoffs (eine Spatelspitze)','k'],['Schütteldauer (z. B. 20 s)','k'],['Art und Größe des Reagenzglases','k'],['Temperatur','k']],[['u','🔧 verändere ich'],['a','⏱ messe ich'],['k','🔒 halte ich gleich']],
+ (c,k)=>k==='u'?'Wir wollen nur eine Größe verändern – die, nach der die Forschungsfrage fragt.':k==='a'?'Gemessen wird das Ergebnis – woran erkennst du, wie gut der Stoff wirkt?':'Diese Größe ist entscheidend für die Frage – sie bleibt nicht gleich.',()=>{
+  mcSeries($('#p2'),[['Wozu dient das Reagenzglas „ohne Zusatz“?',['Als Vergleichsprobe (Blindprobe): Nur so sieht man, ob ein Zusatz überhaupt etwas bewirkt.','Es ist überflüssig.','Damit man Öl spart.'],0,'Ohne Vergleich weiß man nicht, ob 50 Sekunden lang oder kurz sind.'],
+   ['Welche Hypothese ist sinnvoll formuliert?',['Senf ist lecker.','Wenn man Eigelb zugibt, bleiben Öl und Wasser länger vermischt als ohne Zusatz, weil Eigelb einen Emulgator enthält.','Das Experiment wird gut.'],1,'Eine Hypothese ist eine überprüfbare Vermutung mit Begründung (Wenn … dann …, weil …).']],()=>{
+   addHeft($('#p2'),'Schreibe einen Versuchsplan: Forschungsfrage, Hypothese (Wenn … dann …, weil …), Variablen (verändern / messen / gleich halten), Material, Durchführung in Schritten.','<p><b>Frage:</b> Welcher Stoff hält Öl und Wasser am längsten vermischt?</p><p><b>Hypothese:</b> Wenn man Eigelb, Senf oder Spülmittel zugibt, entmischen sich Öl und Wasser langsamer als ohne Zusatz, weil diese Stoffe Emulgatoren enthalten. Salz und Zucker wirken nicht, weil sie keine fettliebenden Teile haben.</p><p><b>Variablen:</b> verändert: Zusatzstoff · gemessen: Zeit bis zur Entmischung · gleich: Öl- und Wassermenge, Zusatzmenge, Schütteldauer, Reagenzglas, Temperatur.</p><p><b>Material:</b> 6 Reagenzgläser mit Stopfen, Ständer, Messzylinder, Spatel, Stoppuhr, Öl, Wasser, Zusatzstoffe.</p><p><b>Durchführung:</b> In jedes Glas 5 mL Wasser und 5 mL Öl, je eine Spatelspitze Zusatz (ein Glas ohne), verschließen, 20 s schütteln, Zeit bis zu zwei klaren Schichten stoppen.</p>','plan','labor');markDone('plan')})})};
+
+/* ---------- Virtuelles Labor ---------- */
+const ADD={'ohne Zusatz':45,'Salz':50,'Zucker':55,'Senf':420,'Spülmittel':900,'Eigelb':99999};
+R.labor=el=>{const res={};let shake=20,lockedShake=null,run=null;
+ el.innerHTML=`<div class="card"><h2>4 · Virtuelles Labor</h2><p class="lead">Teste alle sechs Proben nacheinander. Die Zeit läuft im Zeitraffer (1 s ≙ 30 s). Nach 30 Minuten wird abgebrochen.</p>
+ <div class="row" style="align-items:flex-start;gap:16px"><div style="flex:0 0 150px;text-align:center"><svg viewBox="0 0 120 260" width="130" id="tube"></svg><div class="counter" id="clock" style="font-size:1.3rem;font-weight:700">0:00</div></div>
+ <div style="flex:1 1 260px"><label>Zusatzstoff: <select id="add">${Object.keys(ADD).map(k=>`<option>${k}</option>`).join('')}</select></label>
+ <p><label>Schütteldauer: <b id="shv">20 s</b><br><input type="range" id="sh" min="5" max="40" step="5" value="20" style="width:100%"></label></p>
+ <button class="btn" id="go">🧪 Einfüllen und schütteln</button><div class="fb info" id="lfb">Wähle eine Probe und starte.</div></div></div>
+ <h3>Messprotokoll</h3><table id="tab"><tr><th>Zusatzstoff</th><th>Zeit bis zur Entmischung</th></tr></table><div id="chart"></div><div id="lq"></div></div>`;
+ const tube=(mix,sep)=>{ // mix 0..1 Trübung, sep: 0..1 Entmischung
+  const oilH=60,watH=60,top=110,cl=`rgba(${Math.round(240-10*mix)},${Math.round(230-15*mix)},${Math.round(200-40*mix)},1)`;
+  const t=top+0,o=oilH*sep,w=watH*sep,m=120-o-w;
+  $('#tube').innerHTML=`<rect x="35" y="20" width="50" height="220" rx="24" fill="none" stroke="currentColor" stroke-width="3"/><rect x="32" y="12" width="56" height="16" rx="4" fill="#8a6d3b"/>
+  <clipPath id="cp"><rect x="37" y="22" width="46" height="216" rx="22"/></clipPath><g clip-path="url(#cp)">
+  <rect x="37" y="${t}" width="46" height="${o}" fill="#f2cf4a"/><rect x="37" y="${t+o}" width="46" height="${m}" fill="${cl}"/><rect x="37" y="${t+o+m}" width="46" height="${w+20}" fill="#9cc7f0"/></g>`};
+ const fmt=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0')+' min';
+ tube(0,1);const tabDraw=()=>{$('#tab').innerHTML='<tr><th>Zusatzstoff</th><th>Zeit bis zur Entmischung</th></tr>'+Object.keys(ADD).map(k=>`<tr><td>${k}</td><td>${res[k]===undefined?'–':res[k]>=1800?'> 30 min (stabil)':fmt(res[k])+(res[k+'_u']?' ⚠ unfair':'')}</td></tr>`).join('')};tabDraw();
+ $('#sh').oninput=e=>{shake=+e.target.value;$('#shv').textContent=shake+' s';if(lockedShake!==null&&shake!==lockedShake){$('#lfb').className='fb bad';$('#lfb').innerHTML=`Achtung: Bisher hast du ${lockedShake} s geschüttelt. Wenn du die Schütteldauer jetzt änderst, ist der Vergleich nicht mehr fair!`}};
+ $('#go').onclick=()=>{if(run)return;const k=$('#add').value;const unfair=lockedShake!==null&&shake!==lockedShake;if(lockedShake===null)lockedShake=shake;
+  const T=ADD[k]*(0.9+Math.random()*0.2)*(k==='Eigelb'?1:Math.sqrt(shake/20));run={k,t:-3,T,unfair};$('#go').disabled=true;$('#lfb').className='fb info';$('#lfb').textContent=`Schütteln … (${k})`};
+ tickers=[dt=>{if(!run)return;run.t+=dt*(run.t<0?1:30);if(run.t<0){tube(1,0);$('#tube').style.transform=`rotate(${Math.sin(performance.now()/60)*10}deg)`;return}$('#tube').style.transform='';
+  const p=Math.min(1,run.t/run.T),sep=Math.pow(p,1.3);tube(1-p,sep*0.98);$('#clock').textContent=fmt(run.t);
+  if(p>=1||run.t>=1800){const k=run.k;res[k]=Math.min(run.t,1800);if(run.unfair)res[k+'_u']=1;tube(p>=1?0:1-p,p>=1?1:sep);$('#lfb').className='fb ok';$('#lfb').textContent=p>=1?`${k}: zwei klare Schichten nach ${fmt(run.t)}.`:`${k}: nach 30 Minuten immer noch vermischt – stabile Emulsion!`;run=null;$('#go').disabled=false;tabDraw();chart();check()}}];
+ function chart(){const ks=Object.keys(ADD).filter(k=>res[k]!==undefined);let s=`<svg viewBox="0 0 340 ${ks.length*30+30}" width="100%" style="max-width:520px">`;ks.forEach((k,i)=>{const v=Math.min(res[k],1800),w=v/1800*200;s+=`<text x="0" y="${i*30+20}" font-size="12" fill="currentColor">${k}</text><rect x="100" y="${i*30+8}" width="${Math.max(2,w)}" height="16" fill="#1f6feb"/><text x="${106+w}" y="${i*30+21}" font-size="11" fill="currentColor">${v>=1800?'> 30':(v/60).toFixed(1)} min</text>`});
+  $('#chart').innerHTML='<h3>Ergebnisse als Balkendiagramm</h3>'+s+`<text x="100" y="${ks.length*30+24}" font-size="10" fill="currentColor">Zeit bis zur Entmischung (max. 30 min)</text></svg>`}
+ let fin=false;function check(){if(fin||!Object.keys(ADD).every(k=>res[k]!==undefined))return;fin=true;const q=$('#lq');
+  if(Object.keys(res).some(k=>k.endsWith('_u')))q.insertAdjacentHTML('beforeend','<div class="fb bad">Mindestens eine Messung war unfair (andere Schütteldauer). Überlege, wie das dein Ergebnis beeinflusst.</div>');
+  mcSeries(q,[['Was zeigen deine Ergebnisse?',['Salz und Zucker wirken kaum – Senf, Spülmittel und vor allem Eigelb halten Öl und Wasser deutlich länger vermischt.','Alle Stoffe wirken gleich gut.','Salz ist der beste Emulgator.'],0,'Salz und Zucker sind hydrophil, haben aber keinen lipophilen Teil – sie können keine Brücke zwischen Öl und Wasser bilden.'],
+   ['Warum gelingt Mayonnaise mit Eigelb?',['Eigelb enthält Lecithin, einen Emulgator, der die Öltröpfchen umhüllt.','Eigelb macht das Öl schwerer.','Eigelb löst das Öl auf.'],0,'Lecithin ist amphiphil – genau wie die Teilchen in deinem Modell.']],()=>{
+   addHeft(q,'Übertrage das Messprotokoll und zeichne ein Balkendiagramm. Formuliere ein Ergebnis und prüfe deine Hypothese aus Station 3 (bestätigt / widerlegt, mit Begründung).','<p>Ergebnis: Ohne Zusatz, mit Salz und mit Zucker entmischen sich Öl und Wasser nach weniger als einer Minute. Senf und Spülmittel verlängern die Zeit auf mehrere Minuten, mit Eigelb bleibt die Mischung über 30 Minuten stabil.</p><p>Die Hypothese ist bestätigt: Stoffe mit Emulgatoren (Lecithin im Eigelb, Tenside im Spülmittel, Schleimstoffe im Senf) stabilisieren die Emulsion; Salz und Zucker haben keinen lipophilen Teil und wirken nicht.</p>','labor','alltag');markDone('labor')})}};
+
+R.alltag=el=>{el.innerHTML=`<div class="card"><h2>5 · Emulsionen im Alltag</h2><p class="lead">Öl-in-Wasser (Öltröpfchen schwimmen in Wasser) oder Wasser-in-Öl (Wassertröpfchen in Fett)? Sortiere.</p><div id="a1"></div><div id="a2"></div></div>`;
+ sorter($('#a1'),[['Mayonnaise','ow','Öltröpfchen in Wasser/Essig, Emulgator: Lecithin aus Eigelb'],['Milch','ow','Fetttröpfchen in Wasser, Emulgatoren: Milcheiweiße'],['Spülwasser mit Bratfett','ow','Spülmittel umhüllt Fetttröpfchen, sie werden weggespült'],['Butter','wo','Wassertröpfchen in Milchfett'],['Margarine','wo','Wassertröpfchen in Pflanzenfett']],[['ow','🫧 Öl in Wasser'],['wo','🧈 Wasser in Öl']],()=>'Was ist der größte Anteil, in dem die Tröpfchen schweben?',()=>{
+  mcSeries($('#a2'),[['Im Darm wird Fett mithilfe der Gallenflüssigkeit verdaut. Welche Aufgabe hat die Galle?',['Sie wirkt als Emulgator: Sie zerteilt Fett in winzige Tröpfchen, die die Verdauungsstoffe besser angreifen können.','Sie löst das Fett vollständig auf wie Heptan.','Sie macht das Fett fest.'],0,'Kleine Tröpfchen haben eine große Oberfläche – so wird Fett schneller verdaut.'],
+   ['Warum entfernt Wasser allein einen Fettfleck auf dem Teller kaum, Spülwasser aber schon?',['Spülwasser ist heißer.','Die Spülmittel-Teilchen hängen sich mit dem lipophilen Teil ans Fett, mit dem hydrophilen ans Wasser – so wird das Fett abgelöst und verteilt.','Spülmittel löst den Teller auf.'],1,'Spülmittel enthält Tenside – Emulgatoren für den Abwasch.']],()=>{
+   addHeft($('#a2'),'Erkläre am Beispiel Abwasch in 3–4 Sätzen, wie Spülmittel Fett von einem Teller entfernt. Verwende: hydrophil, lipophil, Emulgator, Emulsion.','<p>Spülmittel enthält Emulgator-Teilchen mit einem lipophilen Schwanz und einem hydrophilen Kopf. Die lipophilen Schwänze lagern sich in das Fett ein, die hydrophilen Köpfe zeigen ins Wasser. So wird das Fett in kleine, umhüllte Tröpfchen zerteilt, die im Wasser schweben – es entsteht eine Emulsion, die man wegspülen kann.</p>','alltag','luecke');markDone('alltag')})})};
+
+R.luecke=el=>{el.innerHTML=`<div class="card"><h2>6 · Lückentext: Emulgatoren</h2><p class="lead">Vier Wörter bleiben übrig.</p><div id="g1"></div><div id="g2"></div></div>`;
+ gapText($('#g1'),'Öl und Wasser mischen sich nicht, denn Wasser-Teilchen sind {polar}, Öl-Teilchen dagegen {unpolar}. Schüttelt man beide, entsteht kurz eine trübe Mischung, die sich schnell wieder trennt. Ein {Emulgator} verhindert das: Seine Teilchen haben einen {hydrophilen} Kopf und einen {lipophilen} Schwanz. Der Schwanz ragt in das {Öltröpfchen}, der Kopf zeigt ins {Wasser}. So entsteht eine stabile {Emulsion}. In der Mayonnaise übernimmt das {Lecithin} aus dem Eigelb diese Aufgabe. Anders als in Heptan wird das Öl dabei nicht {gelöst}, sondern nur fein verteilt.',['Salz','hydrophoben','verdampft','Heptan'],()=>{addHeft($('#g2'),'Erkläre den Unterschied zwischen „Öl löst sich in Heptan“ und „Öl wird mit Spülmittel emulgiert“. Gehe auf das Aussehen und auf die Teilchenebene ein.','<p>In Heptan löst sich das Öl: Die unpolaren Öl- und Heptan-Teilchen mischen sich einzeln, die Flüssigkeit ist klar. Mit Spülmittel wird das Öl nur in winzige Tröpfchen zerteilt, die von Emulgator-Teilchen umhüllt sind – die Mischung ist trüb (Emulsion).</p>','luecke','ende');markDone('luecke')})};
+
+R.ende=el=>endPage(el,['Ich kann polar/unpolar, hydrophil/lipophil und hydrophob/lipophob richtig verwenden.','Ich kann den Aufbau eines Emulgator-Teilchens beschreiben und zeichnen.','Ich kann erklären, wie ein Emulgator eine Emulsion stabilisiert.','Ich kann einen fairen Versuch mit Variablen planen.','Ich kann Beispiele für Emulsionen und Emulgatoren aus dem Alltag nennen.'],
+ 'Plane für die nächste Stunde den echten Versuch „Wir stellen Mayonnaise her“: Was brauchst du, in welcher Reihenfolge gehst du vor, und was ist dabei die Aufgabe des Eigelbs?','<p>Material: Eigelb, Senf, Speiseöl, etwas Essig oder Zitronensaft, Salz, Schüssel, Schneebesen oder Mixer. Vorgehen: Eigelb mit Senf und Essig verrühren, dann das Öl zunächst tropfenweise, später in dünnem Strahl unter ständigem Rühren zugeben, bis die Masse cremig wird. Das Eigelb enthält Lecithin: Es umhüllt die feinen Öltröpfchen und verhindert, dass sie wieder zusammenfließen.</p>');
+
+nav();go('start');requestAnimationFrame(loop);
+</script></body></html>

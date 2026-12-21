@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 170">
+<polygon points="60,4 65,17 79,17 68,25 72,39 60,31 48,39 52,25 41,17 55,17" fill="#f2c94c"/>
+<rect x="49" y="40" width="22" height="34" rx="3" fill="#cfe8f5" fill-opacity=".35" stroke="#e8f4fa" stroke-width="3"/>
+<path d="M49 74 L12 150 Q10 158 20 158 L100 158 Q110 158 108 150 L71 74 Z" fill="#cfe8f5" fill-opacity=".25" stroke="#e8f4fa" stroke-width="3"/>
+<path d="M44 86 L76 86 L104 150 Q105 155 99 155 L21 155 Q15 155 16 150 Z" fill="#2f8a45"/>
+<path d="M44 86 L60 86 L60 155 L21 155 Q15 155 16 150 Z" fill="#256d37"/>
+<circle cx="42" cy="132" r="5" fill="#c0392b"/><circle cx="76" cy="112" r="5" fill="#e0a526"/><circle cx="62" cy="140" r="4" fill="#ffffff"/>
+<circle cx="88" cy="140" r="5" fill="#c0392b"/><circle cx="54" cy="104" r="4" fill="#e0a526"/>
+<circle cx="70" cy="96" r="3" fill="#ffffff" fill-opacity=".8"/><circle cx="35" cy="146" r="3" fill="#ffffff" fill-opacity=".8"/>
+<line x1="49" y1="40" x2="71" y2="40" stroke="#e8f4fa" stroke-width="4"/>
+</svg>

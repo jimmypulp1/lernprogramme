@@ -40,7 +40,13 @@
   {
    "id": "wpu",
    "name": "WPU NaWi",
-   "stunden": []
+   "stunden": [
+    {
+     "ordner": "2026-12-21-fette-lernpfade",
+     "titel": "Fette unterm Weihnachtsbaum (Lernpfade)",
+     "datum": "2026-12-21"
+    }
+   ]
   },
   {
    "id": "chemie-gk",
