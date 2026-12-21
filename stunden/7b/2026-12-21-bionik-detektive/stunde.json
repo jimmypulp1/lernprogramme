@@ -26,7 +26,7 @@
      "typ": "text",
      "x": 5,
      "y": 30,
-     "text": "1  Bionik-Namensrunde · 10 Min.\n2  Euren Text fertig schreiben · 20 Min.\n3  Bionik-Detektive: Lernpfad zu zweit · 20 Min.\n4  Plakat am Tisch · 20 Min.\n5  Blitzvorträge · 15 Min.",
+     "text": "1  Bionik-Namensrunde · 10 Min.\n2  Text fertig + Feedback · 20 Min.\n3  Bionik-Detektive: Lernpfad zu zweit · 20 Min.\n4  Plakat am Tisch · 20 Min.\n5  Blitzvorträge · 15 Min.",
      "groesse": "gross",
      "farbe": "weiss"
     },
@@ -151,7 +151,7 @@
      "b": 30,
      "h": 24,
      "farbe": "blau",
-     "text": "Fertig?\nLass dir Rückmeldung geben:\nSchreibcoach, Code QRI9 RUCN"
+     "text": "Fertig?\nHol dir Feedback\nmit FelloFish\n→ nächste Tafelseite"
     },
     {
      "typ": "bild",
@@ -165,6 +165,63 @@
      "x": 74,
      "y": 58,
      "text": "Neu in der Klasse?\nWerkzeugkiste\nim Lernpfad:\nCheckliste und\nMustertext",
+     "groesse": "klein",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "bild",
+     "datei": "ecke-zweig.svg",
+     "x": 4,
+     "y": 78,
+     "b": 14
+    },
+    {
+     "typ": "bild",
+     "datei": "ecke-baum.svg",
+     "x": 89,
+     "y": 71,
+     "b": 7
+    }
+   ]
+  },
+  {
+   "elemente": [
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 5,
+     "text": "Feedback mit FelloFish",
+     "groesse": "riesig",
+     "farbe": "gelb"
+    },
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 20,
+     "text": "1. QR-Code scannen\n2. Ganzen Text abfotografieren\n3. Prüfen: richtig erkannt?\n4. Feedback lesen\n5. Eine Baustelle überarbeiten",
+     "groesse": "gross",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 67,
+     "text": "Tipp: hell, scharf und gerade fotografieren – ohne Namen.\nÜberarbeite im Heft mit einer anderen Farbe.",
+     "groesse": "mittel",
+     "farbe": "orange"
+    },
+    {
+     "typ": "bild",
+     "datei": "qr-fellofish.png",
+     "x": 66,
+     "y": 16,
+     "b": 22
+    },
+    {
+     "typ": "text",
+     "x": 66,
+     "y": 59,
+     "text": "app.fello.fish/a/\na2ybkrcbarduk9nmir40ewx0",
      "groesse": "klein",
      "farbe": "weiss"
     },
