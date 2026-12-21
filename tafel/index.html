@@ -1244,10 +1244,10 @@ document.fonts&&document.fonts.ready.then(redraw);
 try{document.fonts.load("36px 'Patrick Hand'").then(redraw)}catch(_){}
 
 /* ===== Effekt: leise rieselnder Schnee (stunde.json: "effekt": "schnee") ===== */
-function startSnow(){
+function initSnow(start){
  const cv=$('fx'),btn=$('fxBtn'),cx=cv.getContext('2d');
  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
- let on=!reduce,fl=[],raf=0,last=0,cw=0,ch=0;
+ let on=false,fl=[],raf=0,last=0,cw=0,ch=0;
  const size=()=>{const r=devicePixelRatio||1;cw=cv.clientWidth;ch=cv.clientHeight;cv.width=cw*r;cv.height=ch*r;cx.setTransform(r,0,0,r,0,0);
   const n=Math.round(Math.min(90,cw*ch/14000));while(fl.length<n)fl.push(mk(true));fl.length=n};
  const mk=init=>({x:Math.random()*cw,y:init?Math.random()*ch:-8,r:1+Math.random()*2.6,v:12+Math.random()*26,d:Math.random()*6.28,a:.35+Math.random()*.45});
@@ -1260,8 +1260,10 @@ function startSnow(){
  btn.style.display='block';btn.onclick=()=>set(!on);
  addEventListener('resize',()=>{if(on)size()});
  document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(raf);if(on&&!document.hidden){last=performance.now();raf=requestAnimationFrame(tick)}});
- set(on);
+ set(!!start&&!reduce);
+ window.setSnow=set;
 }
+initSnow(false);
 
 /* ===== Stunden-Dateien laden: tafel/?s=klasse/stunde ===== */
 (async()=>{
@@ -1313,7 +1315,7 @@ function startSnow(){
   el.style.left=Math.max(0,W-el.offsetWidth-16)+'px';el.style.top=Math.max(0,H-el.offsetHeight-oy)+'px';oy+=40});
  if(st.lineal)toggleInst('ruler');if(st.geodreieck)toggleInst('geo');
  // Effekte (z. B. "effekt": "schnee")
- if(S.effekt==='schnee')startSnow();
+ if(S.effekt==='schnee'&&window.setSnow&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))setSnow(true);
  // Titel anzeigen
  const name=[K.name,S.titel].filter(Boolean).join(' · ');
  if(name){document.title=name+' · Tafel';const l=document.createElement('div');l.className='d';l.style.marginTop='2px';l.textContent=name;$('pageinfo').before(l)}

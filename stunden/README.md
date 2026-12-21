@@ -83,7 +83,7 @@ Hintergründe: `green`, `black`, `white`, `grid`, `lines`.
 
 ### effekt (optional, auf oberster Ebene)
 
-`"effekt": "schnee"` lässt leise Schnee hinter dem Tafelbild rieseln (unter der Schrift, stört das Schreiben nicht). Unten links erscheint ein ❄-Knopf zum Ein- und Ausschalten. Bei „Bewegung reduzieren“ im Betriebssystem startet der Schnee ausgeschaltet.
+`"effekt": "schnee"` lässt den Schnee beim Laden der Stunde gleich rieseln (hinter dem Tafelbild, unter der Schrift). Der ❄-Knopf unten links ist auf jeder Tafel vorhanden, auch ohne Stunde, und schaltet den Schnee ein und aus. Bei „Bewegung reduzieren“ im Betriebssystem startet der Schnee nicht von selbst.
 
 `gleichungen` (Liste) wird vorne in die Auswahl im Gleichungs-Fenster eingefügt. Format: `Fe + O2 -> Fe2O3`, Klammern erlaubt.
 
