@@ -146,12 +146,27 @@
     },
     {
      "typ": "notiz",
-     "x": 64,
-     "y": 30,
-     "b": 26,
+     "x": 62,
+     "y": 28,
+     "b": 30,
      "h": 24,
      "farbe": "blau",
-     "text": "Fertig?\nSchreibcoach: QRI9 RUCN\noder Lerntagebuch"
+     "text": "Fertig?\nLass dir Rückmeldung geben:\nSchreibcoach, Code QRI9 RUCN"
+    },
+    {
+     "typ": "bild",
+     "datei": "qr-lernpfad.png",
+     "x": 63,
+     "y": 56,
+     "b": 10
+    },
+    {
+     "typ": "text",
+     "x": 74,
+     "y": 58,
+     "text": "Neu in der Klasse?\nWerkzeugkiste\nim Lernpfad:\nCheckliste und\nMustertext",
+     "groesse": "klein",
+     "farbe": "weiss"
     },
     {
      "typ": "bild",
@@ -206,7 +221,7 @@
      "typ": "text",
      "x": 5,
      "y": 67,
-     "text": "Plakat: Vorbild · Funktion · Technik · Fachbegriff · Skizze",
+     "text": "Rollen und Plakat-Bauplan: am Ende des Lernpfads",
      "groesse": "mittel",
      "farbe": "orange"
     },

@@ -134,7 +134,15 @@ const T = {
   vft:["Der Käfer hat auf dem Rücken Höcker mit wasseranziehenden Spitzen.","Nebeltröpfchen bleiben an den Spitzen hängen und rollen über wasserabweisende Rinnen zum Mund.","Nebelnetze und neue Materialien sammeln Wasser aus Nebel."],
   fb:"hydrophob",fx:["Hydrophob bedeutet wasserabweisend: Wasser perlt ab und bleibt nicht haften.","Hydrophob bezeichnet Oberflächen mit einem Kontaktwinkel von über 90 Grad.","Hydrophob bedeutet, dass ein Käfer Angst vor Wasser hat."]}
 };
-const STEPS=["Überfliegen","Genau lesen","Schlüsselwörter","Zwischenüberschriften","Verstehen","Vorbild – Funktion – Technik","Fachbegriff erklären","Fertig"];
+const STEPS=["Überfliegen","Genau lesen","Schlüsselwörter","Zwischenüberschriften","Verstehen","Vorbild – Funktion – Technik","Fachbegriff erklären","Plakat und Rollen"];
+const LOTUS=[["Einleitung","Wer putzt schon gern Fenster? Eine Pflanze aus Asien braucht dafür keinen Lappen: die Lotusblume. Obwohl sie in schlammigen Teichen wächst, sind ihre Blätter immer sauber. Forscher nennen das den Lotus-Effekt. Im Folgenden erfährst du, wie er entdeckt wurde, wie er funktioniert und wo er heute genutzt wird."],
+ ["Hauptteil: Entdeckung","Entdeckt wurde der Lotus-Effekt in den 1970er-Jahren von dem Botaniker Wilhelm Barthlott von der Universität Bonn. Er untersuchte Pflanzenblätter unter einem besonders starken Mikroskop. Dabei stellte er fest, dass die saubersten Blätter keineswegs glatt waren. 1992 gab er seiner Entdeckung den Namen „Lotus-Effekt“."],
+ ["Hauptteil: Funktion","Die Oberfläche eines Lotusblattes ist mit winzigen Noppen bedeckt, die man nur unter dem Mikroskop erkennen kann. Auf diesen kleinen Erhebungen sitzen außerdem wasserabweisende Wachskristalle. Fällt ein Regentropfen auf das Blatt, berührt er nur die Spitzen der Noppen. Deshalb bleibt er fast kugelrund und rollt ab. Dabei nimmt er Staub und Schmutzteilchen mit, sodass das Blatt nach jedem Regen wieder sauber ist."],
+ ["Hauptteil: Technik und Grenzen","Bioniker haben dieses Prinzip auf die Technik übertragen. Seit den 1990er-Jahren werden zum Beispiel Fassadenfarben hergestellt, deren Oberfläche ähnlich aufgebaut ist wie ein Lotusblatt. Auch Dachziegel und Textilien können so beschichtet werden. Allerdings hat die Technik Grenzen: Die feine Oberfläche wird durch Kratzer leicht beschädigt, und fettiger Schmutz perlt schlechter ab."],
+ ["Schluss","Der Lotus-Effekt zeigt, dass die Natur für viele Probleme schon eine Lösung gefunden hat. Vielleicht müssen wir unsere Hauswände in Zukunft gar nicht mehr streichen und schrubben – das erledigt dann der Regen."]];
+const CHECK=["Die Einleitung weckt Interesse, nennt das Thema und kündigt an, worum es geht.","Der Hauptteil ist in Absätze gegliedert, jeder Absatz hat ein Unterthema.","Der Text bringt die wichtigen Infos, nichts Nebensächliches.","Der Text ist sachlich: keine eigene Meinung, keine Aufforderung an den Leser.","Fachbegriffe werden erklärt, der Text ist in eigenen Worten geschrieben.","Ein Schluss rundet den Text ab (Ergebnis oder Ausblick).","Satzbau: keine halben Sätze, Verb am Ende nach weil/dass, das/dass, Kommas."];
+const ROLES=[["🌿","Vorbild","schreibt Feld 1: Welches Tier oder welche Pflanze? Was ist daran besonders?"],["⚙️","Funktion","schreibt Feld 2: Wie und warum funktioniert es?"],["🔧","Technik","schreibt Feld 3: Was haben Menschen daraus gemacht?"],["📖","Fachbegriff","schreibt Feld 4 und erklärt den Fachbegriff so, dass ihn alle verstehen."],["✏️","Skizze","zeichnet Feld 5 und zeigt die Skizze beim Vortrag."],["⏱️","Zeit und Titel","achtet darauf, dass alle drankommen, schreibt den Titel und stellt beim Vortrag das Thema vor (bei 5 oder 6 Personen)."]];
+let view=null;
 const KEY="bionik7-stand";
 let st={topic:null,step:0,done:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.topic&&T[s.topic])st=s;}catch(e){}
@@ -147,6 +155,7 @@ function fbBox(kind,text){return el("div",{class:"fb "+kind},text);}
 
 function render(){
  app.innerHTML="";window.scrollTo(0,0);
+ if(view==="kiste")return renderKiste();
  if(!st.topic)return renderStart();
  const t=T[st.topic];
  app.append(el("h1",{},t.icon+" "+t.title));
@@ -167,7 +176,22 @@ function renderStart(){
  const g=el("div",{class:"grid"});
  for(const[k,t]of Object.entries(T))g.append(el("button",{class:"topic",onclick:()=>{st={topic:k,step:0,done:{}};save();render();}},el("b",{},t.icon+" "+t.title),el("span",{},t.short)));
  app.append(g);
+ app.append(el("div",{class:"card"},el("h2",{},"✍️ Schreib-Werkzeugkiste"),el("p",{},"Für die Schreibphase: Checkliste, Aufgaben der Sätze (F1–F7) und ein Mustertext. Besonders hilfreich, wenn du neu in der Klasse bist."),
+  el("button",{class:"primary",onclick:()=>{view="kiste";render();}},"Werkzeugkiste öffnen →")));
  app.append(el("p",{class:"foot"},"Euer Stand wird nur auf diesem Gerät gespeichert und nicht gesendet."));
+}
+function renderKiste(){
+ const back=()=>el("button",{onclick:()=>{view=null;render();}},"← zurück");
+ app.append(el("div",{class:"row"},back()),el("h1",{},"✍️ Schreib-Werkzeugkiste"),el("p",{class:"sub"},"So schreibst du einen informierenden Text"));
+ const ol=el("ol",{style:"margin:0;padding-left:1.3em"});CHECK.forEach(c=>ol.append(el("li",{style:"margin:.3em 0"},c)));
+ app.append(el("div",{class:"card"},el("h2",{},"Checkliste"),ol));
+ const F=[["F1","Interesse wecken"],["F2","Thema und Fachbegriff nennen"],["F3","ankündigen, worum es geht"],["F4","Unterthema eines Absatzes einführen"],["F5","erklären"],["F6","zurückverweisen und verknüpfen"],["F7","Ergebnis oder Ausblick"]];
+ const fl=el("div",{class:"col"});F.forEach(([a,b])=>fl.append(el("div",{class:"sum"},el("b",{},a+"  "),b)));
+ app.append(el("div",{class:"card"},el("h2",{},"Wozu ist ein Satz da? (F1–F7)"),el("p",{},"Einleitung: F1, F2, F3 · Hauptteil: F4, F5, F6 · Schluss: F7"),fl));
+ const tx=el("div",{class:"text"});LOTUS.forEach(([l,t])=>tx.append(el("p",{},el("span",{class:"tag"},l),el("br"),t)));
+ app.append(el("div",{class:"card"},el("h2",{},"Mustertext: Sauber ohne Putzen – der Lotus-Effekt"),el("p",{class:"sub"},"Achte darauf, wie die Einleitung ankündigt, was im Hauptteil kommt."),tx));
+ app.append(el("div",{class:"card"},el("h2",{},"Schreibcoach"),el("p",{},"Fertig mit dem Text? Lass dir vom Schreibcoach Rückmeldung geben: app.ais-chat.schule, Code QRI9 RUCN.")));
+ app.append(el("div",{class:"row"},back()));
 }
 
 function textBox(t,withNum=true){const b=el("div",{class:"text"});t.p.forEach((p,i)=>b.append(el("p",{},withNum?el("span",{class:"num"},(i+1)+" "):null,p)));return b;}
@@ -257,19 +281,25 @@ function stepFb(t){
  app.append(c);
 }
 function stepEnd(t){
- const c=el("div",{class:"card"},el("span",{class:"tag"},"Geschafft"),el("h2",{},"Jetzt geht es ohne iPad weiter: euer Plakat"),
-  el("p",{},"Setzt euch mit dem anderen Paar eures Tisches zusammen und vergleicht kurz eure Ergebnisse. Dann gestaltet ihr gemeinsam euer A3-Plakat. Schreibt in euren eigenen Worten, nicht vom iPad ab. Diese Punkte gehören darauf:"),
-  el("div",{class:"sum"},el("b",{},"Vorbild in der Natur: "),"Welches Tier oder welche Pflanze? Was ist das Besondere?"),
-  el("div",{class:"sum"},el("b",{},"Funktion: "),"Wie und warum funktioniert es?"),
-  el("div",{class:"sum"},el("b",{},"Technik: "),"Was haben Menschen daraus gemacht?"),
-  el("div",{class:"sum"},el("b",{},"Fachbegriff: "),"„"+t.fb+"“ verständlich erklärt"),
-  el("div",{class:"sum"},el("b",{},"Skizze: "),"eine einfache Zeichnung von Vorbild und Technik"),
-  el("p",{},"Verteilt die Rollen: Jede und jeder stellt am Ende einen Teil vor."),
-  el("details",{},el("summary",{},"Text noch einmal ansehen"),textBox(t)));
- const r=el("div",{class:"row",style:"margin-top:14px"},
+ const c1=el("div",{class:"card"},el("span",{class:"tag"},"Schritt 1"),el("h2",{},"Mit dem anderen Paar vergleichen (3 Min.)"),
+  el("p",{},"Setzt euch mit dem anderen Paar eures Tisches zusammen. Vergleicht kurz: Welche Schlüsselwörter habt ihr gewählt? Welche Zwischenüberschriften? Wo wart ihr euch unsicher?"));
+ const rl=el("div",{class:"col"});ROLES.forEach(([i,n,d])=>rl.append(el("div",{class:"sum"},el("b",{},i+" "+n+": "),d)));
+ const c2=el("div",{class:"card"},el("span",{class:"tag"},"Schritt 2"),el("h2",{},"Rollen verteilen"),
+  el("p",{},"Jede Person übernimmt eine Rolle. Wer ein Feld schreibt, stellt es beim Vortrag auch vor."),rl,
+  el("p",{class:"sub",style:"margin-top:10px"},"Neu in der Klasse? Übernimm mit deinem Partner „Vorbild“ oder „Skizze“."));
+ const box=(lbl,txt,area,h)=>el("div",{style:`grid-area:${area};border:2px dashed var(--acc);border-radius:10px;padding:8px;min-height:${h}px;background:var(--card)`},el("b",{style:"color:var(--acc)"},lbl),el("div",{style:"font-size:.85rem;color:var(--soft)"},txt));
+ const plan=el("div",{style:"display:grid;grid-template-columns:1fr 1fr;grid-template-areas:'t t' 'v s' 'f s' 'te b';gap:8px;background:var(--accbg);padding:10px;border-radius:12px"},
+  box("Titel: "+t.title,"groß und gut lesbar","t",40),box("1 Vorbild","Tier oder Pflanze, das Besondere","v",60),box("2 Funktion","wie und warum es funktioniert","f",60),
+  box("3 Technik","was Menschen daraus gemacht haben","te",60),box("5 Skizze","Vorbild ← Pfeil → Technik","s",120),box("4 Fachbegriff: "+t.fb,"verständlich erklärt","b",60));
+ const c3=el("div",{class:"card"},el("span",{class:"tag"},"Schritt 3"),el("h2",{},"Euer A3-Plakat (quer)"),
+  el("p",{},"Baut euer Plakat ungefähr so auf. Schreibt in euren eigenen Worten, nicht vom iPad ab, und groß genug, dass man es von weitem lesen kann."),plan,
+  el("details",{style:"margin-top:12px"},el("summary",{},"Text noch einmal ansehen"),textBox(t)));
+ const c4=el("div",{class:"card"},el("span",{class:"tag"},"Schritt 4"),el("h2",{},"Blitzvortrag (2 Min.)"),
+  el("p",{},"Stellt euch mit dem Plakat vor die Klasse. Reihenfolge: Titel → Vorbild → Funktion → Technik → Fachbegriff → Skizze. Jede Person sagt ihren Teil in 1–2 Sätzen."));
+ const r=el("div",{class:"row",style:"margin-top:4px"},
   el("button",{onclick:()=>{st.step=0;save();render();}},"Nochmal von vorn"),
   el("button",{onclick:()=>{try{localStorage.removeItem(KEY);}catch(e){}st={topic:null,step:0,done:{}};render();}},"Fortschritt löschen / anderes Thema"));
- c.append(r);app.append(c);
+ app.append(c1,c2,c3,c4,r);
 }
 render();
 </script>
