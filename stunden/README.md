@@ -81,6 +81,10 @@ Hintergründe: `green`, `black`, `white`, `grid`, `lines`.
 | `werkzeug` | Startwerkzeug: `pen`, `marker`, `text`, `eraser`, `line`, `arrow`, `rect`, `ellipse` |
 | `lineal`, `geodreieck` | `true` blendet das Instrument ein |
 
+### effekt (optional, auf oberster Ebene)
+
+`"effekt": "schnee"` lässt leise Schnee hinter dem Tafelbild rieseln (unter der Schrift, stört das Schreiben nicht). Unten links erscheint ein ❄-Knopf zum Ein- und Ausschalten. Bei „Bewegung reduzieren“ im Betriebssystem startet der Schnee ausgeschaltet.
+
 `gleichungen` (Liste) wird vorne in die Auswahl im Gleichungs-Fenster eingefügt. Format: `Fe + O2 -> Fe2O3`, Klammern erlaubt.
 
 ## Neue Lerngruppe anlegen

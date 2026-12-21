@@ -1,0 +1,292 @@
+{
+ "titel": "Bionik-Detektive",
+ "datum": "2026-12-21",
+ "hintergrund": "green",
+ "effekt": "schnee",
+ "seiten": [
+  {
+   "elemente": [
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 5,
+     "text": "Herzlich willkommen in der 7b!",
+     "groesse": "riesig",
+     "farbe": "gelb"
+    },
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 20,
+     "text": "Unser Plan für heute:",
+     "groesse": "gross",
+     "farbe": "orange"
+    },
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 30,
+     "text": "1  Bionik-Namensrunde · 10 Min.\n2  Euren Text fertig schreiben · 20 Min.\n3  Bionik-Detektive: Lernpfad zu zweit · 20 Min.\n4  Plakat am Tisch · 20 Min.\n5  Blitzvorträge · 15 Min.",
+     "groesse": "gross",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "notiz",
+     "x": 78,
+     "y": 30,
+     "b": 17,
+     "h": 20,
+     "farbe": "rosa",
+     "text": "Letzte Doppelstunde\nvor den Ferien 🎄"
+    },
+    {
+     "typ": "bild",
+     "datei": "ecke-zweig.svg",
+     "x": 4,
+     "y": 78,
+     "b": 14
+    },
+    {
+     "typ": "bild",
+     "datei": "ecke-baum.svg",
+     "x": 89,
+     "y": 71,
+     "b": 7
+    }
+   ]
+  },
+  {
+   "elemente": [
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 5,
+     "text": "Bionik-Namensrunde",
+     "groesse": "riesig",
+     "farbe": "gelb"
+    },
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 22,
+     "text": "„Ich heiße …\nVon der Natur hätte ich gern\ndie Fähigkeit von …,\nweil …“",
+     "groesse": "gross",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 62,
+     "text": "Vorher: Wiederhole den Namen\nder Person vor dir!",
+     "groesse": "mittel",
+     "farbe": "orange"
+    },
+    {
+     "typ": "rechteck",
+     "von": [
+      55,
+      22
+     ],
+     "bis": [
+      93,
+      66
+     ],
+     "farbe": "weiss",
+     "staerke": 1
+    },
+    {
+     "typ": "text",
+     "x": 57,
+     "y": 24,
+     "text": "Fähigkeiten, die wir uns wünschen:",
+     "groesse": "mittel",
+     "farbe": "gelb"
+    },
+    {
+     "typ": "bild",
+     "datei": "ecke-zweig.svg",
+     "x": 4,
+     "y": 78,
+     "b": 14
+    },
+    {
+     "typ": "bild",
+     "datei": "ecke-baum.svg",
+     "x": 89,
+     "y": 71,
+     "b": 7
+    }
+   ]
+  },
+  {
+   "elemente": [
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 5,
+     "text": "Euer Text: Von der Klette zum Klettverschluss",
+     "groesse": "gross",
+     "farbe": "gelb"
+    },
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 17,
+     "text": "20 Minuten: im Heft fertig schreiben",
+     "groesse": "gross",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 29,
+     "text": "Checkliste:\n✓ Einleitung: Interesse – Thema – Ankündigung\n✓ Absätze mit Unterthemen\n✓ sachlich, keine Meinung\n✓ Fachbegriffe erklärt, eigene Worte\n✓ Schluss: Ergebnis oder Ausblick\n✓ Satzbau: weil … Verb am Ende, das/dass",
+     "groesse": "mittel",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "notiz",
+     "x": 64,
+     "y": 30,
+     "b": 26,
+     "h": 24,
+     "farbe": "blau",
+     "text": "Fertig?\nSchreibcoach: QRI9 RUCN\noder Lerntagebuch"
+    },
+    {
+     "typ": "bild",
+     "datei": "ecke-zweig.svg",
+     "x": 4,
+     "y": 78,
+     "b": 14
+    },
+    {
+     "typ": "bild",
+     "datei": "ecke-baum.svg",
+     "x": 89,
+     "y": 71,
+     "b": 7
+    }
+   ]
+  },
+  {
+   "elemente": [
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 5,
+     "text": "Bionik-Detektive",
+     "groesse": "riesig",
+     "farbe": "gelb"
+    },
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 20,
+     "text": "1  Lernpfad zu zweit · 20 Min.\n     erst besprechen, dann tippen\n2  Plakat am Tisch · 20 Min.\n     jede Person schreibt ihr Feld\n3  Blitzvortrag · 2 Min. pro Gruppe",
+     "groesse": "gross",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "bild",
+     "datei": "qr-lernpfad.png",
+     "x": 68,
+     "y": 17,
+     "b": 20
+    },
+    {
+     "typ": "text",
+     "x": 69,
+     "y": 59,
+     "text": "Scannen und Thema wählen",
+     "groesse": "klein",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 67,
+     "text": "Plakat: Vorbild · Funktion · Technik · Fachbegriff · Skizze",
+     "groesse": "mittel",
+     "farbe": "orange"
+    },
+    {
+     "typ": "bild",
+     "datei": "ecke-zweig.svg",
+     "x": 4,
+     "y": 78,
+     "b": 14
+    },
+    {
+     "typ": "bild",
+     "datei": "ecke-baum.svg",
+     "x": 89,
+     "y": 71,
+     "b": 7
+    }
+   ]
+  },
+  {
+   "elemente": [
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 5,
+     "text": "Einen neuen Sachtext erschließen",
+     "groesse": "gross",
+     "farbe": "gelb"
+    },
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 19,
+     "text": "1. Überfliegen → Thema vermuten\n2. Genau lesen, Wörter klären\n3. Schlüsselwörter markieren\n4. Zwischenüberschriften finden\n5. Bauplan: Vorbild → Funktion → Technik",
+     "groesse": "gross",
+     "farbe": "weiss"
+    },
+    {
+     "typ": "notiz",
+     "x": 4,
+     "y": 18,
+     "b": 74,
+     "h": 48,
+     "farbe": "gelb",
+     "text": "Was habt ihr heute als\nBionik-Detektive gemacht?\n\n(wegziehen zum Aufdecken)"
+    },
+    {
+     "typ": "text",
+     "x": 5,
+     "y": 68,
+     "text": "→ So startet ihr auch in der Klassenarbeit.",
+     "groesse": "mittel",
+     "farbe": "orange"
+    },
+    {
+     "typ": "text",
+     "x": 24,
+     "y": 83,
+     "text": "Frohe Weihnachten und schöne Ferien!",
+     "groesse": "gross",
+     "farbe": "gelb"
+    },
+    {
+     "typ": "bild",
+     "datei": "ecke-zweig.svg",
+     "x": 4,
+     "y": 78,
+     "b": 14
+    },
+    {
+     "typ": "bild",
+     "datei": "ecke-baum.svg",
+     "x": 89,
+     "y": 71,
+     "b": 7
+    }
+   ]
+  }
+ ],
+ "start": {
+  "timer_min": 10
+ }
+}

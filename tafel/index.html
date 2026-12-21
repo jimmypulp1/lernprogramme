@@ -34,7 +34,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d3a2c;font:15px/1.3 
 <div id="app">
 <div id="board">
   <canvas id="bg"></canvas>
+  <canvas id="fx" style="pointer-events:none;display:none"></canvas>
   <canvas id="ink"></canvas>
+  <button id="fxBtn" title="Schnee an/aus" aria-label="Schnee an oder aus" style="display:none;position:absolute;left:10px;bottom:10px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:20px;cursor:pointer">❄</button>
   <textarea id="txt" spellcheck="false"></textarea>
   <div id="tsz" aria-label="Schriftgröße"><button data-d="-1" title="Schrift kleiner" aria-label="Schrift kleiner"><span style="font-size:13px">A</span>−</button><button data-d="1" title="Schrift größer" aria-label="Schrift größer"><span style="font-size:19px">A</span>+</button></div>
   <div id="pageinfo">Seite 1 / 1</div>
@@ -1241,6 +1243,26 @@ syncUI();resize();
 document.fonts&&document.fonts.ready.then(redraw);
 try{document.fonts.load("36px 'Patrick Hand'").then(redraw)}catch(_){}
 
+/* ===== Effekt: leise rieselnder Schnee (stunde.json: "effekt": "schnee") ===== */
+function startSnow(){
+ const cv=$('fx'),btn=$('fxBtn'),cx=cv.getContext('2d');
+ const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let on=!reduce,fl=[],raf=0,last=0,cw=0,ch=0;
+ const size=()=>{const r=devicePixelRatio||1;cw=cv.clientWidth;ch=cv.clientHeight;cv.width=cw*r;cv.height=ch*r;cx.setTransform(r,0,0,r,0,0);
+  const n=Math.round(Math.min(90,cw*ch/14000));while(fl.length<n)fl.push(mk(true));fl.length=n};
+ const mk=init=>({x:Math.random()*cw,y:init?Math.random()*ch:-8,r:1+Math.random()*2.6,v:12+Math.random()*26,d:Math.random()*6.28,a:.35+Math.random()*.45});
+ const tick=t=>{const dt=Math.min(.05,(t-last)/1000||0);last=t;cx.clearRect(0,0,cw,ch);
+  const c=isDark()?'255,255,255':'120,150,190';
+  for(const f of fl){f.y+=f.v*dt;f.d+=dt*.8;f.x+=Math.sin(f.d)*12*dt;if(f.y>ch+8){Object.assign(f,mk(false))}
+   cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fillStyle=`rgba(${c},${f.a})`;cx.fill()}
+  raf=requestAnimationFrame(tick)};
+ const set=v=>{on=v;cv.style.display=on?'block':'none';btn.style.opacity=on?1:.5;cancelAnimationFrame(raf);if(on&&!document.hidden){size();last=performance.now();raf=requestAnimationFrame(tick)}};
+ btn.style.display='block';btn.onclick=()=>set(!on);
+ addEventListener('resize',()=>{if(on)size()});
+ document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(raf);if(on&&!document.hidden){last=performance.now();raf=requestAnimationFrame(tick)}});
+ set(on);
+}
+
 /* ===== Stunden-Dateien laden: tafel/?s=klasse/stunde ===== */
 (async()=>{
  const q=new URLSearchParams(location.search).get('s');if(!q)return;
@@ -1290,6 +1312,8 @@ try{document.fonts.load("36px 'Patrick Hand'").then(redraw)}catch(_){}
  let oy=16;(st.fenster||[]).forEach(f=>{if(!WIN[f])return;const el=$(WIN[f]);togglePanel(WIN[f],true);
   el.style.left=Math.max(0,W-el.offsetWidth-16)+'px';el.style.top=Math.max(0,H-el.offsetHeight-oy)+'px';oy+=40});
  if(st.lineal)toggleInst('ruler');if(st.geodreieck)toggleInst('geo');
+ // Effekte (z. B. "effekt": "schnee")
+ if(S.effekt==='schnee')startSnow();
  // Titel anzeigen
  const name=[K.name,S.titel].filter(Boolean).join(' · ');
  if(name){document.title=name+' · Tafel';const l=document.createElement('div');l.className='d';l.style.marginTop='2px';l.textContent=name;$('pageinfo').before(l)}

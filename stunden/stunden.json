@@ -14,7 +14,13 @@
   {
    "id": "7b",
    "name": "Deutsch 7b",
-   "stunden": []
+   "stunden": [
+    {
+     "ordner": "2026-12-21-bionik-detektive",
+     "titel": "Bionik-Detektive (Kennenlernen, Text, Lernpfad)",
+     "datum": "2026-12-21"
+    }
+   ]
   },
   {
    "id": "9b-deutsch",

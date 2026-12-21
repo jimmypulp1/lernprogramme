@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150">
+<g stroke="#2f6b3a" stroke-width="5" stroke-linecap="round">
+<path d="M0 140 C60 120 130 100 230 40" fill="none" stroke="#6b4423" stroke-width="7"/>
+<g stroke="#3f8a4a">
+<path d="M30 132 l-10 -24 M30 132 l18 12 M60 124 l-8 -26 M60 124 l20 12 M90 114 l-6 -26 M90 114 l22 10 M120 102 l-4 -26 M120 102 l22 8 M150 88 l-2 -26 M150 88 l22 6 M180 72 l0 -24 M180 72 l20 4 M208 56 l2 -20 M208 56 l18 2"/>
+</g>
+<g stroke="#2f6b3a">
+<path d="M45 128 l-14 -20 M75 119 l-12 -22 M105 108 l-10 -24 M135 95 l-8 -24 M165 80 l-6 -22 M194 64 l-4 -20"/>
+</g>
+</g>
+<line x1="98" y1="112" x2="98" y2="124" stroke="#d9c27a" stroke-width="2"/>
+<circle cx="98" cy="136" r="13" fill="#c0392b"/><circle cx="93" cy="131" r="4" fill="#fff" opacity=".55"/>
+<line x1="162" y1="84" x2="162" y2="98" stroke="#d9c27a" stroke-width="2"/>
+<circle cx="162" cy="108" r="10" fill="#e0a526"/><circle cx="158" cy="104" r="3" fill="#fff" opacity=".6"/>
+</svg>
