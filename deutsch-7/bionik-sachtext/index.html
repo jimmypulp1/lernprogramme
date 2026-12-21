@@ -162,7 +162,7 @@ function nextBtn(label="Weiter"){return el("button",{class:"primary",onclick:nex
 function renderStart(){
  app.append(el("h1",{},"🔍 Bionik-Detektive"),el("p",{class:"sub"},"Einen neuen Sachtext erschließen – Schritt für Schritt"));
  app.append(el("div",{class:"card"},el("h2",{},"So arbeitet ihr"),
-  el("p",{},"Ihr arbeitet als Gruppe mit einem iPad. Lest gemeinsam, besprecht jede Aufgabe kurz und tippt erst, wenn ihr euch einig seid. Wechselt euch beim Tippen ab."),
+  el("p",{},"Ihr arbeitet zu zweit mit einem iPad. Lest gemeinsam, besprecht jede Aufgabe kurz und tippt erst, wenn ihr euch einig seid. Nach jedem Schritt wechselt das iPad."),
   el("p",{},"Wählt das Thema eures Gruppentisches:")));
  const g=el("div",{class:"grid"});
  for(const[k,t]of Object.entries(T))g.append(el("button",{class:"topic",onclick:()=>{st={topic:k,step:0,done:{}};save();render();}},el("b",{},t.icon+" "+t.title),el("span",{},t.short)));
@@ -192,7 +192,7 @@ function mc(opts,correct,id,msgs,after){
 }
 function stepRead(t){
  app.append(el("div",{class:"card"},el("span",{class:"tag"},"Genau lesen"),
-  el("p",{},"Lest den Text jetzt genau. Eine Person liest laut vor, die anderen lesen mit. Achtet auf Wörter, die ihr nicht versteht, und klärt sie gemeinsam."),
+  el("p",{},"Lest den Text jetzt genau. Eine Person liest halblaut vor, die andere liest mit. Achtet auf Wörter, die ihr nicht versteht, und klärt sie gemeinsam."),
   el("h2",{},t.title),textBox(t),el("div",{style:"margin-top:14px"},nextBtn("Gelesen"))));
 }
 function stepKw(t){
@@ -258,7 +258,7 @@ function stepFb(t){
 }
 function stepEnd(t){
  const c=el("div",{class:"card"},el("span",{class:"tag"},"Geschafft"),el("h2",{},"Jetzt geht es ohne iPad weiter: euer Plakat"),
-  el("p",{},"Füllt die Plakatvorlage aus. Schreibt in euren eigenen Worten, nicht vom iPad ab. Diese Punkte gehören darauf:"),
+  el("p",{},"Setzt euch mit dem anderen Paar eures Tisches zusammen und vergleicht kurz eure Ergebnisse. Dann gestaltet ihr gemeinsam euer A3-Plakat. Schreibt in euren eigenen Worten, nicht vom iPad ab. Diese Punkte gehören darauf:"),
   el("div",{class:"sum"},el("b",{},"Vorbild in der Natur: "),"Welches Tier oder welche Pflanze? Was ist das Besondere?"),
   el("div",{class:"sum"},el("b",{},"Funktion: "),"Wie und warum funktioniert es?"),
   el("div",{class:"sum"},el("b",{},"Technik: "),"Was haben Menschen daraus gemacht?"),
