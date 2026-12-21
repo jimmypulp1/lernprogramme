@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bionik-Detektive: einen Sachtext erschließen</title>
+<style>
+:root{--bg:#F3F7F5;--card:#FFFFFF;--ink:#1D2B27;--soft:#4D5E59;--line:#CFDDD7;--acc:#1F6B5A;--accbg:#E0F0EA;--ok:#1E7A46;--okbg:#E3F3E8;--bad:#B3261E;--badbg:#FBE4E2;--warn:#8A5A00;--warnbg:#FFF4D6;--btn:#EEF3F1;--txt:#FBFAF6}
+@media (prefers-color-scheme: dark){:root{--bg:#121A18;--card:#1B2623;--ink:#E9F1EE;--soft:#AFC2BB;--line:#2F403B;--acc:#7FD1B7;--accbg:#1D3730;--ok:#7BD39A;--okbg:#1C3326;--bad:#F2918A;--badbg:#3A1F1E;--warn:#F2C76B;--warnbg:#3A3018;--btn:#24322E;--txt:#1F2A27}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:1.5rem;margin:.3em 0 .1em}
+h2{font-size:1.2rem;margin:.1em 0 .5em}
+.sub{color:var(--soft);margin:0 0 .8em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+button,select{font:inherit;font-size:16px;min-height:48px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--btn);color:var(--ink);cursor:pointer;text-align:left}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;text-align:center}
+@media (prefers-color-scheme: dark){button.primary{color:#0f1a17}}
+button:disabled{opacity:.55;cursor:default}
+button.okb:disabled{opacity:1}
+.topic{display:flex;flex-direction:column;gap:2px}
+.topic b{font-size:1.05rem}
+.topic span{color:var(--soft);font-size:.9rem}
+.col{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{min-height:44px;border-radius:999px;padding:8px 16px}
+.sel{border-color:var(--acc);background:var(--accbg);font-weight:600}
+.okb{border-color:var(--ok)!important;background:var(--okbg)!important}
+.badb{border-color:var(--bad)!important;background:var(--badbg)!important}
+.fb{border-radius:10px;padding:10px 12px;margin-top:12px}
+.fb.ok{background:var(--okbg);border-left:5px solid var(--ok)}
+.fb.bad{background:var(--badbg);border-left:5px solid var(--bad)}
+.fb.info{background:var(--warnbg);border-left:5px solid var(--warn)}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar>div{height:100%;background:var(--acc);transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--soft);font-size:.9rem;margin:6px 0}
+.tag{display:inline-block;background:var(--accbg);color:var(--acc);font-weight:700;border-radius:8px;padding:2px 10px;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase}
+.text{background:var(--txt);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.text p{margin:0 0 .8em}
+.text p:last-child{margin:0}
+.num{display:inline-block;min-width:1.6em;font-weight:700;color:var(--acc)}
+.skim p{color:var(--soft)}
+.skim p span{color:var(--ink);font-weight:600}
+.q{margin:14px 0 4px;font-weight:600}
+.sortitem{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.foot{color:var(--soft);font-size:.85rem;text-align:center;margin-top:24px}
+.sum{border-left:5px solid var(--acc);padding:6px 12px;margin:8px 0;background:var(--accbg);border-radius:8px}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+"use strict";
+const T = {
+ hai:{icon:"🦈",title:"Schneller schwimmen wie ein Hai",short:"Haifischhaut → Rillenfolie",
+  p:["Haie gehören zu den schnellsten Fischen. Lange dachte man, ihre Haut sei glatt. Streicht man aber vom Schwanz zum Kopf darüber, fühlt sie sich rau an wie Schleifpapier. Unter dem Mikroskop sieht man: Die Haut besteht aus winzigen Schuppen, den Hautzähnchen. Jedes Zähnchen hat feine Rillen, die in Schwimmrichtung verlaufen.",
+     "Wenn ein Körper durchs Wasser gleitet, entstehen an seiner Oberfläche kleine Wirbel. Sie bremsen ihn. Die Rillen auf den Hautzähnchen lenken das Wasser in geordnete Bahnen, sodass weniger Wirbel entstehen. Dadurch sinkt der Strömungswiderstand, also die Kraft, die einen Körper im Wasser oder in der Luft abbremst.",
+     "Nach diesem Vorbild entwickelten Ingenieure Folien mit winzigen Rillen, sogenannte Riblets. Sie werden zum Beispiel auf Flugzeuge geklebt. Weil die Luft dann weniger bremst, verbrauchen die Flugzeuge etwas weniger Treibstoff. Auch Schwimmanzüge mit einer Oberfläche nach dem Vorbild der Haifischhaut kamen auf den Markt.",
+     "Weil Hightech-Anzüge den Schwimmern einen großen Vorteil verschafften, sind sie im Wettkampf seit 2010 verboten. Forscher untersuchen die Haifischhaut aber weiter, zum Beispiel für Schiffe, an deren Rumpf sich weniger Algen und Muscheln festsetzen sollen."],
+  h:["Rau wie Schleifpapier","Weniger Wirbel, weniger Bremse","Rillenfolien für Flugzeuge","Verboten, aber weiter erforscht"],
+  skim:["Wie die Haut des Hais der Technik hilft","Wie gefährlich Haie für Menschen sind","Wo Haie im Meer leben"],
+  kw:["Hautzähnchen","Rillen","Strömungswiderstand","Riblets"],dis:["Schleifpapier","Schwanz","Muscheln","Markt"],
+  quiz:[["Warum fühlt sich die Haut des Hais rau an?",["Sie besteht aus winzigen Hautzähnchen.","Sie ist mit Sand bedeckt.","Sie hat kurze Haare."]],
+        ["Was bewirken die Rillen auf den Hautzähnchen?",["Es entstehen weniger Wirbel, der Hai wird weniger gebremst.","Der Hai wird schwerer und taucht tiefer.","Das Wasser um den Hai wird wärmer."]],
+        ["Richtig oder falsch? Hightech-Schwimmanzüge sind im Wettkampf heute erlaubt.",["Falsch","Richtig"]]],
+  vft:["Die Haut des Hais besteht aus Hautzähnchen mit feinen Rillen.","Die Rillen sorgen für weniger Wirbel, deshalb bremst das Wasser weniger.","Folien mit Rillen auf Flugzeugen sparen Treibstoff."],
+  fb:"Strömungswiderstand",fx:["Der Strömungswiderstand ist die Kraft, die einen Körper bremst, wenn er sich durch Wasser oder Luft bewegt.","Der Strömungswiderstand entsteht durch turbulente Grenzschichtablösung an der Oberfläche.","Der Strömungswiderstand ist die Geschwindigkeit, mit der ein Hai schwimmt."]},
+ termiten:{icon:"🐜",title:"Klimaanlage ohne Strom – der Termitenbau",short:"Termitenhügel → Bürogebäude",
+  p:["In Afrika bauen Termiten Hügel aus Erde, Speichel und Kot, die mehrere Meter hoch werden. Darin leben Millionen Tiere. Draußen schwankt die Temperatur stark: Tagsüber ist es heiß, nachts kühl. Im Inneren des Baus bleibt es dagegen erstaunlich gleichmäßig warm.",
+     "Das liegt an einem Netz aus Gängen und Schächten. Warme, verbrauchte Luft steigt nach oben und entweicht. Von unten strömt kühlere, frische Luft nach. So entsteht eine natürliche Belüftung, ganz ohne Maschinen. Fachleute sprechen vom Kamineffekt: Warme Luft ist leichter als kalte und steigt deshalb auf.",
+     "Der Architekt Mick Pearce ließ sich davon anregen. In Harare, der Hauptstadt von Simbabwe, plante er das Eastgate Centre, ein großes Büro- und Einkaufsgebäude. Es wurde 1996 eröffnet. Statt einer großen Klimaanlage hat es Schächte und Kamine: Nachts kühlt frische Luft das Gebäude ab, tagsüber zieht warme Luft nach oben ab.",
+     "Das Gebäude braucht deshalb viel weniger Energie als vergleichbare Häuser mit Klimaanlage. Forscher untersuchen Termitenbauten weiter, denn sie wollen genauer verstehen, wie die Luft darin strömt. Ihr Ziel sind Häuser, die mit wenig Energie angenehm temperiert bleiben."],
+  h:["Ein Hügel voller Termiten","Frische Luft ohne Maschine","Ein Haus nach Termiten-Vorbild","Energie sparen in der Zukunft"],
+  skim:["Wie ein Tierbau Vorbild für ein Gebäude wurde","Wie man Termiten bekämpft","Was Termiten fressen"],
+  kw:["Termitenhügel","Schächte","Kamineffekt","Eastgate Centre"],dis:["Speichel","Millionen","Hauptstadt","Einkaufsgebäude"],
+  quiz:[["Wie ist die Temperatur im Inneren des Termitenbaus?",["Gleichmäßig warm.","Tagsüber heiß, nachts kalt.","Immer eiskalt."]],
+        ["Wie wird das Eastgate Centre gekühlt?",["Über Schächte und frische Nachtluft.","Mit einer riesigen Klimaanlage.","Mit Eisblöcken im Keller."]],
+        ["Richtig oder falsch? Warme Luft sinkt nach unten.",["Falsch","Richtig"]]],
+  vft:["Im Termitenhügel sorgen Gänge und Schächte für eine gleichmäßige Temperatur.","Warme Luft steigt nach oben und zieht ab, kühle Luft strömt von unten nach.","Das Eastgate Centre in Simbabwe wird über Schächte statt mit Klimaanlage gekühlt."],
+  fb:"Kamineffekt",fx:["Kamineffekt bedeutet: Warme Luft steigt nach oben, weil sie leichter ist als kalte, und kühle Luft strömt nach.","Der Kamineffekt ist eine thermisch induzierte Konvektionsströmung infolge von Dichteunterschieden.","Kamineffekt bedeutet, dass Termiten in ihrem Bau ein Feuer machen."]},
+ ahorn:{icon:"🍁",title:"Fliegende Samen – der Ahorn als Vorbild",short:"Ahornfrucht → Mini-Fluggerät",
+  p:["Im Herbst segeln die Früchte des Ahorns zu Boden. Jede Frucht hat einen dünnen Flügel. Kinder nennen sie manchmal „Nasenzwicker“, weil man sie sich auf die Nase kleben kann. Löst sich eine Frucht vom Baum, fällt sie nicht einfach herunter, sondern dreht sich schnell im Kreis.",
+     "Durch die Drehung entsteht am Flügel Auftrieb. Auftrieb ist eine Kraft, die nach oben wirkt und das Fallen bremst. Die Frucht sinkt deshalb langsam wie ein kleiner Hubschrauber. In dieser Zeit kann der Wind sie weit forttragen. So verbreitet der Ahorn seine Samen, und neue Bäume wachsen auch weit entfernt vom Mutterbaum.",
+     "Ingenieure haben die Ahornfrucht genau untersucht. Nach ihrem Vorbild bauten Forscher kleine Fluggeräte mit nur einem Flügel, die sich beim Fallen drehen. Manche sind nur wenige Zentimeter groß. Sie könnten zum Beispiel Messgeräte langsam zu Boden bringen, die Daten über Luft oder Boden sammeln.",
+     "Solche Fluggeräte brauchen für den Weg nach unten keinen Motor und sind sehr leicht. Noch sind die meisten von ihnen Versuchsmodelle. Forscher hoffen aber, sie künftig zum Beispiel in der Umweltforschung einzusetzen."],
+  h:["Früchte mit Flügel","Langsam fallen, weit fliegen","Fluggeräte nach Ahorn-Vorbild","Noch im Versuch"],
+  skim:["Wie Ahornfrüchte fliegen und was die Technik davon lernt","Wie man Ahornsirup herstellt","Warum Bäume im Herbst ihre Blätter verlieren"],
+  kw:["Flügel","Drehung","Auftrieb","Fluggeräte"],dis:["Herbst","Nase","Kinder","Mutterbaum"],
+  quiz:[["Was passiert, wenn sich eine Ahornfrucht vom Baum löst?",["Sie dreht sich schnell im Kreis.","Sie fällt wie ein Stein.","Sie platzt auf."]],
+        ["Warum ist es gut für den Ahorn, dass die Frucht langsam sinkt?",["Der Wind trägt sie weit, so wachsen neue Bäume auch woanders.","Die Frucht bleibt länger frisch.","Vögel können sie nicht fressen."]],
+        ["Richtig oder falsch? Fluggeräte nach dem Ahorn-Vorbild sind schon überall im Einsatz.",["Falsch","Richtig"]]],
+  vft:["Die Ahornfrucht hat einen Flügel und dreht sich beim Fallen.","Durch die Drehung entsteht Auftrieb: Die Frucht sinkt langsam und fliegt weit.","Kleine Fluggeräte mit einem Flügel sollen Messgeräte langsam zu Boden bringen."],
+  fb:"Auftrieb",fx:["Auftrieb ist eine Kraft, die nach oben wirkt und das Fallen bremst.","Auftrieb ist die aerodynamische Kraftkomponente senkrecht zur Anströmrichtung.","Auftrieb bedeutet, dass der Wind die Frucht vom Baum reißt."]},
+ spinne:{icon:"🕷️",title:"Stärker als Stahl? – Spinnenseide",short:"Spinnenfaden → künstliche Seide",
+  p:["Spinnen bauen ihre Netze aus Seide, die sie in Spinndrüsen am Hinterleib herstellen. Ein Spinnenfaden ist viel dünner als ein menschliches Haar. Trotzdem hält ein Netz Fliegen und andere Insekten aus, die mit voller Geschwindigkeit hineinfliegen.",
+     "Spinnenseide ist nämlich besonders reißfest und gleichzeitig elastisch. Elastisch bedeutet, dass sich ein Material dehnen lässt und danach wieder in seine alte Form zurückgeht. Im Verhältnis zu seinem Gewicht ist ein Spinnenfaden reißfester als Stahl. Außerdem ist die Seide leicht und wird vom menschlichen Körper gut vertragen.",
+     "Spinnen kann man aber nicht wie Seidenraupen in großer Zahl halten, denn sie fressen sich gegenseitig auf. Forscher haben deshalb einen anderen Weg gefunden: Sie bringen Bakterien dazu, die Eiweißbausteine der Spinnenseide herzustellen. Daraus spinnen sie im Labor künstliche Fäden.",
+     "Künstliche Spinnenseide wurde schon für Laufschuhe, Kleidung und Kosmetik getestet. In der Medizin könnte sie für Wundauflagen oder zum Nähen von Wunden eingesetzt werden. Noch ist die Herstellung aber teuer, und die künstlichen Fäden erreichen nicht ganz die Qualität des Originals."],
+  h:["Dünne Fäden, starkes Netz","Reißfest und dehnbar","Seide aus dem Labor","Wo künstliche Seide helfen kann"],
+  skim:["Warum Spinnenfäden so besonders sind und wie man sie nachmacht","Wie gefährlich Spinnen sind","Wie viele Beine Spinnen haben"],
+  kw:["Spinnenseide","reißfest","elastisch","Bakterien"],dis:["Hinterleib","Fliegen","Haar","Kosmetik"],
+  quiz:[["Warum züchtet man Spinnen nicht wie Seidenraupen?",["Sie fressen sich gegenseitig auf.","Sie spinnen zu langsam.","Sie sind zu giftig."]],
+        ["Wer stellt die Bausteine für künstliche Spinnenseide her?",["Bakterien","Seidenraupen","Roboter"]],
+        ["Richtig oder falsch? Künstliche Spinnenseide ist schon genauso gut und billig wie das Original.",["Falsch","Richtig"]]],
+  vft:["Spinnen stellen Seidenfäden her, die sehr dünn, aber sehr stabil sind.","Die Seide ist reißfest und elastisch, deshalb hält das Netz auch schnelle Insekten aus.","Bakterien stellen die Bausteine her, daraus entstehen künstliche Fäden für Schuhe oder Medizin."],
+  fb:"elastisch",fx:["Elastisch heißt: Man kann ein Material dehnen, und danach geht es wieder in seine alte Form zurück.","Elastisch bezeichnet die reversible Verformung unter Einwirkung einer äußeren Zugspannung.","Elastisch bedeutet, dass ein Material besonders hart ist."]},
+ pinguin:{icon:"🐧",title:"Der Pinguin – ein Meister der Stromlinie",short:"Pinguinkörper → Fahrzeugform",
+  p:["An Land watscheln Pinguine eher ungeschickt. Im Wasser sind sie dagegen geschickte Schwimmer: Sie jagen Fische und tauchen dabei schnell und wendig. Dabei fällt ihre besondere Körperform auf. Der Körper ist vorne rundlich, in der Mitte am dicksten und läuft nach hinten spitz zu.",
+     "Diese Form nennt man Stromlinienform. Sie sorgt dafür, dass das Wasser glatt am Körper entlangfließt und kaum Wirbel bildet. Der Pinguin wird deshalb nur wenig gebremst und braucht beim Schwimmen wenig Kraft. Dazu kommt sein dichtes, glattes Gefieder, das eng am Körper anliegt.",
+     "Ingenieure haben Modelle von Pinguinkörpern im Strömungskanal untersucht und ihre Form genau vermessen. Die Ergebnisse nutzen sie, um Fahrzeuge, Luftschiffe und Unterwasserfahrzeuge so zu formen, dass sie möglichst wenig Widerstand haben.",
+     "Ein Fahrzeug mit Stromlinienform braucht weniger Energie, um sich fortzubewegen. Das spart Treibstoff oder Strom. Deshalb lohnt sich für die Technik ein genauer Blick auf den Pinguin, auch wenn er an Land eher tollpatschig wirkt."],
+  h:["Tollpatsch an Land, Profi im Wasser","Glatt durchs Wasser","Pinguin-Modelle im Strömungskanal","Energie sparen mit der richtigen Form"],
+  skim:["Was die Technik von der Körperform des Pinguins lernt","Wo Pinguine ihre Eier ausbrüten","Warum Pinguine nicht fliegen können"],
+  kw:["Körperform","Stromlinienform","Wirbel","Fahrzeuge"],dis:["watscheln","Fische","Land","tollpatschig"],
+  quiz:[["Wie sieht die Körperform des Pinguins aus?",["Vorne rund, in der Mitte dick, hinten spitz.","Eckig wie ein Würfel.","Flach wie ein Brett."]],
+        ["Warum braucht der Pinguin beim Schwimmen wenig Kraft?",["Das Wasser fließt glatt am Körper entlang und bildet kaum Wirbel.","Er hat Flossen wie ein Fisch.","Er ist besonders schwer."]],
+        ["Richtig oder falsch? Ein Fahrzeug mit Stromlinienform braucht mehr Energie.",["Falsch","Richtig"]]],
+  vft:["Der Pinguin hat einen Körper, der vorne rund ist und hinten spitz zuläuft.","Das Wasser fließt glatt am Körper entlang, deshalb wird er kaum gebremst.","Fahrzeuge und Unterwasserfahrzeuge werden nach dieser Form gebaut und sparen Energie."],
+  fb:"Stromlinienform",fx:["Stromlinienform ist eine Körperform, an der Wasser oder Luft glatt entlangfließen, sodass der Körper wenig gebremst wird.","Stromlinienform bezeichnet eine Geometrie mit minimalem Druckwiderstandsbeiwert.","Stromlinienform bedeutet, dass ein Tier besonders lange Flügel hat."]},
+ kaefer:{icon:"🪲",title:"Trinken aus dem Nebel – der Nebeltrinker-Käfer",short:"Käferrücken → Nebelfänger",
+  p:["In der Namib-Wüste im Südwesten Afrikas regnet es fast nie. Trotzdem überleben dort kleine Schwarzkäfer. Ihr Trick: Sie trinken Wasser aus dem Nebel, der morgens vom Meer über die Wüste zieht. Dazu stellen sie sich auf einen Dünenkamm und strecken ihren Hinterleib in den Wind.",
+     "Auf dem Rücken des Käfers sitzen viele kleine Höcker. Ihre Spitzen ziehen Wasser an, an ihnen bleiben die winzigen Nebeltröpfchen hängen. Die Flächen dazwischen sind dagegen wasserabweisend, Fachleute sagen hydrophob. Werden die Tropfen groß genug, rollen sie über die wasserabweisenden Rinnen zum Mund des Käfers.",
+     "Nach diesem Vorbild entwickeln Forscher Materialien, die Wasser aus Nebel oder feuchter Luft sammeln. Schon länger gibt es große Nebelnetze, die zum Beispiel in trockenen Gebieten in Chile oder Marokko aufgestellt werden. An ihnen sammeln sich Tröpfchen, die in Rinnen und Tanks fließen.",
+     "Die Ideen vom Käferrücken sollen solche Nebelfänger noch wirksamer machen. So könnten Menschen in Gegenden, in denen es kaum regnet, Trinkwasser oder Wasser für ihre Felder gewinnen."],
+  h:["Überleben in der Wüste","Der Trick mit den Höckern","Netze, die Nebel fangen","Wasser für trockene Gebiete"],
+  skim:["Wie ein Käfer Wasser aus Nebel gewinnt und was wir davon lernen","Wie Käfer fliegen","Welche Tiere in der Wüste gefährlich sind"],
+  kw:["Nebel","Höcker","hydrophob","Nebelnetze"],dis:["Dünenkamm","Meer","Felder","Südwesten"],
+  quiz:[["Woher bekommt der Käfer sein Wasser?",["Aus dem Nebel.","Aus Pfützen.","Aus Kakteen."]],
+        ["Was passiert mit den Tropfen, wenn sie groß genug sind?",["Sie rollen zum Mund des Käfers.","Sie verdunsten sofort.","Sie sickern in die Haut."]],
+        ["Richtig oder falsch? In der Namib-Wüste regnet es häufig.",["Falsch","Richtig"]]],
+  vft:["Der Käfer hat auf dem Rücken Höcker mit wasseranziehenden Spitzen.","Nebeltröpfchen bleiben an den Spitzen hängen und rollen über wasserabweisende Rinnen zum Mund.","Nebelnetze und neue Materialien sammeln Wasser aus Nebel."],
+  fb:"hydrophob",fx:["Hydrophob bedeutet wasserabweisend: Wasser perlt ab und bleibt nicht haften.","Hydrophob bezeichnet Oberflächen mit einem Kontaktwinkel von über 90 Grad.","Hydrophob bedeutet, dass ein Käfer Angst vor Wasser hat."]}
+};
+const STEPS=["Überfliegen","Genau lesen","Schlüsselwörter","Zwischenüberschriften","Verstehen","Vorbild – Funktion – Technik","Fachbegriff erklären","Fertig"];
+const KEY="bionik7-stand";
+let st={topic:null,step:0,done:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.topic&&T[s.topic])st=s;}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+const app=document.getElementById("app");
+const el=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==="class")e.className=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(k==="html")e.innerHTML=v;else e.setAttribute(k,v);}for(const k of kids)if(k!=null)e.append(k.nodeType?k:document.createTextNode(k));return e;};
+function shuffle(a,seed){a=a.slice();let s=seed;for(let i=a.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const seedOf=str=>[...str].reduce((a,c)=>a+c.charCodeAt(0),7);
+function fbBox(kind,text){return el("div",{class:"fb "+kind},text);}
+
+function render(){
+ app.innerHTML="";window.scrollTo(0,0);
+ if(!st.topic)return renderStart();
+ const t=T[st.topic];
+ app.append(el("h1",{},t.icon+" "+t.title));
+ const pct=Math.round(st.step/(STEPS.length-1)*100);
+ app.append(el("div",{class:"meta"},el("span",{},"Schritt "+(st.step+1)+" von "+STEPS.length+": "+STEPS[st.step]),el("span",{},pct+" %")));
+ const bar=el("div",{class:"bar"},el("div",{style:"width:"+pct+"%"}));app.append(bar);
+ [stepSkim,stepRead,stepKw,stepHead,stepQuiz,stepVft,stepFb,stepEnd][st.step](t);
+ app.append(el("p",{class:"foot"},"Euer Stand wird nur auf diesem Gerät gespeichert und nicht gesendet."));
+}
+function next(){st.step++;save();render();}
+function nextBtn(label="Weiter"){return el("button",{class:"primary",onclick:next},label+" →");}
+
+function renderStart(){
+ app.append(el("h1",{},"🔍 Bionik-Detektive"),el("p",{class:"sub"},"Einen neuen Sachtext erschließen – Schritt für Schritt"));
+ app.append(el("div",{class:"card"},el("h2",{},"So arbeitet ihr"),
+  el("p",{},"Ihr arbeitet als Gruppe mit einem iPad. Lest gemeinsam, besprecht jede Aufgabe kurz und tippt erst, wenn ihr euch einig seid. Wechselt euch beim Tippen ab."),
+  el("p",{},"Wählt das Thema eures Gruppentisches:")));
+ const g=el("div",{class:"grid"});
+ for(const[k,t]of Object.entries(T))g.append(el("button",{class:"topic",onclick:()=>{st={topic:k,step:0,done:{}};save();render();}},el("b",{},t.icon+" "+t.title),el("span",{},t.short)));
+ app.append(g);
+ app.append(el("p",{class:"foot"},"Euer Stand wird nur auf diesem Gerät gespeichert und nicht gesendet."));
+}
+
+function textBox(t,withNum=true){const b=el("div",{class:"text"});t.p.forEach((p,i)=>b.append(el("p",{},withNum?el("span",{class:"num"},(i+1)+" "):null,p)));return b;}
+
+function stepSkim(t){
+ const first=t.p.map(p=>p.match(/^.*?[.!?:](\s|$)/)[0]);
+ const c=el("div",{class:"card"},el("span",{class:"tag"},"Tipp: erst überfliegen"),
+  el("p",{},"Bevor ihr genau lest, verschafft euch einen Überblick: Lest nur die Überschrift und den ersten Satz jedes Absatzes."),
+  el("div",{class:"text skim"},el("p",{},el("span",{},t.title)),...first.map((f,i)=>el("p",{},el("span",{class:"num"},(i+1)+" "),f+" …"))),
+  el("p",{class:"q"},"Worum geht es in dem Text vermutlich?"));
+ c.append(mc(t.skim,0,"skim",["Richtig vermutet! Überschrift und erste Sätze verraten oft schon das Thema.","Lest die Überschrift und die ersten Sätze noch einmal. Welches Wort taucht immer wieder auf?"]));
+ app.append(c);
+}
+function mc(opts,correct,id,msgs,after){
+ const wrap=el("div",{class:"col"});const order=shuffle(opts.map((o,i)=>i),seedOf(id+st.topic));let tries=0;const fb=el("div");
+ const btns=order.map(i=>{const b=el("button",{onclick:()=>{
+   if(i===correct){b.classList.add("okb");btns.forEach(x=>x.disabled=true);fb.replaceChildren(fbBox("ok",msgs[0]));st.done[id]=true;save();fb.append(el("div",{style:"margin-top:10px"},after||nextBtn()));}
+   else{tries++;b.classList.add("badb");b.disabled=true;fb.replaceChildren(fbBox("bad",msgs[1]+(tries>=2?" Die richtige Antwort ist jetzt markiert.":"")));
+     if(tries>=2){btns.forEach(x=>x.disabled=true);btns[order.indexOf(correct)].classList.add("okb");fb.append(el("div",{style:"margin-top:10px"},after||nextBtn()));}}
+ }},opts[i]);return b;});
+ wrap.append(...btns,fb);return wrap;
+}
+function stepRead(t){
+ app.append(el("div",{class:"card"},el("span",{class:"tag"},"Genau lesen"),
+  el("p",{},"Lest den Text jetzt genau. Eine Person liest laut vor, die anderen lesen mit. Achtet auf Wörter, die ihr nicht versteht, und klärt sie gemeinsam."),
+  el("h2",{},t.title),textBox(t),el("div",{style:"margin-top:14px"},nextBtn("Gelesen"))));
+}
+function stepKw(t){
+ const words=shuffle(t.kw.concat(t.dis),seedOf("kw"+st.topic));const sel=new Set();let tries=0;const fb=el("div");
+ const c=el("div",{class:"card"},el("span",{class:"tag"},"Schlüsselwörter"),
+  el("p",{},"Schlüsselwörter sind die Wörter, ohne die man den Text nicht verstehen kann. Wählt genau 4 Schlüsselwörter aus."),
+  el("details",{},el("summary",{},"Text anzeigen"),textBox(t)));
+ const row=el("div",{class:"row",style:"margin-top:12px"});
+ const chips=words.map(w=>{const b=el("button",{class:"chip",onclick:()=>{if(b.disabled)return;sel.has(w)?sel.delete(w):sel.add(w);b.classList.toggle("sel");check.disabled=sel.size!==4;}},w);return b;});
+ row.append(...chips);
+ const check=el("button",{class:"primary",disabled:"",onclick:()=>{
+  const right=[...sel].filter(w=>t.kw.includes(w)).length;
+  if(right===4){chips.forEach(b=>{b.disabled=true;if(t.kw.includes(b.textContent))b.classList.add("okb");});check.remove();fb.replaceChildren(fbBox("ok","Genau! Diese vier Wörter tragen die wichtigsten Informationen. Sie gehören später aufs Plakat."),el("div",{style:"margin-top:10px"},nextBtn()));st.done.kw=true;save();}
+  else{tries++;if(tries>=2){chips.forEach(b=>{b.disabled=true;b.classList.remove("sel");if(t.kw.includes(b.textContent))b.classList.add("okb");});check.remove();fb.replaceChildren(fbBox("info","Die Schlüsselwörter sind jetzt grün markiert. Schaut, wo sie im Text stehen: Meist werden sie erklärt oder kommen mehrmals vor."),el("div",{style:"margin-top:10px"},nextBtn()));}
+   else fb.replaceChildren(fbBox("bad",right+" von 4 sind richtig. Fragt euch bei jedem Wort: Würde der Text ohne dieses Wort noch funktionieren? Ändert eure Auswahl."));}
+ }},"Prüfen");
+ c.append(row,el("div",{style:"margin-top:12px"},check),fb);app.append(c);
+}
+function stepHead(t){
+ const opts=shuffle(t.h.map((h,i)=>i),seedOf("h"+st.topic));let tries=0;const fb=el("div");
+ const c=el("div",{class:"card"},el("span",{class:"tag"},"Zwischenüberschriften"),el("p",{},"Jeder Absatz hat ein eigenes Unterthema. Ordnet jedem Absatz die passende Zwischenüberschrift zu."));
+ const sels=t.p.map((p,i)=>{const s=el("select",{"aria-label":"Überschrift für Absatz "+(i+1)},el("option",{value:""},"– Überschrift wählen –"),...opts.map(o=>el("option",{value:o},t.h[o])));
+   c.append(el("div",{class:"sortitem"},s,el("p",{style:"margin:.6em 0 0;font-size:.95rem"},el("span",{class:"num"},(i+1)+" "),p)));return s;});
+ const check=el("button",{class:"primary",onclick:()=>{
+  let r=0;sels.forEach((s,i)=>{s.classList.remove("okb","badb");if(s.value==="")return;if(+s.value===i){r++;s.classList.add("okb");}else s.classList.add("badb");});
+  if(r===4){check.remove();sels.forEach(s=>s.disabled=true);fb.replaceChildren(fbBox("ok","Alle richtig! Mit Zwischenüberschriften seht ihr den Aufbau des Textes auf einen Blick."),el("div",{style:"margin-top:10px"},nextBtn()));st.done.h=true;save();}
+  else{tries++;if(tries>=2){sels.forEach((s,i)=>{s.value=i;s.classList.remove("badb");s.classList.add("okb");s.disabled=true;});check.remove();fb.replaceChildren(fbBox("info","Die richtige Zuordnung ist jetzt eingetragen. Vergleicht: Welches Wort im Absatz passt zur Überschrift?"),el("div",{style:"margin-top:10px"},nextBtn()));}
+   else fb.replaceChildren(fbBox("bad",r+" von 4 richtig. Rot markierte Absätze: Lest den ersten Satz noch einmal, er nennt meist das Unterthema."));}
+ }},"Prüfen");
+ c.append(check,fb);app.append(c);
+}
+function stepQuiz(t){
+ const c=el("div",{class:"card"},el("span",{class:"tag"},"Habt ihr den Text verstanden?"),el("details",{},el("summary",{},"Text anzeigen"),textBox(t)));
+ let done=0;const fin=el("div");
+ t.quiz.forEach((q,qi)=>{c.append(el("p",{class:"q"},(qi+1)+". "+q[0]));
+  c.append(mc(q[1],0,"q"+qi,["Richtig!","Nicht ganz. Sucht die Stelle im Text, an der das steht."],el("span")));});
+ const cont=nextBtn();cont.disabled=true;
+ c.addEventListener("click",()=>{const answered=c.querySelectorAll(".col").length;let n=0;c.querySelectorAll(".col").forEach(col=>{if(col.querySelector(".okb"))n++;});cont.disabled=n<t.quiz.length;});
+ c.append(el("div",{style:"margin-top:14px"},cont));app.append(c);
+}
+function stepVft(t){
+ const cats=["Vorbild in der Natur","Funktion: So funktioniert es","Technik: Das macht der Mensch daraus"];
+ const order=shuffle([0,1,2],seedOf("v"+st.topic));const ok={};const fb=el("div");
+ const c=el("div",{class:"card"},el("span",{class:"tag"},"Das Bionik-Prinzip"),el("p",{},"Jeder Bionik-Text folgt dem gleichen Bauplan: Vorbild in der Natur → Funktion → Technik. Ordnet jede Aussage zu."));
+ const cont=nextBtn();cont.disabled=true;
+ order.forEach(i=>{const box=el("div",{class:"sortitem"},el("p",{style:"margin:0 0 8px;font-weight:600"},"„"+t.vft[i]+"“"));const row=el("div",{class:"col"});const msg=el("div");let tries=0;
+  const btns=cats.map((cname,ci)=>{const b=el("button",{onclick:()=>{
+    if(ci===i){b.classList.add("okb");btns.forEach(x=>x.disabled=true);msg.replaceChildren();ok[i]=1;}
+    else{tries++;b.classList.add("badb");b.disabled=true;
+      if(tries>=2){btns.forEach(x=>x.disabled=true);btns[i].classList.add("okb");ok[i]=1;msg.replaceChildren(fbBox("info","Hier richtig: "+cats[i]+"."));}
+      else msg.replaceChildren(fbBox("bad",i===0?"Geht es hier um das Tier oder die Pflanze selbst?":i===1?"Erklärt dieser Satz, wie oder warum etwas funktioniert?":"Geht es hier um etwas, das Menschen gebaut haben?"));}
+    if(Object.keys(ok).length===3){cont.disabled=false;st.done.vft=true;save();fb.replaceChildren(fbBox("ok","Geschafft! Genau diese drei Teile kommen gleich auf euer Plakat."));}
+   }},cname);return b;});
+  row.append(...btns);box.append(row,msg);c.append(box);});
+ c.append(fb,el("div",{style:"margin-top:12px"},cont));app.append(c);
+}
+function stepFb(t){
+ const c=el("div",{class:"card"},el("span",{class:"tag"},"Fachbegriff"),
+  el("p",{},"In eurem Text kommt der Fachbegriff „"+t.fb+"“ vor. Auf eurem Plakat müsst ihr ihn so erklären, dass die anderen Gruppen ihn verstehen."),
+  el("p",{class:"q"},"Welche Erklärung ist richtig und verständlich?"));
+ c.append(mc(t.fx,0,"fb",["Genau! Die Erklärung ist richtig und in einfachen Worten geschrieben – so soll es auch in eurem Text stehen.","Prüft beide Punkte: Ist die Erklärung richtig? Und würde ein Kind aus der 7. Klasse sie verstehen?"]));
+ app.append(c);
+}
+function stepEnd(t){
+ const c=el("div",{class:"card"},el("span",{class:"tag"},"Geschafft"),el("h2",{},"Jetzt geht es ohne iPad weiter: euer Plakat"),
+  el("p",{},"Füllt die Plakatvorlage aus. Schreibt in euren eigenen Worten, nicht vom iPad ab. Diese Punkte gehören darauf:"),
+  el("div",{class:"sum"},el("b",{},"Vorbild in der Natur: "),"Welches Tier oder welche Pflanze? Was ist das Besondere?"),
+  el("div",{class:"sum"},el("b",{},"Funktion: "),"Wie und warum funktioniert es?"),
+  el("div",{class:"sum"},el("b",{},"Technik: "),"Was haben Menschen daraus gemacht?"),
+  el("div",{class:"sum"},el("b",{},"Fachbegriff: "),"„"+t.fb+"“ verständlich erklärt"),
+  el("div",{class:"sum"},el("b",{},"Skizze: "),"eine einfache Zeichnung von Vorbild und Technik"),
+  el("p",{},"Verteilt die Rollen: Jede und jeder stellt am Ende einen Teil vor."),
+  el("details",{},el("summary",{},"Text noch einmal ansehen"),textBox(t)));
+ const r=el("div",{class:"row",style:"margin-top:14px"},
+  el("button",{onclick:()=>{st.step=0;save();render();}},"Nochmal von vorn"),
+  el("button",{onclick:()=>{try{localStorage.removeItem(KEY);}catch(e){}st={topic:null,step:0,done:{}};render();}},"Fortschritt löschen / anderes Thema"));
+ c.append(r);app.append(c);
+}
+render();
+</script>
+</body>
+</html>
