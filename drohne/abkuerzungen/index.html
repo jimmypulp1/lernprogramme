@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drohnen-Abkürzungen</title>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f3,#12171b);--pan:light-dark(#ffffff,#1c2329);--ink:light-dark(#17212a,#e9eef2);--mut:light-dark(#54626e,#a3b1bd);
+--line:light-dark(#c9d1d8,#35414b);--mark:light-dark(#ffb36b,#a9560f);--act:light-dark(#1b4f72,#8cc4ea);--actink:light-dark(#ffffff,#0d1a24);
+--ok:light-dark(#1c6b3c,#7fd6a0);--okbg:light-dark(#dff2e5,#173524);--no:light-dark(#a32a1d,#ff9d8f);--nobg:light-dark(#fbe4e0,#42201b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(27px,7vw,38px);line-height:1.1;margin:8px 0 8px;letter-spacing:-.02em}
+h2{font-size:19px;margin:28px 0 10px}
+p{margin:0 0 12px}.mut{color:var(--mut);font-size:15px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:48px;border:1.5px solid var(--line);background:var(--pan);border-radius:10px;padding:10px 16px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+button:disabled{cursor:default;opacity:1}
+.pri{background:var(--act);color:var(--actink);border-color:var(--act);font-weight:650}
+.mk{font-weight:800;letter-spacing:.03em;background:linear-gradient(100deg,transparent 1%,var(--mark) 3%,var(--mark) 97%,transparent 99%);padding:.02em .28em;border-radius:3px}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line)}
+.bar i{display:block;transition:width .3s}.b3{background:var(--ok)}.b1{background:var(--mark)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:6px 14px;border-radius:22px;font-size:16px}
+.chips button[aria-pressed=true]{background:var(--act);color:var(--actink);border-color:var(--act)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px}
+.modes button{text-align:left;padding:14px 16px}.modes b{display:block;font-size:18px}.modes span{color:var(--mut);font-size:15px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.card{background:var(--pan);border:1.5px solid var(--line);border-radius:14px;padding:28px 18px;text-align:center;width:100%;min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.big{font-size:clamp(36px,12vw,58px);line-height:1.15}
+.de{font-size:clamp(21px,6vw,27px);font-weight:650;line-height:1.25;overflow-wrap:break-word;hyphens:auto;max-width:100%}
+.en{color:var(--mut);font-style:italic}
+.opts{display:grid;gap:10px;margin-top:14px}.opts button{text-align:left}
+.ok{background:var(--okbg)!important;border-color:var(--ok)!important}.no{background:var(--nobg)!important;border-color:var(--no)!important}
+.fb{min-height:28px;margin:14px 0;padding:0}.fb.on{padding:12px 14px;border-radius:10px;border:1.5px solid}
+.row{display:flex;gap:10px;margin-top:14px}.row>*{flex:1}
+input[type=text]{width:100%;min-height:52px;font-size:20px;padding:8px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--pan)}
+.pairs{display:grid;grid-template-columns:minmax(88px,2fr) 5fr;gap:8px}.pairs>div{display:grid;gap:8px;grid-auto-rows:1fr}
+.pairs button{padding:6px 8px;min-height:62px;font-size:16px;line-height:1.25;hyphens:auto}
+.pairs .sel{outline:3px solid var(--act)}.pairs .done{opacity:.55}
+.it{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.it b{font-weight:650}.it .t{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app" aria-live="off"></main>
+<script>
+"use strict";
+// Abkürzung | Deutsch | Englisch | Merkhilfe
+const G={
+luft:["Lufträume",`ATZ|Flugplatzverkehrszone|Aerodrome Traffic Zone|Schützt den Verkehr rund um einen Flugplatz.
+CTA|Kontrollbereich|Control Area|Kontrollierter Luftraum, der erst in einer bestimmten Höhe beginnt.
+CTR|Kontrollzone|Control Zone|Reicht vom Boden nach oben, rund um Flughäfen. Drohnenflug nur mit Freigabe der Flugverkehrskontrolle.
+FIR|Fluginformationsgebiet|Flight Information Region|Großes Gebiet, in dem Fluginformations- und Alarmdienst angeboten wird.
+RMZ|Funkpflichtzone|Radio Mandatory Zone|Radio = Funk, mandatory = verpflichtend.
+TMZ|Transponderpflichtzone|Transponder Mandatory Zone|Wie RMZ, nur mit T für Transponder.
+TRA|Zeitweilig reservierter Luftraum|Temporary Reserved Area|R = reserviert. Durchflug ist mit Freigabe möglich.
+TSA|Zeitweilig abgetrennter Luftraum|Temporary Segregated Area|S = segregated, also abgetrennt: nur für die vorgesehenen Nutzer.
+ED-P|Luftsperrgebiet in Deutschland|Prohibited Area|ED steht für Deutschland, P für prohibited = verboten.
+VLL|Sehr niedriger Luftraum|Very Low Level|Der Bereich unter etwa 150 m (500 ft), in dem Drohnen meist fliegen.`],
+hoehe:["Höhe, Sicht und Einheiten",`AGL|Über dem Boden|Above Ground Level|Abstand der Drohne zum Boden direkt unter ihr.
+AMSL|Über dem mittleren Meeresspiegel|Above Mean Sea Level|Sea Level = Meeresspiegel. Nicht mit AGL verwechseln!
+GND|Boden|Ground|Untergrenze vieler Lufträume.
+VLOS|Flug in direkter Sichtweite|Visual Line of Sight|Direkter Blickkontakt zur Drohne, ohne Fernglas oder Bildschirm.
+BVLOS|Flug außerhalb der Sichtweite|Beyond Visual Line of Sight|B = beyond, also jenseits von VLOS.
+FPV|Ich-Perspektive (Sicht aus der Drohne)|First Person View|Das Kamerabild kommt live auf Brille oder Bildschirm.
+MTOW|Maximales Startgewicht|Maximum Take-Off Weight|Alles zählt mit: Drohne, Akku und Nutzlast.
+NM|Seemeile|Nautical Mile|1 NM = 1,852 km.
+Hz|Hertz|Hertz|Einheit der Frequenz: Schwingungen pro Sekunde.
+GMT|Mittlere Greenwich-Zeit|Greenwich Mean Time|Zeit am Nullmeridian. In der Luftfahrt heißt die Weltzeit heute UTC („Zulu“).`],
+regeln:["Behörden und Regeln",`ICAO|Internationale Zivilluftfahrtorganisation|International Civil Aviation Organization|Sonderorganisation der Vereinten Nationen, weltweit.
+EASA|Europäische Agentur für Flugsicherheit|European Union Aviation Safety Agency|E = Europa.
+CAA|Zivilluftfahrtbehörde|Civil Aviation Authority|Die nationale Luftfahrtbehörde eines Landes.
+SERA|Standardisierte europäische Luftverkehrsregeln|Standardised European Rules of the Air|Rules of the Air = Regeln der Luft.
+VFR|Sichtflugregeln|Visual Flight Rules|V = visual, also nach Sicht.
+IFR|Instrumentenflugregeln|Instrument Flight Rules|I = Instrumente statt Blick nach draußen.
+AIP|Luftfahrthandbuch|Aeronautical Information Publication|Hier stehen dauerhafte Angaben, z. B. zu Flugverbotszonen.
+NOTAM|Bekanntmachung für Luftfahrer|Notice to Airmen|Aktuelle, oft zeitlich begrenzte Hinweise. Vor dem Flug prüfen!
+AMC|Akzeptable Mittel zur Einhaltung|Acceptable Means of Compliance|Von der EASA anerkannte Wege, eine Vorschrift zu erfüllen.
+GM|Leitfaden|Guidance Material|Erklärt Vorschriften, ist selbst aber nicht bindend.
+GDPR|Datenschutz-Grundverordnung|General Data Protection Regulation|Auf Deutsch DSGVO. Wichtig, sobald die Kamera Personen filmt.`],
+risiko:["Risiko und Betrieb",`ConOps|Betriebskonzept|Concept of Operations|Beschreibt, wer was wo und wie fliegen will.
+ADM|Entscheidungsfindung im Flugbetrieb|Aeronautical Decision Making|Risiken einschätzen und auch unter Stress gut entscheiden.
+GRC|Bodenrisikoklasse|Ground Risk Class|G = ground: Gefahr für Menschen am Boden.
+ARC|Luftrisikoklasse|Air Risk Class|A = air: Gefahr einer Begegnung mit anderen Luftfahrzeugen.
+AEC|Luftraumbegegnungskategorie|Airspace Encounter Category|Encounter = Begegnung. Hilft, die Luftrisikoklasse zu bestimmen.
+SAIL|Spezifisches Sicherheits- und Integritätsniveau|Specific Assurance and Integrity Level|Stufen I bis VI: je höher, desto strenger die Anforderungen.
+OSO|Betriebssicherheitsziele|Operational Safety Objectives|Objectives = Ziele, die der Betreiber nachweisen muss.
+PDRA|Vordefinierte Risikobewertung|Predefined Risk Assessment|Fertige Vorlage statt einer komplett eigenen Bewertung.
+TMPR|Anforderungen an die taktische Minderungsleistung|Tactical Mitigation Performance Requirement|Wie gut Zusammenstöße während des Fluges vermieden werden müssen.`],
+technik:["Technik und Navigation",`UAV|Unbemanntes Luftfahrzeug|Unmanned Aerial Vehicle|Nur das Fluggerät selbst.
+UAS|Unbemanntes Luftfahrzeugsystem|Unmanned Aircraft System|S = System: Drohne, Steuerung und Funkverbindung zusammen.
+GCS|Bodenkontrollstation|Ground Control Station|Von hier aus wird die Drohne gesteuert und überwacht.
+FCS|Flugsteuerungssystem|Flight Control System|Hält die Drohne stabil und setzt Steuerbefehle um.
+MCU|Hauptsteuereinheit|Master Control Unit|Das „Gehirn“ der Drohne.
+IMU|Inertialmesseinheit|Inertial Measurement Unit|Misst Beschleunigung und Drehung, damit die Drohne stabil bleibt.
+ESC|Elektronischer Geschwindigkeitsregler|Electronic Speed Controller|Regelt die Drehzahl der Motoren.
+PMU|Energiemanagementeinheit|Power Management Unit|P = power: verteilt und überwacht die Spannung.
+LiPo|Lithium-Polymer-Akku|Lithium Polymer|Viel Leistung bei wenig Gewicht.
+GNSS|Globales Navigationssatellitensystem|Global Navigation Satellite System|Oberbegriff: GPS, GLONASS, Galileo und BeiDou gehören dazu.
+GPS|Satellitennavigation der USA|Global Positioning System|Ein GNSS von mehreren.
+GLONASS|Satellitennavigation Russlands|Globalnaja Nawigazionnaja Sputnikowaja Sistema (russisch)|Das russische Gegenstück zu GPS.`],
+wetter:["Wetter und Flugsicherung",`METAR|Flugplatz-Wettermeldung (aktuell)|Meteorological Aerodrome Report|Report = Bericht: das Wetter jetzt.
+TAF|Flugplatz-Wettervorhersage|Terminal Aerodrome Forecast|Forecast = Vorhersage: das Wetter der nächsten Stunden.
+ACC|Gebietskontrollzentrum|Area Control Centre|Kontrolliert den Streckenflug in einem großen Gebiet.
+APP|Anflugkontrolle|Approach Control|Approach = Anflug auf einen Flughafen.`]};
+const D=[];for(const g in G)G[g][1].split("\n").forEach(l=>{const[a,d,e,h]=l.split("|");D.push({a,d,e,h,g})});
+
+const KEY="drohne-abk-v1";let st={};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"{}");if(s&&typeof s=="object")st=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const lvl=c=>Math.min(3,Math.max(0,+st[c.a]||0));
+const up=c=>{st[c.a]=Math.min(3,lvl(c)+1);save()},down=c=>{st[c.a]=0;save()};
+let grp="alle",dir="ab";
+const pool=()=>D.filter(c=>grp=="alle"||c.g==grp);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=n=>shuf(shuf(pool()).sort((x,y)=>lvl(x)-lvl(y)).slice(0,n));
+const norm=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,"");
+const app=document.getElementById("app"),$=s=>app.querySelector(s),$$=s=>[...app.querySelectorAll(s)];
+const mk=c=>`<span class="mk">${c.a}</span>`;
+let R=null;
+
+function home(){R=null;
+ const p=pool(),n3=p.filter(c=>lvl(c)==3).length,n1=p.filter(c=>lvl(c)>0&&lvl(c)<3).length;
+ app.innerHTML=`<h1>Drohnen-Abkürzungen</h1><p>${D.length} Abkürzungen aus Luftfahrt und Drohnentechnik, die du auswendig können solltest.</p>
+ <h2>Was willst du üben?</h2><div class="chips">${[["alle","Alle"],...Object.entries(G).map(([k,v])=>[k,v[0]])].map(([k,t])=>`<button data-g="${k}" aria-pressed="${k==grp}">${t}</button>`).join("")}</div>
+ <h2>Dein Stand</h2><div class="bar" role="img" aria-label="${n3} von ${p.length} sitzen"><i class="b3" style="width:${n3/p.length*100}%"></i><i class="b1" style="width:${n1/p.length*100}%"></i></div>
+ <p class="mut" style="margin-top:8px">${n3} von ${p.length} sitzen, ${n1} in Arbeit. Eine Abkürzung sitzt, wenn du sie dreimal in Folge gewusst hast.</p>
+ <h2>Wie willst du üben?</h2><div class="modes">
+ <button data-m="karten"><b>Karteikarten</b><span>Umdrehen und selbst einschätzen</span></button>
+ <button data-m="quiz"><b>Quiz</b><span>Aus vier Antworten wählen</span></button>
+ <button data-m="paare"><b>Paare finden</b><span>Abkürzung und Bedeutung verbinden</span></button>
+ <button data-m="tippen"><b>Eintippen</b><span>Abkürzung selbst schreiben, am schwersten</span></button></div>
+ <h2>Richtung für Karten und Quiz</h2><div class="chips"><button data-d="ab" aria-pressed="${dir=="ab"}">Abkürzung → Bedeutung</button><button data-d="ba" aria-pressed="${dir=="ba"}">Bedeutung → Abkürzung</button></div>
+ <h2>Nachschlagen</h2><button id="liste">Alle Abkürzungen als Liste</button>
+ <p class="mut" style="margin-top:32px">Dein Stand wird nur auf diesem Gerät gespeichert und nicht gesendet. Kein Ersatz für die offiziellen Prüfungsunterlagen; Vorschriften können sich ändern.</p>
+ <button id="reset">Fortschritt löschen</button>`;
+ $$("[data-g]").forEach(b=>b.onclick=()=>{grp=b.dataset.g;home();$(`[data-g=${grp}]`).focus()});
+ $$("[data-d]").forEach(b=>b.onclick=()=>{dir=b.dataset.d;home();$(`[data-d=${dir}]`).focus()});
+ $$("[data-m]").forEach(b=>b.onclick=()=>start(b.dataset.m));
+ $("#liste").onclick=liste;
+ let sure=0;$("#reset").onclick=e=>{if(!sure){sure=1;e.target.textContent="Wirklich löschen? Noch einmal tippen";return}st={};try{localStorage.removeItem(KEY)}catch(x){}home()};
+}
+function start(m,cards){scrollTo(0,0);
+ R={m,q:cards||pick(m=="paare"?6:10),i:0,ok:0,bad:new Set,again:new Set};R.n=R.q.length;next()}
+const head=()=>`<div class="top"><button id="x">Beenden</button><span class="mut">${R.m=="paare"?"6 Paare".replace("6",R.n):`${R.i+1} von ${R.q.length}`}</span></div>`;
+function next(){if(R.i>=R.q.length)return ende();({karten,quiz,paare,tippen})[R.m]();const x=$("#x");if(x)x.onclick=home}
+function miss(c){down(c);R.bad.add(c);if(!R.again.has(c)){R.again.add(c);if(R.m!="paare")R.q.push(c)}}
+function hit(c,first){if(first&&!R.bad.has(c)){up(c);R.ok++}}
+const full=c=>`${mk(c)} <b>${c.d}</b><br><span class="en">${c.e}</span><br>${c.h}`;
+function fb(cls,html){const f=$(".fb");f.className="fb on "+cls;f.innerHTML=html}
+function weiter(){R.i++;next()}
+function addNext(){const b=document.createElement("button");b.className="pri";b.style.width="100%";b.textContent="Weiter";b.onclick=weiter;app.append(b);b.focus({preventScroll:true});b.scrollIntoView({block:"nearest"})}
+
+function karten(){const c=R.q[R.i];
+ app.innerHTML=head()+`<button class="card" id="k">${dir=="ab"?`<span class="big">${mk(c)}</span>`:`<span class="de" lang="de">${c.d}</span>`}<span class="mut">Antippen zum Umdrehen</span></button><div class="row" id="r" hidden><button id="n">Noch nicht</button><button id="j" class="pri">Gewusst</button></div>`;
+ $("#k").onclick=()=>{const k=$("#k");k.disabled=true;k.innerHTML=`<span class="big">${mk(c)}</span><span class="de">${c.d}</span><span class="en">${c.e}</span><span>${c.h}</span>`;$("#r").hidden=false;$("#j").focus({preventScroll:true})};
+ $("#n").onclick=()=>{miss(c);weiter()};$("#j").onclick=()=>{hit(c,true);weiter()}}
+
+function quiz(){const c=R.q[R.i];let tries=0;
+ const same=shuf(D.filter(x=>x!=c&&x.g==c.g)),o=shuf([c,...same.slice(0,3)]);
+ app.innerHTML=head()+`<div class="card" style="min-height:150px">${dir=="ab"?`<span class="mut">Wofür steht</span><span class="big">${mk(c)}</span>`:`<span class="mut">Welche Abkürzung passt?</span><span class="de">${c.d}</span>`}</div><div class="opts">${o.map((x,i)=>`<button data-i="${i}">${dir=="ab"?x.d:`<b>${x.a}</b>`}</button>`).join("")}</div><div class="fb" role="status"></div>`;
+ const bs=$$(".opts button"),end=()=>{bs.forEach((b,i)=>{b.disabled=true;if(o[i]==c)b.classList.add("ok")});addNext()};
+ bs.forEach((b,i)=>b.onclick=()=>{
+  if(o[i]==c){hit(c,!tries);fb("ok","Richtig! "+full(c));end()}
+  else{tries++;b.classList.add("no");b.disabled=true;miss(c);
+   if(tries==1)fb("no",dir=="ab"?`Nicht ganz: Das wäre ${mk(o[i])}. Tipp, auf Englisch: <span class="en">${c.e}</span>`:`Nicht ganz: ${mk(o[i])} heißt „${o[i].d}“. Tipp, auf Englisch: <span class="en">${c.e}</span>`);
+   else{fb("no","Merke dir: "+full(c));end()}}})}
+
+function tippen(){const c=R.q[R.i];let tries=0;
+ app.innerHTML=head()+`<div class="card" style="min-height:150px"><span class="mut">Wie lautet die Abkürzung?</span><span class="de">${c.d}</span></div>
+ <form style="margin-top:14px"><label class="mut" for="t">Deine Antwort (Groß- und Kleinschreibung egal)</label><input type="text" id="t" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done"><div class="row"><button type="button" id="w">Weiß ich nicht</button><button class="pri">Prüfen</button></div></form><div class="fb" role="status"></div>`;
+ const t=$("#t"),end=()=>{t.disabled=true;$("form .row").remove();addNext()};t.focus({preventScroll:true});
+ const wrong=()=>{tries++;miss(c);if(tries>1){t.classList.add("no");fb("no","Merke dir: "+full(c));end()}else{fb("no",`Noch nicht. Tipp, auf Englisch: <span class="en">${c.e}</span>`);t.select()}};
+ $("#w").onclick=wrong;
+ $("form").onsubmit=e=>{e.preventDefault();const v=norm(t.value);if(!v)return;if(v==norm(c.a)){t.classList.add("ok");hit(c,!tries);fb("ok","Richtig! "+full(c));end()}else wrong()}}
+
+function paare(){const L=shuf(R.q),Q=shuf(R.q);let s=null,left=R.n;
+ app.innerHTML=head()+`<p>Tippe eine Abkürzung an, dann die passende Bedeutung.</p><div class="pairs"><div>${L.map((c,i)=>`<button data-s="0" data-i="${i}"><b>${c.a}</b></button>`).join("")}</div><div>${Q.map((c,i)=>`<button data-s="1" data-i="${i}">${c.d}</button>`).join("")}</div></div><div class="fb" role="status"></div>`;
+ const of=b=>(b.dataset.s=="0"?L:Q)[b.dataset.i];
+ $$(".pairs button").forEach(b=>b.onclick=()=>{
+  $$(".pairs .no").forEach(x=>x.classList.remove("no"));
+  if(!s||s.dataset.s==b.dataset.s){if(s)s.classList.remove("sel");s=s==b?null:b;if(s)b.classList.add("sel");return}
+  const a=s;s=null;a.classList.remove("sel");
+  const l=a.dataset.s=="0"?a:b,c=of(l);
+  if(of(a)==of(b)){[a,b].forEach(x=>{x.classList.add("ok","done");x.disabled=true});hit(c,true);fb("ok",full(c));if(!--left){R.i=R.q.length;addNext()}}
+  else{a.classList.add("no");b.classList.add("no");miss(c);fb("no",`Das passt nicht. Tipp zu ${mk(c)}: <span class="en">${c.e}</span>`)}})}
+
+function ende(){const b=[...R.bad],m=R.m;
+ app.innerHTML=`<h1>${R.ok} von ${R.n} auf Anhieb gewusst</h1>${b.length?`<p>Diese solltest du dir noch einmal ansehen:</p>${b.map(item).join("")}`:"<p>Alles richtig. Probier jetzt eine schwerere Übungsform oder ein anderes Thema.</p>"}
+ <div class="row" style="flex-wrap:wrap">${b.length?'<button id="f" style="flex-basis:200px">Nur diese üben</button>':""}<button id="w" class="pri" style="flex-basis:200px">Neue Runde</button><button id="h" style="flex-basis:200px">Zur Übersicht</button></div>`;
+ scrollTo(0,0);if(b.length)$("#f").onclick=()=>start(m,shuf(b));$("#w").onclick=()=>start(m);$("#h").onclick=home}
+const item=c=>`<div class="it"><div class="t">${mk(c)}<b>${c.d}</b></div><div class="en">${c.e}</div><div>${c.h}</div></div>`;
+function liste(){scrollTo(0,0);
+ app.innerHTML=`<div class="top"><button id="x">Zurück</button><span class="mut">${D.length} Abkürzungen</span></div><label class="mut" for="s">Suchen</label><input type="text" id="s" autocomplete="off"><div id="l" style="margin-top:12px"></div>`;
+ const z=()=>{const q=$("#s").value.toLowerCase().trim(),r=D.filter(c=>(c.a+" "+c.a.replace("-","")+" "+c.d+" "+c.e).toLowerCase().includes(q)).sort((a,b)=>a.a.localeCompare(b.a,"de"));$("#l").innerHTML=r.map(item).join("")||"<p>Nichts gefunden. Prüfe die Schreibweise.</p>"};
+ $("#s").oninput=z;$("#x").onclick=home;z()}
+home();
+</script>
+</body>
+</html>
